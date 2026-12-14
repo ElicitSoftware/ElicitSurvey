@@ -981,14 +981,14 @@ docker compose ps
 \end{elicitcmd}
 
 The file runs the release it came with. To run another, name it in \val{ELICIT_TAG}, either
-on the command line (\val{ELICIT_TAG=3.0.0-rc.2 docker compose up -d}) or once, in a
+on the command line (\val{ELICIT_TAG=3.0.0-rc.3 docker compose up -d}) or once, in a
 \file{.env} file beside the compose file:
 
 \begin{elicitcmd}
-ELICIT_TAG=3.0.0-rc.2
+ELICIT_TAG=3.0.0-rc.3
 \end{elicitcmd}
 
-A pre-release (\val{3.0.0-rc.2}) is published under its exact version
+A pre-release (\val{3.0.0-rc.3}) is published under its exact version
 only; \val{latest} and the \val{3.0} tag move only when a final version ships. A developer
 sets \val{ELICIT_TAG=latest} there, which is what a local build produces. The same file is where an
 evaluation sets \opt{ELICIT_SERVICE_TOKEN}, to run the stack with a service token of its own

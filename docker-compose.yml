@@ -34,11 +34,11 @@
 # so a site runs a matched set and never mixes releases. It defaults to the release this file comes with, never
 # `latest`. To run another release, set the tag for one command
 #
-#   ELICIT_TAG=3.0.0-rc.2 docker compose up -d
+#   ELICIT_TAG=3.0.0-rc.3 docker compose up -d
 #
 # or once, in a `.env` file beside this one (ignored by git):
 #
-#   ELICIT_TAG=3.0.0-rc.2
+#   ELICIT_TAG=3.0.0-rc.3
 #
 # Development: the local builds (buildDockerImages.sh) are tagged `latest`, so a developer's
 # `.env` holds ELICIT_TAG=latest; fullTest.sh sets it itself. Build before the first start:
@@ -50,7 +50,7 @@
 # published and not for a real site; a value of your own (openssl rand -hex 32, at least 32
 # characters) replaces it for every service at once.
 #
-# A pre-release (3.0.0-rc.2) is published under its exact version only; `latest`
+# A pre-release (3.0.0-rc.3) is published under its exact version only; `latest`
 # and `3.0` move only when a final version ships, so a pre-release is reachable only by naming it.
 # The database and identity provider images are released with every platform version from
 # 3.0.0-rc.2 on; an earlier ELICIT_TAG has neither.
@@ -61,7 +61,7 @@ name: elicit
 
 services:
   survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.3}
     # Docker Desktop resolves host.docker.internal inside a container; Docker Engine on Linux
     # does not, so the services that call the Family History addresses map it themselves.
     extra_hosts:
@@ -101,7 +101,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: survey
-      OTEL_RESOURCE_ATTRIBUTES: service.name=survey,service.version=${ELICIT_TAG:-3.0.0-rc.2},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=survey,service.version=${ELICIT_TAG:-3.0.0-rc.3},deployment.environment=local
     healthcheck:
         test: ["CMD", "curl", "--head", "-fsS", "http://localhost:8080/q/health/ready"]
         interval: 15s
@@ -122,7 +122,7 @@ services:
       db:
         condition: service_healthy
   fhhs:
-    image: elicitsoftware/fhhs:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/fhhs:${ELICIT_TAG:-3.0.0-rc.3}
     # Docker Desktop resolves host.docker.internal inside a container; Docker Engine on Linux
     # does not, so the services that call the Family History addresses map it themselves.
     extra_hosts:
@@ -200,7 +200,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: fhhs
-      OTEL_RESOURCE_ATTRIBUTES: service.name=fhhs,service.version=${ELICIT_TAG:-3.0.0-rc.2},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=fhhs,service.version=${ELICIT_TAG:-3.0.0-rc.3},deployment.environment=local
     depends_on:
       db:
         condition: service_healthy
@@ -220,7 +220,7 @@ services:
   # NOTE before re-enabling: the healthcheck must probe the container-internal 8080 like every
   # other service here, not the published one. 8084 and 8085 are Author's, so 8086 is free.
   # premm5:
-  #   image: elicitsoftware/premm5:${ELICIT_TAG:-3.0.0-rc.2}
+  #   image: elicitsoftware/premm5:${ELICIT_TAG:-3.0.0-rc.3}
   #   #open this port for local testing. It is not needed for inter container communication.
   #   ports:
   #     - 8086:8080
@@ -242,7 +242,7 @@ services:
   #     quarkus.otel.metrics.enabled: true
   #     quarkus.otel.logs.enabled: true
   #     OTEL_SERVICE_NAME: premm5
-  #     OTEL_RESOURCE_ATTRIBUTES: service.name=premm5,service.version=${ELICIT_TAG:-3.0.0-rc.2},deployment.environment=local
+  #     OTEL_RESOURCE_ATTRIBUTES: service.name=premm5,service.version=${ELICIT_TAG:-3.0.0-rc.3},deployment.environment=local
   #   depends_on:
   #     # db:
   #     #   condition: service_healthy
@@ -251,7 +251,7 @@ services:
   #   volumes:
   #     - ./PREMM5/PREMM5.license:/license/PREMM5.license:ro
   pedigree:
-    image: elicitsoftware/pedigree:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/pedigree:${ELICIT_TAG:-3.0.0-rc.3}
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
@@ -261,7 +261,7 @@ services:
     ports:
       - 8083:8080
   admin:
-    image: elicitsoftware/admin:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/admin:${ELICIT_TAG:-3.0.0-rc.3}
     # Docker Desktop resolves host.docker.internal inside a container; Docker Engine on Linux
     # does not, so the services that call the Family History addresses map it themselves.
     extra_hosts:
@@ -332,7 +332,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: admin
-      OTEL_RESOURCE_ATTRIBUTES: service.name=admin,service.version=${ELICIT_TAG:-3.0.0-rc.2},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=admin,service.version=${ELICIT_TAG:-3.0.0-rc.3},deployment.environment=local
     # A brand and translations are directories beside this file, mounted read-only. The umbrella
     # repository carries the default brand (elicit-brand/) and the curated translations
     # (elicit-i18n/: Latin American Spanish and Arabic); a site mounts its own in their place.
@@ -372,7 +372,7 @@ services:
 # at the top of that file) or start over with `docker compose down -v`.
 # -----------------------------------------------------------------------------
   author-survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.3}
     ports:
       - 8085:8080
     environment:
@@ -413,7 +413,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: author-survey
-      OTEL_RESOURCE_ATTRIBUTES: service.name=author-survey,service.version=${ELICIT_TAG:-3.0.0-rc.2},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=author-survey,service.version=${ELICIT_TAG:-3.0.0-rc.3},deployment.environment=local
     healthcheck:
         test: ["CMD", "curl", "--head", "-fsS", "http://localhost:8080/q/health/ready"]
         interval: 15s
@@ -432,7 +432,7 @@ services:
       db:
         condition: service_healthy
   author:
-    image: elicitsoftware/author:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/author:${ELICIT_TAG:-3.0.0-rc.3}
     ports:
       - 8084:8080
     healthcheck:
@@ -497,7 +497,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: author
-      OTEL_RESOURCE_ATTRIBUTES: service.name=author,service.version=${ELICIT_TAG:-3.0.0-rc.2},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=author,service.version=${ELICIT_TAG:-3.0.0-rc.3},deployment.environment=local
     # A brand and translations are directories beside this file, mounted read-only. The umbrella
     # repository carries the default brand (elicit-brand/) and the curated translations
     # (elicit-i18n/: Latin American Spanish and Arabic); a site mounts its own in their place.
@@ -520,7 +520,7 @@ services:
   db:
     # With ELICIT_TAG=latest this is the local build (./buildDockerImages.sh elicit_db), never
     # the `latest` on Docker Hub, which predates 1.0.0 (see the header).
-    image: elicitsoftware/elicit_db:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/elicit_db:${ELICIT_TAG:-3.0.0-rc.3}
     # The data persists between starts in the named volume `pgdata`. To start over with an empty
     # database, `docker compose down -v` (or ./resetDatabase.sh V3 in the umbrella repository).
     volumes:
@@ -552,7 +552,7 @@ services:
 # every start of a new container and keeps nothing. A change to keycloak/elicit-realm.json
 # reaches a local stack through `./buildDockerImages.sh Keycloak` (tagged `latest`).
   keycloak:
-    image: elicitsoftware/elicit_keycloak:${ELICIT_TAG:-3.0.0-rc.2}
+    image: elicitsoftware/elicit_keycloak:${ELICIT_TAG:-3.0.0-rc.3}
     ports:
       - "8180:8080"
     environment:
