@@ -345,6 +345,42 @@ spans Survey, Admin and FHHS, so upgrade all three from the same release.
   `--brand-token-bg`/`--brand-token-text` are now `--brand-access-code-bg`/`--brand-access-code-text`.
   Rename them in any custom brand that overrides them.
 
+### Upgrading to a path per survey (Survey V027)
+
+Survey V027 gives every survey an address of its own, `https://<your survey host>/<survey path>`,
+and the invitation link becomes `https://<your survey host>/<survey path>/<ACCESS_CODE>`. The
+migration runs by itself at Survey's first start and gives each existing survey the slug of its
+name (`Family History Survey` becomes `family-history-survey`). Start Survey before Admin, as
+always: Admin's import and update write the new column.
+
+After the upgrade:
+
+1) Read the paths the migration assigned:
+   select name, url_path from survey.surveys;
+
+2) Edit every message template (Admin | Message Templates) that carries a login link, replacing
+   `/login/<ACCESS_CODE>` with `/<survey path>/<ACCESS_CODE>`. A department that sends for
+   more than one survey needs a template per survey, since the path is part of the text.
+
+3) Links already sent in the old form, `/login/<access code>`, still open a login with the code
+   filled in, but `/login` is no longer an address of its own: it is handled like `/`, which
+   names no survey. With one survey installed that makes no difference. With several, the code
+   is accepted only if exactly one respondent across all surveys has it; a respondent whose
+   code is also another survey's respondent's code is told it is invalid and needs the new link.
+   To find such codes:
+   select access_code, count(*) from survey.respondents group by access_code having count(*) > 1;
+
+4) The page at `/` no longer lists the surveys. Anything that told respondents to open the site
+   and choose their survey must give them the survey's own address instead.
+
+5) If a proxy in front of Survey keeps `/login/` requests out of its access log, change that
+   rule to the new link form: any address of exactly two segments that is not under `/api`,
+   `/brand`, `/q` or `/VAADIN`.
+
+To change a survey's path, change it in Author and apply the new definition. A definition file
+exported before this version carries no path; applying it leaves an installed survey's path as
+it is, and installs a new survey at the slug of its name.
+
 ### Upgrading the CSV subject upload
 
 V2 read a CSV upload as `departmentId,firstName,lastName,middleName,dob,email,phone,xid` and
@@ -392,7 +428,8 @@ After starting a new Elicit system you will need to alter some of the template d
 3) Update the email message template
    This can be done in the ui under Admin | Message Templates
    Use the placeholder <ACCESS_CODE> wherever the subject's access code belongs, e.g. in the
-   login link: https://<your survey host>/login/<ACCESS_CODE>
+   survey's link: https://<your survey host>/<survey path>/<ACCESS_CODE>
+   The path is the survey's own: select name, url_path from survey.surveys;
 
 4) Post Survey Actions. 
    If you would like to automatically upload the family history report to your system you can use a post survey action. 

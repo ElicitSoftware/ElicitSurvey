@@ -259,6 +259,17 @@ updated" when they run together, and Admin needs nothing from FHHS to come up, s
 import is always reachable. `deploy.sh` (`up -d`, then restart Survey) is only
 needed on a stack whose survey was seeded before this change.
 
+**Every survey has a path** (`survey.surveys.url_path`, Survey V027; umbrella #246): its login
+is `/<path>` and an invitation link is `/<path>/<access code>` (`family-history-survey` for
+the Family History Survey). The path is authored in Author, travels as the thirteenth field of
+the `.elicit` file's `surveys:` record and is written by Admin's import and update; a file
+without it gets the slug of the survey name. Nothing lists the surveys: `/` and any unknown
+first segment (the old `/login` included) show a login that names no survey, which signs in to
+the only survey or, with several, looks the access code up across all of them and accepts it
+only when one respondent has it. The reserved first segments are in three places that must
+agree: Survey's `V027`, Admin's `SurveyDefinitionFileFields` and Author's `UrlPaths`. The e2e
+suites build the address with `LoginPage.addressOf(surveyName, accessCode)`.
+
 The fact tables stay empty until respondents exist; they fill through the
 `fact_respondent_insert` and `fact_update` triggers on `survey.respondents`.
 

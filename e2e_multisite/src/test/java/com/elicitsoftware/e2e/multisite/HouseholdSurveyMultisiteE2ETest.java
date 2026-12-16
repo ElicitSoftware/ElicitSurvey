@@ -418,8 +418,8 @@ class HouseholdSurveyMultisiteE2ETest extends MultisiteTestBase {
     }
 
     private void login(Page page, Site site, String label) {
-        openSurvey(page, site, "/login/" + codes.get(label));
-        new LoginPage(page).loginWithAccessCode(surveyName, codes.get(label));
+        openSurvey(page, site, LoginPage.addressOf(surveyName, codes.get(label)));
+        new LoginPage(page).loginWithAccessCode(codes.get(label));
         assertTrue(page.url().contains("/section"), label + " should land on a section, was " + page.url());
     }
 

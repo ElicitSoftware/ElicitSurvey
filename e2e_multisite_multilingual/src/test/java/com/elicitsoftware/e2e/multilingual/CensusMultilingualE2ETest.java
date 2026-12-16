@@ -764,8 +764,8 @@ class CensusMultilingualE2ETest extends MultilingualTestBase {
             registerFor(MEXICO, FHHS_NAME, "fhh1");
             visit(page -> {
                 Recording.beat(MEXICO, "fhh1 signs in (?lang=es-419) to the Family History Survey");
-                openSurvey(page, MEXICO, "/login/" + codes.get("fhh1") + MEXICO.langParameter());
-                new LoginPage(page).loginWithAccessCode(FHHS_NAME, codes.get("fhh1"));
+                openSurvey(page, MEXICO, LoginPage.addressOf(FHHS_NAME, codes.get("fhh1")) + MEXICO.langParameter());
+                new LoginPage(page).loginWithAccessCode(codes.get("fhh1"));
                 assertTrue(page.url().contains("/section"), "fhh1 should land on a section, was " + page.url());
                 SectionPage section = new SectionPage(page, MEXICO.nextCaption(), MEXICO.reviewCaption());
                 // The chrome speaks the site's language; the content, untranslated, stays English.
@@ -971,9 +971,9 @@ class CensusMultilingualE2ETest extends MultilingualTestBase {
     private SectionPage respondentLogin(Page page, Site site, String label) {
         Recording.beat(site, label + " opens their link and signs in with their access code"
                 + (site.servesTranslatedContent() ? " (?lang=" + site.languageTag() + ")" : ""));
-        openSurvey(page, site, "/login/" + codes.get(label) + site.langParameter());
+        openSurvey(page, site, LoginPage.addressOf(CensusHouseholdSurvey.NAME, codes.get(label)) + site.langParameter());
         LoginPage login = new LoginPage(page);
-        login.loginWithAccessCode(CensusHouseholdSurvey.NAME, codes.get(label));
+        login.loginWithAccessCode(codes.get(label));
         assertTrue(page.url().contains("/section"), label + " should land on a section, was " + page.url());
         if (site.rightToLeft()) {
             assertEquals("rtl", documentDirection(page), label + ": " + site + "'s pages are right to left");
