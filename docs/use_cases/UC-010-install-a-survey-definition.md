@@ -116,3 +116,7 @@ A survey is registered onto only in the departments that list it (Admin UC-006 B
 ### BR-006: Installing a survey issues no access codes
 
 A definition file describes a survey; it carries no subjects, no respondents and no access codes. A respondent reaches the installed survey with an access code the console issues once a subject has been registered against a department, which is the administrator's manual's subject and not this one's (C-010, Admin UC-029).
+
+### BR-007: An installed survey has an address of its own
+
+The definition carries the survey's address path, and the apply installs the survey at it: its login is `https://<survey host>/<path>` and its invitation link `https://<survey host>/<path>/<access code>` (Survey UC-001 BR-022; Admin UC-014 BR-202). A file without a path installs the survey at the slug of its name. A path another installed survey holds, or one the Survey application serves itself, refuses the apply (Admin UC-014 BR-203). No page of the site lists its surveys; the root address asks for an access code without naming one (Survey UC-001 BR-024). The manual states the link form where it has the operator write the first message template.

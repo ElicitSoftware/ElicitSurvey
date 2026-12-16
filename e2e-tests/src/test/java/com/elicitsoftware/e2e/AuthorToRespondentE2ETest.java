@@ -170,9 +170,9 @@ class AuthorToRespondentE2ETest extends E2ETestBase {
         assertEquals("Not Started", searchPage.statusAt(0));
 
         // --- Survey -------------------------------------------------------------------------
-        // 10. Survey UC-001: with two surveys installed the login page asks which one -- pick ours.
-        openSurvey("/login/" + accessCode);
-        new LoginPage(page).loginWithAccessCode(surveyName, accessCode);
+        // 10. Survey UC-001: the invitation link names the survey by the path Author gave it.
+        openSurvey(LoginPage.addressOf(surveyName, accessCode));
+        new LoginPage(page).loginWithAccessCode(accessCode);
         assertTrue(page.url().contains("/section"), "expected to land on the survey's first section");
 
         // 11. Survey UC-002 / UC-003 / UC-004: answer the single section, review, finish.

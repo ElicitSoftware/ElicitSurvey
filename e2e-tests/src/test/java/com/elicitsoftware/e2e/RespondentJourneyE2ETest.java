@@ -51,8 +51,8 @@ class RespondentJourneyE2ETest extends E2ETestBase {
         assertEquals("Not Started", searchPage.statusAt(0));
 
         // 4. Survey UC-001: enter the survey with the real access code.
-        openSurvey("/login/" + accessCode);
-        new LoginPage(page).loginWithAccessCode(SEEDED_SURVEY_NAME, accessCode);
+        openSurvey(LoginPage.addressOf(SEEDED_SURVEY_NAME, accessCode));
+        new LoginPage(page).loginWithAccessCode(accessCode);
 
         // 5. Survey UC-002: answer whatever the branching engine reveals, section by section.
         new SectionPage(page).answerSurveyUntilReview();

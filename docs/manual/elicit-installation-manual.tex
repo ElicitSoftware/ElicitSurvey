@@ -1121,10 +1121,25 @@ accounts. All three clear during this chapter and the next.}
         \opt{elicit.authorization.mode}\val{=DATABASE}, rename the matching identity-provider
         accounts to the same usernames.
   \item Write at least one message template, putting \val{<ACCESS_CODE>} wherever a subject's
-        access code belongs, for example in the login link
-        \val{https://<your survey host>/login/<ACCESS_CODE>}, which opens Survey with the
-        code filled in.
+        access code belongs, for example in the survey's link
+        \val{https://<your survey host>/<survey path>/<ACCESS_CODE>}, which opens that
+        survey's login with the code filled in. The path is the survey's own (see below) and
+        is written into the template; only the access code is a placeholder.
 \end{enumerate}
+
+\begin{elicitnote}[Every survey has an address of its own]
+Survey serves each survey's login at \val{https://<your survey host>/<survey path>}. The path
+is chosen by the survey's author, arrives with the survey definition and is shown by
+\val{select name, url\_path from survey.surveys;} --- the Family History Survey's is
+\val{family-history-survey}. No page lists the surveys a site hosts. The root address
+\val{/} asks for an access code without naming a survey: with one survey installed it signs in
+to that survey; with several it accepts a code only when exactly one respondent across all
+surveys has it, so give respondents their survey's own link. Admin generates codes that are
+unique across surveys; codes that were imported or chosen by respondents (auto-registration)
+may not be, and auto-registration works only at a survey's own address. Applying a definition
+whose path another installed survey already has is refused; the author changes the path in
+Author.
+\end{elicitnote}
 
 \screenshot{06-departments-empty}{Departments, before there are any. The dialog's link brings
 you here.}
@@ -2455,8 +2470,8 @@ open that subject's survey and, once it is finished, its reports.
   \item \textbf{Send a code to its subject and nobody else.} Admin's messages are the intended
         route. A code read out, printed or forwarded is a code given away.
   \item \textbf{The invitation link carries the code in its address.} Survey keeps the link
-        out of its own access log and replaces the address with \opt{/login} once the page has
-        opened, so the code does not stay in the browser's history. The proxy in front of it
+        out of its own access log and replaces the address with the survey's own,
+        \opt{/<survey path>}, once the page has opened, so the code does not stay in the browser's history. The proxy in front of it
         still sees the request as it arrived: read Section~\ref{sec:security-observability}
         before deciding what the proxy logs and who may read it.
 \end{itemize}
@@ -2567,7 +2582,8 @@ Three things reach a site from outside it and are then shown to people or acted 
         records the method and path of each request, without the query string or the
         referring page, and leaves out requests for an invitation link altogether, so it holds
         no access codes. The proxy's own log does, unless you configure it the same way: leave
-        the path of \opt{/login/} requests out of it, or restrict who reads it and keep it only
+        the path of \opt{/<survey path>/<access code>} requests (any address of two segments
+        that is not under \opt{/api}, \opt{/brand}, \opt{/q} or \opt{/VAADIN}) out of it, or restrict who reads it and keep it only
         as long as your policy needs.
   \item[Application logs] can name respondents and subjects. Leave the log levels as shipped
         on a site (Tables~\ref{tab:survey-obs} and~\ref{tab:admin-obs}), and treat the logs, and wherever they are
