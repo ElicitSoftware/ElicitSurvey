@@ -1,5 +1,5 @@
 #!/bin/bash
-# Export the 'elicit' realm from Keycloak 26.2.3 using the H2 database files from the running container
+# Export the 'elicit' realm from Keycloak 26.8.3 using the H2 database files from the running container
 # This script copies the H2 files from the running container, prompts to stop the container, and then exports the realm.
 
 set -e
@@ -25,7 +25,7 @@ read -r
 docker run --rm \
 	-v "$H2_DIR:/h2" \
 	-v "$EXPORT_DIR:/opt/keycloak/data/export" \
-	quay.io/keycloak/keycloak:26.2.3 \
+	quay.io/keycloak/keycloak:26.8.3 \
 	export \
 		--db-url="jdbc:h2:file:/h2/keycloakdb;NON_KEYWORDS=VALUE" \
 		--realm "$REALM_NAME" \

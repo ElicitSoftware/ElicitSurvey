@@ -238,7 +238,7 @@ services:
   # Shared by both sites: site 2's Admin authenticates against this realm (its redirect URI
   # http://localhost:8031/* is listed in ../../keycloak/elicit-realm.json).
   keycloak:
-    image: quay.io/keycloak/keycloak:26.2.3
+    image: quay.io/keycloak/keycloak:26.8.3
     command: start-dev --import-realm --verbose -Dkeycloak.features=scripts
     ports:
       - "8180:8080"
@@ -257,7 +257,7 @@ services:
       - ../data/site1/keycloak-h2:/h2
   # Shared by both sites: site 2's Admin joins this project's network and sends to `mailpit`.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.35.1
     volumes:
       - ../data/site1/mailpit:/data
     ports:
@@ -269,7 +269,7 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
   jaeger:
-    image: jaegertracing/all-in-one:1.53
+    image: jaegertracing/all-in-one:1.76.0
     ports:
       - "16686:16686"
     environment:

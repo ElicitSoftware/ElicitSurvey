@@ -69,7 +69,7 @@ OIDC/Bearer token. Never call the respondent credential a token.
 
 ## Module Conventions (shared by Survey, Admin, FHHS)
 
-- Java 25, Quarkus 3.40.1.2 LTS, Maven. Vaadin 25.3.7 Flow for the two UI apps;
+- Java 25, Quarkus 3.40.2.1 LTS, Maven. Vaadin 25.3.10 Flow for the two UI apps;
   FHHS is headless REST.
 - **Hibernate ORM with Panache — not jOOQ.** Flyway migrations live under
   `src/main/resources/db/migration`.
@@ -205,7 +205,7 @@ and nothing serves `localhost:9090`, despite what `Prometheus/README.md` and
 the observability guide say.
 
 Prometheus and Jaeger are also **independent of each other** — the PromQL
-queries are not consumed by Jaeger. Jaeger here is `all-in-one:1.53` with only
+queries are not consumed by Jaeger. Jaeger here is `all-in-one:1.76.0` with only
 `COLLECTOR_OTLP_ENABLED`, i.e. traces only. Its Service Performance Monitoring
 feature *can* read RED metrics from Prometheus, but that needs
 `METRICS_STORAGE_TYPE=prometheus` and `PROMETHEUS_SERVER_URL`, and neither is
