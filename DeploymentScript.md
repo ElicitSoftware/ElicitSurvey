@@ -360,10 +360,9 @@ After the upgrade:
 
 2) With one survey installed, the message templates need no change: a link in the old form,
    `/login/<ACCESS_CODE>`, still opens that survey's login with the code filled in (see 3).
-   Replacing it with
-   `/<survey path>/<ACCESS_CODE>` (Admin | Message Templates) is optional there, and is needed
-   before a second survey is installed. A department that sends for more than one survey needs
-   a template per survey, since the path is part of the text.
+   Replacing it with `/<survey path>/<ACCESS_CODE>` (Admin | Message Templates) is optional
+   there, and is needed before a second survey is installed. A department that sends for more
+   than one survey needs a template per survey, since the path is part of the text.
 
 3) Links already sent in the old form, `/login/<access code>`, still open a login with the code
    filled in, but `/login` is no longer an address of its own: it is handled like `/`, which
