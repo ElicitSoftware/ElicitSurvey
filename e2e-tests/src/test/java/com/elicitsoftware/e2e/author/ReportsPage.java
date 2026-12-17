@@ -83,8 +83,8 @@ public class ReportsPage extends AuthorPageObject {
     }
 
     /**
-     * Follows Preview in Survey… (Author UC-028): Author issues a preview and the browser opens
-     * it in a new tab.
+     * Follows Preview in Survey (Author UC-028), at the end of the page's toolbar as on every page
+     * of a survey (BR-006): Author issues a preview and the browser opens it in a new tab.
      *
      * @return the new tab, on the preview Survey's login for this survey
      */
