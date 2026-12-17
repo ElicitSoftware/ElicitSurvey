@@ -267,7 +267,8 @@ without it gets the slug of the survey name. Nothing lists the surveys: `/` and 
 first segment (the old `/login` included) show a login that names no survey, which signs in to
 the only survey or, with several, looks the access code up across all of them and accepts it
 only when one respondent has it. The reserved first segments are in three places that must
-agree: Survey's `V027`, Admin's `SurveyDefinitionFileFields` and Author's `UrlPaths`. The e2e
+agree: Survey's `V027`, Admin's `SurveyDefinitionFileFields` and Author's `UrlPaths`
+(`checkReservedPaths.sh` fails the build when they differ). The e2e
 suites build the address with `LoginPage.addressOf(surveyName, accessCode)`.
 
 The fact tables stay empty until respondents exist; they fill through the
@@ -313,6 +314,12 @@ volume does not have it.
   reads so, the Flyway migrations included. The University is named in the LICENSE files and
   nowhere else. Never paste or edit a header; the build writes it. Run by `buildDockerImages.sh`
   after `checkBrand.sh`.
+- `checkReservedPaths.sh` — the first segments no survey path may take (umbrella #261) are one
+  list: Survey's `V027` on both migration tracks, Admin's `SurveyDefinitionFileFields` and
+  Author's `UrlPaths` name the same set, and every page Survey routes at a fixed segment
+  (`/section`, `/report` and so on) is in it. The segments Survey serves without a Vaadin route
+  (`/api`, `/brand`, `/q`, `/VAADIN`, the static folders) are not read from the source. Run by
+  `buildDockerImages.sh` after `checkLicense.sh`.
 - `buildDockerImages.sh [Target ...]` — build the module images in parallel
   (all five by default, or just the named ones), one log per target under
   `build-logs/`, with a summary and a non-zero exit if any build failed. The
@@ -502,7 +509,7 @@ use-case IDs are unrelated to these.
   set it yourself; if the guard stops you, make a branch.
 - CI per repository: Survey, Admin and Author run the Maven suite (`ci.yml`), FHHS runs it
   from `maven.yml`, Pedigree builds its image and smoke-tests `/healthz` and `/svg`, and the
-  umbrella runs `checkLanguages.sh`, `checkBrand.sh`, `check-properties.sh`, `docker compose config` and the
+  umbrella runs `checkLanguages.sh`, `checkBrand.sh`, `checkLicense.sh`, `checkReservedPaths.sh`, `check-properties.sh`, `docker compose config` and the
   manual build against fresh clones of Survey, Admin, FHHS and Author at the branch or tag the
   run targets (or, on a manual FHHS run, the dispatched branch). The umbrella's `release.yml`
   publishes `elicitsoftware/elicit_keycloak` (the `keycloak/` Dockerfile, the realm built in, which
