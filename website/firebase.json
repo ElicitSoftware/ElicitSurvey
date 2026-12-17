@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "elicitsurvey",
+    "site": "elicit-survey",
     "public": "public",
     "ignore": ["firebase.json", "**/.*"]
   }
