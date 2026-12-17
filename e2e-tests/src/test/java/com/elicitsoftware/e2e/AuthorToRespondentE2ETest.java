@@ -126,12 +126,15 @@ class AuthorToRespondentE2ETest extends E2ETestBase {
         assertEquals(12, issuedCode.length(), "UC-028 BR-001: a 12-character access code");
         assertTrue(preview.url().contains("/section"), "the issued code signs in: " + preview.url());
         preview.close();
-        Page typed = context.newPage();
+        // A browser of its own: this one is signed in to the preview now, and Survey continues a
+        // session it has for the survey an address names (Survey UC-001 A5).
+        com.microsoft.playwright.BrowserContext stranger = context.browser().newContext();
+        Page typed = stranger.newPage();
         typed.navigate(PREVIEW_BASE_URL + "/" + LoginPage.pathOf(surveyName));
         new LoginPage(typed).attemptAccessCode("typed" + (uniqueSuffix.length() > 7 ? uniqueSuffix.substring(uniqueSuffix.length() - 7) : uniqueSuffix));
         typed.waitForTimeout(2000);
         assertFalse(typed.url().matches(".*/(section|report)([?#].*)?"), "UC-028 A4: a typed code is refused: " + typed.url());
-        typed.close();
+        stranger.close();
 
         reportsPage.removeBuiltInReport();
         assertFalse(reportsPage.listsTheBuiltInReport(), "UC-048 A3: the built-in report goes like any other");
