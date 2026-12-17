@@ -9,7 +9,7 @@
 # `latest`, which the stack runs with ELICIT_TAG=latest.
 #
 # The realm is imported on first start; a realm that already exists is left alone.
-FROM quay.io/keycloak/keycloak:26.2.3
+FROM quay.io/keycloak/keycloak:26.8.3
 
 COPY elicit-realm.json /opt/keycloak/data/import/elicit-realm.json
 

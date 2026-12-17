@@ -231,7 +231,7 @@ services:
   # redirect URIs include http://localhost:8031/* and http://localhost:7981/*
   # (../../keycloak/elicit-realm.json).
   keycloak:
-    image: quay.io/keycloak/keycloak:26.2.3
+    image: quay.io/keycloak/keycloak:26.8.3
     command: start-dev --import-realm --verbose -Dkeycloak.features=scripts
     ports:
       - "8180:8080"
@@ -251,7 +251,7 @@ services:
   # Shared by all three sites: their Admin containers join this project's network, so the service
   # name `mailpit` resolves there and SMTP stays unpublished.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.35.1
     volumes:
       - ../data/usa/mailpit:/data
     ports:

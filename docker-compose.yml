@@ -569,7 +569,7 @@ services:
 # This is a Mailpit server that is used for testing the email integration.    
 # visit http://localhost:8025/ to view the emails sent by the application.
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1.35.1
     volumes:
       - mailpit-data:/data
     ports:
@@ -601,7 +601,7 @@ services:
 # Jaeger - Distributed tracing UI and backend
 # Visit http://localhost:16686 to view traces
   jaeger:
-    image: jaegertracing/all-in-one:1.53
+    image: jaegertracing/all-in-one:1.76.0
     ports:
       - "16686:16686"  # Jaeger UI
       - "4317:4317"    # OTLP gRPC receiver
@@ -630,7 +630,7 @@ services:
   # ELICIT_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
   auth-proxy:
     profiles: ["header-auth"]
-    image: nginx:1.27.3-alpine
+    image: nginx:1.30.9-alpine
     depends_on:
       admin:
         condition: service_healthy
