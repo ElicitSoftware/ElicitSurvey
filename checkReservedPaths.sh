@@ -9,6 +9,9 @@
 #
 #   Survey  V027__Survey_Url_Path.sql   the paths existing surveys get at the upgrade, on both
 #                                       migration tracks (db/migration and db/migration-v3)
+#           V028__Reserve_Framework_Path_Segments.sql
+#                                       the three added later (#263), which a migration that
+#                                       has run cannot take in; the two together are the list
 #   Admin   SurveyDefinitionFileFields  what the import and the update refuse or slug around
 #   Author  UrlPaths                    what an author may type and what a survey name slugs to
 #
@@ -29,8 +32,11 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
-SURVEY_SQL=(Survey/src/main/resources/db/migration/V027__Survey_Url_Path.sql
-            Survey/src/main/resources/db/migration-v3/V027__Survey_Url_Path.sql)
+SURVEY_TRACKS=(Survey/src/main/resources/db/migration Survey/src/main/resources/db/migration-v3)
+# The migrations that name reserved segments, each with the text that opens its list. A segment
+# reserved later goes into a new migration that moves the surveys holding it; add it here.
+SURVEY_SQL=("V027__Survey_Url_Path.sql|candidate IN ("
+            "V028__Reserve_Framework_Path_Segments.sql|url_path IN (")
 ADMIN_JAVA=Admin/src/main/java/com/elicitsoftware/service/SurveyDefinitionFileFields.java
 AUTHOR_JAVA=Author/src/main/java/com/elicitsoftware/author/survey/UrlPaths.java
 SURVEY_ROUTES=Survey/src/main/java
@@ -56,6 +62,21 @@ list_in() {
     ' "$file" | grep -oE "$quote[^$quote]*$quote" | tr -d "$quote" | sort -u
 }
 
+# track directory -> the segments of every migration in SURVEY_SQL, sorted. Empty when one of
+# them is missing or names none, so the track is reported rather than compared short.
+survey_list() {
+    local track=$1 entry file part all=""
+    for entry in "${SURVEY_SQL[@]}"; do
+        file="$track/${entry%%|*}"
+        [ -f "$file" ] || return 0
+        part=$(list_in "$file" "${entry#*|}" "'")
+        [ -n "$part" ] || return 0
+        all="$all
+$part"
+    done
+    printf '%s\n' "$all" | sed '/^$/d' | sort -u
+}
+
 # name, file, list: records the list under the name, or fails when the file or the list is gone.
 names=()
 lists=()
@@ -75,10 +96,18 @@ record() {
     lists+=("$list")
 }
 
-record "Survey (db/migration)" "${SURVEY_SQL[0]}" \
-       "$([ -f "${SURVEY_SQL[0]}" ] && list_in "${SURVEY_SQL[0]}" "candidate IN (" "'")"
-record "Survey (db/migration-v3)" "${SURVEY_SQL[1]}" \
-       "$([ -f "${SURVEY_SQL[1]}" ] && list_in "${SURVEY_SQL[1]}" "candidate IN (" "'")"
+for track in "${SURVEY_TRACKS[@]}"; do
+    name="Survey (${track#Survey/src/main/resources/})"
+    missing=""
+    for entry in "${SURVEY_SQL[@]}"; do
+        [ -f "$track/${entry%%|*}" ] || missing="$track/${entry%%|*}"
+    done
+    if [ -n "$missing" ]; then
+        record "$name" "$missing" ""
+    else
+        record "$name" "$track/${SURVEY_SQL[0]%%|*}" "$(survey_list "$track")"
+    fi
+done
 record "Admin" "$ADMIN_JAVA" \
        "$([ -f "$ADMIN_JAVA" ] && list_in "$ADMIN_JAVA" "RESERVED_URL_PATHS = java.util.Set.of(" '"')"
 record "Author" "$AUTHOR_JAVA" \
@@ -94,7 +123,7 @@ if [ "${#lists[@]}" -gt 0 ]; then
             fail "The reserved survey path segments differ between ${names[0]} and ${names[$i]}." \
                  "only in ${names[0]}: ${only_first:-(none)}" \
                  "only in ${names[$i]}: ${only_this:-(none)}" \
-                 "Make the list the same in Survey's V027 (both tracks), Admin's" \
+                 "Make the list the same in Survey's migrations (both tracks), Admin's" \
                  "SurveyDefinitionFileFields and Author's UrlPaths."
         fi
     done

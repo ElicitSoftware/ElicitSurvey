@@ -353,6 +353,10 @@ migration runs by itself at Survey's first start and gives each existing survey 
 name (`Family History Survey` becomes `family-history-survey`). Start Survey before Admin, as
 always: Admin's import and update write the new column.
 
+Survey V028 follows it: `aura`, `lumo` and `assets` cannot be a survey's path, because Survey
+answers "not found" for every address under them. A survey V027 gave one of the three (one named
+"Aura", "Lumo" or "Assets") is moved to `aura-2` and so on; step 1 shows the result.
+
 After the upgrade:
 
 1) Read the paths the migration assigned:
