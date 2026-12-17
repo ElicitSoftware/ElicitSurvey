@@ -98,7 +98,9 @@ directory, keeps its data in named volumes (`pgdata`, `mailpit-data`, `sftp-data
 Keep it that way: a bind mount or a file it needs beside it breaks the one-file evaluation.
 
 Applications: `survey`, `admin`, `fhhs`, `pedigree`, `author` and `author-survey` (a
-second Survey on the `author` database, Author's respondent preview). Supporting services:
+second Survey on the `author` database, Author's respondent preview; it runs without
+`accessCode.autoRegister`, because Author issues each preview's access code itself, Author
+UC-028, so a code typed there is refused). Supporting services:
 `db` (PostgreSQL), `keycloak` (OIDC), `mailpit` (SMTP), `sftpServer` (not published on the
 host), and `jaeger` (OpenTelemetry). The compose file pulls every application image,
 `elicitsoftware/elicit_db` and `elicitsoftware/elicit_keycloak` (Keycloak with

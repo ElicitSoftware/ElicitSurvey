@@ -13,6 +13,7 @@ import com.elicitsoftware.e2e.survey.LoginPage;
 import com.elicitsoftware.e2e.survey.ReportPage;
 import com.elicitsoftware.e2e.survey.ReviewPage;
 import com.elicitsoftware.e2e.survey.SectionPage;
+import com.microsoft.playwright.Page;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -46,6 +47,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * UC-001 (enter via access code, choosing the survey), UC-002, UC-003, UC-004, UC-005, UC-006.</p>
  */
 class AuthorToRespondentE2ETest extends E2ETestBase {
+
+    private static final String PREVIEW_BASE_URL = System.getProperty("preview.baseUrl", "http://localhost:8085");
 
     private static final Pattern SURVEY_KEY_LINE = Pattern.compile("(?m)^# survey_key: (\\S+)$");
 
@@ -112,6 +115,24 @@ class AuthorToRespondentE2ETest extends E2ETestBase {
         assertTrue(reportsPage.listsTheBuiltInReport(), "UC-048 BR-001: a new survey starts with the built-in report");
         reportsPage.markForRespondentReport("What is your favorite color?", "Favorite color");
         assertEquals(1, reportsPage.markCount(), "UC-049 step 4: the mark is listed on the Respondent tab");
+
+        // 4c. Author UC-028: the preview is issued. Preview in Survey… opens the preview Survey at
+        //     this survey's path with a new respondent's access code filled in, and that code
+        //     gets in; a code typed at the preview is refused, because the preview registers
+        //     nobody itself (BR-003).
+        Page preview = reportsPage.openPreview();
+        assertTrue(preview.url().startsWith(PREVIEW_BASE_URL + "/"), "the preview opens at its browser address: " + preview.url());
+        String issuedCode = new LoginPage(preview).loginWithTheCodeFromTheLink();
+        assertEquals(12, issuedCode.length(), "UC-028 BR-001: a 12-character access code");
+        assertTrue(preview.url().contains("/section"), "the issued code signs in: " + preview.url());
+        preview.close();
+        Page typed = context.newPage();
+        typed.navigate(PREVIEW_BASE_URL + "/" + LoginPage.pathOf(surveyName));
+        new LoginPage(typed).attemptAccessCode("typed" + (uniqueSuffix.length() > 7 ? uniqueSuffix.substring(uniqueSuffix.length() - 7) : uniqueSuffix));
+        typed.waitForTimeout(2000);
+        assertFalse(typed.url().matches(".*/(section|report)([?#].*)?"), "UC-028 A4: a typed code is refused: " + typed.url());
+        typed.close();
+
         reportsPage.removeBuiltInReport();
         assertFalse(reportsPage.listsTheBuiltInReport(), "UC-048 A3: the built-in report goes like any other");
 

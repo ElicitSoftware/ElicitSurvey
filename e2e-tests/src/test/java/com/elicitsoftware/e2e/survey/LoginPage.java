@@ -44,6 +44,28 @@ public class LoginPage extends PageObject {
         submit();
     }
 
+    /**
+     * Logs in with the access code an invitation or preview link filled in (UC-001 A6): the
+     * field must already hold a code, and nothing is typed.
+     *
+     * @return the code the link carried
+     */
+    public String loginWithTheCodeFromTheLink() {
+        input("login-access-code-field").waitFor();
+        page.waitForFunction("id => { const f = document.getElementById(id); return f && f.value && f.value.length > 0; }",
+                "login-access-code-field");
+        String code = input("login-access-code-field").inputValue();
+        submit();
+        return code;
+    }
+
+    /** Types a code and presses Login without expecting to get in (UC-001 A1). */
+    public void attemptAccessCode(String accessCode) {
+        input("login-access-code-field").waitFor();
+        input("login-access-code-field").fill(accessCode);
+        clickAfterFill(byId("login-button"));
+    }
+
     private void submit() {
         clickAfterFill(byId("login-button"));
         // A valid access code triggers a server round trip that navigates to /section or
