@@ -267,7 +267,8 @@ without it gets the slug of the survey name. Nothing lists the surveys: `/` and 
 first segment (the old `/login` included) show a login that names no survey, which signs in to
 the only survey or, with several, looks the access code up across all of them and accepts it
 only when one respondent has it. The reserved first segments are in three places that must
-agree: Survey's `V027`, Admin's `SurveyDefinitionFileFields` and Author's `UrlPaths`
+agree: Survey's `V027` and `V028` (a migration that has run cannot be edited, so a segment
+reserved later gets a new one), Admin's `SurveyDefinitionFileFields` and Author's `UrlPaths`
 (`checkReservedPaths.sh` fails the build when they differ). The e2e
 suites build the address with `LoginPage.addressOf(surveyName, accessCode)`.
 
@@ -315,7 +316,7 @@ volume does not have it.
   nowhere else. Never paste or edit a header; the build writes it. Run by `buildDockerImages.sh`
   after `checkBrand.sh`.
 - `checkReservedPaths.sh` — the first segments no survey path may take (umbrella #261) are one
-  list: Survey's `V027` on both migration tracks, Admin's `SurveyDefinitionFileFields` and
+  list: Survey's `V027` and `V028` together, on both migration tracks, Admin's `SurveyDefinitionFileFields` and
   Author's `UrlPaths` name the same set, and every page Survey routes at a fixed segment
   (`/section`, `/report` and so on) is in it. The segments Survey serves without a Vaadin route
   (`/api`, `/brand`, `/q`, `/VAADIN`, the static folders) are not read from the source. Run by
