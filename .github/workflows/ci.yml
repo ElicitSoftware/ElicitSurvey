@@ -9,6 +9,8 @@
 #                                   the manuals' style package carries its palette (NFR-015)
 #   checkLicense.sh                 every repository names Elicit Software LLC as copyright
 #                                   holder, in its LICENSE file and every file header (C-014)
+#   checkReservedPaths.sh           Survey, Admin and Author reserve the same survey path
+#                                   segments, Survey's own pages among them (#261)
 #   docs/manual/check-properties.sh the configuration reference matches the modules'
 #                                   @ConfigProperty declarations and defaults (NFR-004/005)
 #   docker compose config           the compose file parses and carries the same author
@@ -84,6 +86,9 @@ jobs:
 
       - name: One copyright holder and license in every repository
         run: ./checkLicense.sh
+
+      - name: Survey, Admin and Author reserve the same survey path segments
+        run: ./checkReservedPaths.sh
 
       - name: Configuration reference matches the code
         run: docs/manual/check-properties.sh

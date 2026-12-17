@@ -55,6 +55,9 @@
 # checkLicense.sh runs third: every repository names Elicit Software LLC as copyright holder, in
 # its LICENSE file, its header plugin and every file header.
 #
+# checkReservedPaths.sh runs fourth: the first path segments no survey may take are the same list
+# in Survey's V027, Admin's import and Author's validation.
+#
 # Keycloak is not a module either: it is elicitsoftware/elicit_keycloak, the development and
 # evaluation identity provider with keycloak/elicit-realm.json built in, which
 # docker-compose.yml runs. keycloak/buildDockerImage.sh builds it as `latest` and smoke-tests
@@ -140,6 +143,14 @@ fi
 # pasted header or an edited LICENSE would ship unnoticed.
 if ! ./checkLicense.sh; then
     echo "Refusing to build: the license check failed (see above)." >&2
+    exit 1
+fi
+
+# The path segments reserved for Survey's own pages are written in Survey, Admin and Author
+# (#261). A list that drifted lets Author publish a path Admin refuses, or Admin accept one
+# Survey serves itself; each module's suite would still pass.
+if ! ./checkReservedPaths.sh; then
+    echo "Refusing to build: the reserved path check failed (see above)." >&2
     exit 1
 fi
 
