@@ -131,7 +131,7 @@ services:
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
       TZ: America/Detroit
-      accessCode.autoRegister: true
+      # No accessCode.autoRegister: Author issues each preview (Author UC-028).
       elicit.etl.enabled: "false"
       elicit.etl.drop.enabled: "true"
       brand.file.system.path: /opt/brand

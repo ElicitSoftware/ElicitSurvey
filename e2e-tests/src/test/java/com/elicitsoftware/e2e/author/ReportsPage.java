@@ -82,6 +82,19 @@ public class ReportsPage extends AuthorPageObject {
                 .filter(new Locator.FilterOptions().setHasText("Marked")).first().waitFor();
     }
 
+    /**
+     * Follows Preview in Survey… (Author UC-028): Author issues a preview and the browser opens
+     * it in a new tab.
+     *
+     * @return the new tab, on the preview Survey's login for this survey
+     */
+    public Page openPreview() {
+        Page preview = page.context().waitForPage(() ->
+                page.locator("a[href*='api/preview/']").first().click());
+        preview.waitForLoadState();
+        return preview;
+    }
+
     /** The rows of the shown report's marks (the Respondent tab opens first). */
     public int markCount() {
         Locator grid = page.locator("h3:has-text(\"Report marks\") ~ vaadin-grid").first();

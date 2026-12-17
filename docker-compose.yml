@@ -384,8 +384,10 @@ services:
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       TZ: America/Detroit
-      # Preview only: an author types any access code to walk through a draft.
-      accessCode.autoRegister: true
+      # The preview registers no access code that is typed into it (accessCode.autoRegister is
+      # left at its default, false): Author issues each preview, registering the respondent
+      # itself for a survey the author is granted on (Author UC-028). Turned on, the preview
+      # opens every survey in the authoring database to whoever reaches this port.
       # Preview only: the reporting ETL stays off. Every survey would get a reporting schema
       # of its own (Survey UC-008), so nothing collides any more; it is off because nothing
       # reports on preview answers yet. The reporting work turns it on when it needs the
