@@ -94,6 +94,7 @@ services:
       quarkus.application.name: survey
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
+      quarkus.otel.exporter.otlp.protocol: grpc
       quarkus.otel.exporter.otlp.traces.endpoint: http://jaeger:4317
       quarkus.otel.traces.enabled: true
       quarkus.otel.metrics.enabled: true
@@ -193,6 +194,7 @@ services:
       quarkus.application.name: fhhs
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
+      quarkus.otel.exporter.otlp.protocol: grpc
       quarkus.otel.exporter.otlp.traces.endpoint: http://jaeger:4317
       quarkus.otel.traces.enabled: true
       quarkus.otel.metrics.enabled: true
@@ -237,6 +239,7 @@ services:
   #     quarkus.application.name: premm5
   #     quarkus.otel.enabled: true
   #     quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
+  #     quarkus.otel.exporter.otlp.protocol: grpc
   #     quarkus.otel.exporter.otlp.traces.endpoint: http://jaeger:4317
   #     quarkus.otel.traces.enabled: true
   #     quarkus.otel.metrics.enabled: true
@@ -325,6 +328,7 @@ services:
       quarkus.application.name: admin
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
+      quarkus.otel.exporter.otlp.protocol: grpc
       quarkus.otel.exporter.otlp.traces.endpoint: http://jaeger:4317
       quarkus.otel.traces.enabled: true
       quarkus.otel.metrics.enabled: true
@@ -406,6 +410,7 @@ services:
       quarkus.application.name: author-survey
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
+      quarkus.otel.exporter.otlp.protocol: grpc
       quarkus.otel.exporter.otlp.traces.endpoint: http://jaeger:4317
       quarkus.otel.traces.enabled: true
       quarkus.otel.metrics.enabled: true
@@ -490,6 +495,7 @@ services:
       quarkus.application.name: author
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
+      quarkus.otel.exporter.otlp.protocol: grpc
       quarkus.otel.exporter.otlp.traces.endpoint: http://jaeger:4317
       quarkus.otel.traces.enabled: true
       quarkus.otel.metrics.enabled: true
