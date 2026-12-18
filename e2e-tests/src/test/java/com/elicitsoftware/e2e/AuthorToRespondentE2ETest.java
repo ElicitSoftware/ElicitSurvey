@@ -116,7 +116,7 @@ class AuthorToRespondentE2ETest extends E2ETestBase {
         reportsPage.markForRespondentReport("What is your favorite color?", "Favorite color");
         assertEquals(1, reportsPage.markCount(), "UC-049 step 4: the mark is listed on the Respondent tab");
 
-        // 4c. Author UC-028: the preview is issued. Preview in Survey… opens the preview Survey at
+        // 4c. Author UC-028: the preview is issued. Preview in Survey opens the preview Survey at
         //     this survey's path with a new respondent's access code filled in, and that code
         //     gets in; a code typed at the preview is refused, because the preview registers
         //     nobody itself (BR-003).
