@@ -66,7 +66,7 @@
 **Trigger:** The three report cards show an error although FHHS is ready, or FHHS is not ready with a check named `service-token` (step 11)  
 **Flow:**
 
-1. The manual states the causes: FHHS or Pedigree was started without the service token, or with a different one from Survey and Admin; or `fhhs` is not mapped on Survey, Admin or FHHS, which the card, Connections and the apply's result name (UC-020 BR-010).
+1. The manual states the causes: FHHS or Pedigree was started without the service token, or with a different one from Survey and Admin; or `fhhs` is not mapped on Survey, Admin or FHHS, which Connections, the apply's result and the calling module's log name (UC-020 BR-010).
 2. The operator supplies the same token to all four modules, maps `fhhs` on every module that lacks it (step 4), and restarts the modules that changed (UC-023 A1).
 3. Use case continues at step 10.
 

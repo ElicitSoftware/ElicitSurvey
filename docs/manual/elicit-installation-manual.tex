@@ -795,8 +795,9 @@ applying a new version of it never changes where a site's calls go.
 
 A name the module has not mapped is never guessed at. Applying a definition that names one
 succeeds, and the console says which services to map and with which setting; \ui{Connections}
-and Survey's startup report say the same. Until the name is mapped, its report shows an error
-card naming the setting, and its post-survey action is retried on Survey's schedule, so mapping
+and Survey's startup report say the same. Until the name is mapped, its report shows the usual
+error card, the calling module's log names the setting, and its post-survey action is retried on
+Survey's schedule, so mapping
 the service later delivers it.
 
 \subsubsection*{The Family History reports, as the example}
@@ -2175,7 +2176,7 @@ and FHHS (Section~\ref{sec:site-services}); nothing is changed in Author or in t
 later apply leaves the site's address alone.
 
 If \val{fhhs} is not mapped on a module, the apply in the console says so, \ui{Connections} names
-the setting, and the three reports show an error card that names it.
+the setting, and the three reports show an error card while the module's log names it.
 
 \subsection{FHHS settings}
 
@@ -2849,7 +2850,8 @@ A module exits at startup, and its log says an entry of
 a user name, or lacks a scheme or a host. & Write it as scheme, host and port, such as
 \val{http://fhhs.internal:8080}. \\
 \addlinespace
-A report card, the console's apply or \ui{Connections} says a site service is not mapped. &
+A report shows an error card, and the module's log, the console's apply or \ui{Connections}
+says a site service is not mapped. &
 The definition names \val{\{service:<name>\}} and that module has no
 \optlit{elicit.services.<name>.url}. & Set \val{ELICIT_SERVICES_<NAME>_URL} on the module named,
 to the address at which it reaches the service (Section~\ref{sec:site-services}), and restart
