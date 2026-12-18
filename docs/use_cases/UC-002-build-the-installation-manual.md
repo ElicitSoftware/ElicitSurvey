@@ -22,7 +22,7 @@
 4. The system writes the stamp to a generated file that the brand package reads, so the same sources build by hand and in a release.
 5. The system typesets the manual with LuaLaTeX through `latexmk` inside a TeX Live container, which supplies the IBM Plex typefaces and the LaTeX packages.
 6. The system writes the PDF beside the sources and reports where it landed and how large it is.
-7. The release engineer publishes the PDF with the release.
+7. A release tag publishes the PDF: the release workflow builds it from the tagged sources, against the modules at the same tag, and attaches it to the release with the files an evaluation needs (UC-007 BR-007).
 
 ## Alternative Flows
 
@@ -100,7 +100,7 @@ The manual is typeset in the Elicit default brand regardless of which brand any 
 
 ### BR-005: The manual is not packaged into any image
 
-The PDF is a release artifact of the umbrella repository. No module image carries it and no application serves it (C-001).
+The PDF is a release artifact of the umbrella repository, attached to each release by the release workflow rather than uploaded by hand. No module image carries it and no application serves it (C-001).
 
 ### BR-006: Drift from the code is detectable
 
