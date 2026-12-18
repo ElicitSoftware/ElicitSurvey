@@ -39,6 +39,12 @@
 # any longer (umbrella C-020), so the V2 mode narrows them with the three statements
 # DeploymentScript.md gives a site in the same position, and the brownfield run upgrades the
 # V2 database as a schema owner that is not a superuser.
+#
+# PGDATA_v2's Family History survey names its reports and its post-survey action at
+# http://host.docker.internal:8082/..., and a V2 database takes no update of the definition. The
+# V2 mode rewrites them to the site service {service:fhhs} (umbrella UC-020 BR-010), as
+# DeploymentScript.md tells an upgrading site to, so the stack reaches FHHS by the mapping it
+# gives Survey, Admin and FHHS and needs no trusted origin.
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -104,6 +110,18 @@ narrow_owner_roles() {
     echo "  elicit_owner and dbowner are no longer superusers"
 }
 
+# Point the V2 survey's report and post-survey action addresses at the site service fhhs, as
+# DeploymentScript.md steps 4 and 5 do on a site. Run against a started db.
+name_site_services() {
+    local table
+    for table in reports post_survey_actions; do
+        db_psql survey "UPDATE survey.$table
+            SET url = '{service:fhhs}' || substr(url, length('http://host.docker.internal:8082') + 1)
+            WHERE url LIKE 'http://host.docker.internal:8082/%'"
+    done
+    echo "  report and post-survey action addresses now name {service:fhhs}"
+}
+
 # psql against the db service. The collation mismatch warning PostgreSQL prints on every
 # connection is the condition being fixed, so its three lines are dropped; anything else,
 # errors included, is shown, and a failing statement fails the script (pipefail).
@@ -156,6 +174,8 @@ case "$MODE" in
         create_author_database
         echo "Narrowing the schema owner, which the V2 cluster created as a superuser"
         narrow_owner_roles
+        echo "Naming FHHS as a site service in the V2 survey's addresses"
+        name_site_services
         docker compose stop db
         echo "Done. 'docker compose up -d' will run the V2 -> V3 upgrade (brownfield) path."
         ;;
