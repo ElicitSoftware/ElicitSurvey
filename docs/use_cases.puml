@@ -53,7 +53,7 @@ rectangle "Elicit Platform — Installation" {
     usecase "UC-016\nAsk for a New Language" as UC016
     usecase "UC-017\nCommission a Translation" as UC017
 
-    ' Custom reports (FR-038..FR-042)
+    ' Custom reports (FR-038..FR-042, FR-045)
     usecase "UC-020\nBuild a Custom Report Service" as UC020
     usecase "UC-021\nInstall the Family History Reports" as UC021
 

@@ -7,7 +7,7 @@
 **Primary Actor:** Deployment Operator  
 **Goal:** Give every module of a site the one secret value the modules authenticate each other with, name the addresses that value may be sent to, and replace it when it has to change, so that an endpoint one module serves for another answers only a caller that holds the site's token.  
 **Status:** Open  
-**Requirements:** [FR-044, NFR-014, C-019, C-017](../requirements.md)
+**Requirements:** [FR-044, FR-045, NFR-014, C-019, C-017](../requirements.md)
 
 ## Preconditions
 
@@ -21,9 +21,9 @@
 2. The system states which paths each module protects — on the survey application every `/api` path except the PDF download, on the Family History report service everything outside `/q`, on the pedigree service everything but its health endpoint — and that the health endpoints stay open.
 3. The operator generates a value with the command the manual gives, which produces 64 hexadecimal characters.
 4. The operator supplies the value to every module the site runs — the survey application, the console, and the report service and the pedigree service where the site runs them — as the environment variable `ELICIT_SERVICE_TOKEN`, from the place the site keeps its secrets.
-5. The system states which addresses a module sends the token to without being told: the address of each module it is configured with. The console's address for the survey application and the report service's address for the pedigree service are of this kind.
-6. The system states that an address a survey definition carries is never sent the token unless the operator has listed its origin — scheme, host and port — as trusted, and gives the Family History reports as the example: the origin at which the survey application and the console reach the report service.
-7. The operator sets the trusted origins on the survey application, the console and the report service, as `ELICIT_SERVICE_TRUSTED_ORIGINS`.
+5. The system states which addresses a module sends the token to without being told: the address of each module it is configured with, and the address each site service is mapped to. The console's address for the survey application, the report service's address for the pedigree service, and the address `fhhs` is mapped to for the Family History reports (UC-020 BR-010, UC-021) are of this kind.
+6. The system states that a full address a survey definition carries is never sent the token unless the operator has listed its origin — scheme, host and port — as trusted, and that a definition naming a site service needs no such entry.
+7. The operator sets trusted origins, as `ELICIT_SERVICE_TRUSTED_ORIGINS`, only for a full address of a service the site trusts as it trusts Survey; a site running only the shipped services sets none.
 8. The operator starts the modules. Each reports ready, and the readiness check named `service-token` passes.
 9. The operator confirms the token is enforced with the requests the verification chapter gives: without the token a protected path answers `401`, with it the request is served, and health answers either way (UC-018).
 10. The operator records where the token is kept and who may read it, as for every other secret of the site (UC-022).
@@ -54,8 +54,8 @@
 **Trigger:** A report shows an error card, or a post-survey action's deliveries fail with `401`, though the service is running (step 9)  
 **Flow:**
 
-1. The manual states the cause: the address in the survey's definition has an origin the calling module was not told to trust, so the call was made without the token and the service refused it.
-2. The operator reads the address on the console's Connections screen or in Author, and either adds its origin to the trusted origins of the survey application, the console and the report service, or changes the address in Author to one whose origin is already listed and applies the new export (UC-021).
+1. The manual states the cause: the address in the survey's definition is a full address whose origin the calling module was not told to trust, so the call was made without the token and the service refused it.
+2. The operator reads the address on the console's Connections screen or in Author, and either changes it in Author to name a site service the site maps (UC-020 BR-010) and applies the new export, or adds its origin to the trusted origins of the survey application, the console and the report service.
 3. The operator restarts the modules whose trusted origins changed.
 4. Use case continues at step 9.
 
@@ -130,11 +130,11 @@ A shorter value stops the module at startup. An unset value does not (BR-003).
 
 ### BR-005: The token goes only where configuration says
 
-A module sends the token to the origin of an address its own configuration names, and to an origin listed in `elicit.service.trusted-origins`. Origins are compared exactly — scheme, host and port — with no wildcard and no prefix or suffix matching. An address that arrives in a definition file is not trusted for arriving there. A call that carries the token follows no redirect.
+A module sends the token to the origin of an address its own configuration names, the address of a site service it maps (`elicit.services.<name>.url`, UC-020 BR-010) among them, and to an origin listed in `elicit.service.trusted-origins`. Origins are compared exactly — scheme, host and port — with no wildcard and no prefix or suffix matching. An address that arrives in a definition file is not trusted for arriving there. A call that carries the token follows no redirect.
 
 ### BR-006: A post-survey action's own credential comes first
 
-Where the site has configured a bearer token for a post-survey action, that token is sent and the service token is not, whatever the action's address. Otherwise the service token is sent if the address's origin is trusted, and nothing is sent if it is not.
+Where the site has configured a bearer token for a post-survey action, that token is sent and the service token is not, whatever the action's address. Otherwise the service token is sent if the address names a mapped site service or its origin is trusted, and nothing is sent if neither.
 
 ### BR-007: The token is never shown
 
