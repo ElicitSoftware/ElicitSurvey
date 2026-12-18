@@ -112,9 +112,11 @@ repositories.
    and start it. Leave it running; Elicit runs inside it. (On Linux, Docker Engine with Compose
    v2.23 or later works too.)
 
-2. **Download the file.** Open [`docker-compose.yml`](docker-compose.yml) and press the
-   **Download raw file** button (the downward arrow at the top right of the file). Put it in a
-   new, empty folder, for example `elicit` in your Documents.
+2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/docker-compose.yml)
+   to download it, and move it into a new, empty folder, for example `elicit` in your Documents.
+   <!-- The release links in this file name the release docker-compose.yml defaults to, and CI
+   fails when they differ (UC-007 BR-007): releases/download/v<version>/ for a pre-release,
+   releases/latest/download/ once the default is a final release. -->
 
 3. **Open a terminal in that folder.**
    - macOS: right-click the folder in Finder and choose **New Terminal at Folder**.
@@ -167,7 +169,7 @@ real site is installed against its own database, identity provider and network, 
 installation manual describes (see [Going further](#going-further)).
 
 If you prefer the command line, `curl -fLO
-https://raw.githubusercontent.com/ElicitSoftware/ElicitSurvey/main/docker-compose.yml` downloads the
+https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/docker-compose.yml` downloads the
 same file.
 
 <!-- USAGE EXAMPLES -->
@@ -175,16 +177,18 @@ same file.
 A new site starts with no survey. A survey travels as a **survey definition file** (`.elicit`),
 and two come with Elicit:
 
-- [`family-history-survey.elicit`](https://github.com/ElicitSoftware/FHHS/blob/main/family-history-survey.elicit),
-  in the FHHS repository: the Family Health History Survey, with its custom reports and pedigree
+- [`family-history-survey.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/family-history-survey.elicit):
+  the Family Health History Survey, with its custom reports and pedigree
   drawing. Ready to apply.
-- [`census-household-survey.template.elicit`](samples/census-household-survey.template.elicit),
-  in this repository: a small demonstration survey that uses nearly every question type and every
+- [`census-household-survey.template.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/census-household-survey.template.elicit):
+  a small demonstration survey that uses nearly every question type and every
   rule the engine supports. It is a template, with no keys of its own, so the survey you make of
   it is yours and related to nobody else's: open it in Author first (step 6) and apply what
   Author exports.
 
-Open either link and press **Download raw file**, as you did for the compose file.
+Each link downloads the file. Both come with the same release as the compose file, and every
+release's [page](https://github.com/ElicitSoftware/ElicitSurvey/releases) lists its own copies
+beside the installation manual.
 
 1. **Sign in to Admin** at http://localhost:8081 as `admin`. A dialog asks for a department
    first: follow its link to **Departments** and create one.

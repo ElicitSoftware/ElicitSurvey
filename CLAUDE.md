@@ -512,11 +512,18 @@ use-case IDs are unrelated to these.
   set it yourself; if the guard stops you, make a branch.
 - CI per repository: Survey, Admin and Author run the Maven suite (`ci.yml`), FHHS runs it
   from `maven.yml`, Pedigree builds its image and smoke-tests `/healthz` and `/svg`, and the
-  umbrella runs `checkLanguages.sh`, `checkBrand.sh`, `checkLicense.sh`, `checkReservedPaths.sh`, `check-properties.sh`, `docker compose config` and the
+  umbrella runs `checkLanguages.sh`, `checkBrand.sh`, `checkLicense.sh`, `checkReservedPaths.sh`, `check-properties.sh`, `docker compose config`, a check
+  that the README's download links name the release the compose file defaults to, and the
   manual build against fresh clones of Survey, Admin, FHHS and Author at the branch or tag the
   run targets (or, on a manual FHHS run, the dispatched branch). The umbrella's `release.yml`
   publishes `elicitsoftware/elicit_keycloak` (the `keycloak/` Dockerfile, the realm built in, which
-  `docker-compose.yml` runs) on a `v*` tag, or by hand for an existing tag.
+  `docker-compose.yml` runs) on a `v*` tag, or by hand for an existing tag, and attaches to the
+  GitHub release the files an evaluation needs (UC-007 BR-007): `docker-compose.yml` (refused
+  unless its `ELICIT_TAG` default is the release), FHHS's `family-history-survey.elicit` at the
+  tag, the census template and the installation manual built at the tag. A release that does not
+  exist yet is created from `docs/release-notes/<version>.md`. The README links to those assets
+  (`releases/download/v<version>/` while the default is a pre-release, `releases/latest/download/`
+  once it is final), so bumping the compose default means bumping those links in the same PR.
 - CI runs on every pull request into `main` (or the frozen `V3`), every push to one and every
   release tag (`v*`).
 

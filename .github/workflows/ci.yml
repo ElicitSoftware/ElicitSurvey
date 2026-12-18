@@ -15,6 +15,8 @@
 #                                   @ConfigProperty declarations and defaults (NFR-004/005)
 #   docker compose config           the compose file parses and carries the same author
 #                                   database script as db-init/
+#   README release links            the README downloads the files of the release the compose
+#                                   file defaults to (UC-007 BR-007)
 #   docs/manual/build-manual.sh     the manual typesets, stamped with the modules' version
 #
 # Three of those read the Survey, Admin, FHHS and Author sources, which are independent clones and
@@ -104,6 +106,23 @@ jobs:
           diff <(grep -v '^--' db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql) \
                <(docker compose config --format json |
                  jq -j '.configs["create-author-database"].content')
+
+      # The README's download links name the release the compose file defaults to, whose assets
+      # the release workflow attached: releases/download/v<version>/ for a pre-release, which
+      # releases/latest never points at, and releases/latest/download/ for a final release.
+      - name: README downloads the release the compose file defaults to
+        run: |
+          version=$(grep -o 'ELICIT_TAG:-[^}]*' docker-compose.yml | cut -d- -f2- | sort -u | paste -sd' ' -)
+          base=https://github.com/ElicitSoftware/ElicitSurvey/releases
+          if [[ $version == *-* ]]; then want="$base/download/v$version/"; else want="$base/latest/download/"; fi
+          status=0
+          for f in docker-compose.yml family-history-survey.elicit census-household-survey.template.elicit; do
+            grep -qF "$want$f" README.md || { echo "::error file=README.md::no link to $want$f"; status=1; }
+          done
+          while read -r link; do
+            [ "$link" = "$want" ] || { echo "::error file=README.md::$link is not the release the compose file defaults to ($version)"; status=1; }
+          done < <(grep -oE "$base/(download/[^/]+|latest/download)/" README.md | sort -u)
+          exit $status
 
       - name: Build the installation manual
         run: docs/manual/build-manual.sh

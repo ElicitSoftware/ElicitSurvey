@@ -22,7 +22,8 @@ checklist are UC-022.
 The administrator's manual is packaged into the Admin image and served through a
 role check. This one is **not** (umbrella C-001). An operator reads it *before*
 there is an Elicit service to serve it from, so it is a release artifact of this
-repository and nothing more. Publish the PDF with the release.
+repository and nothing more. The release workflow (`.github/workflows/release.yml`) builds it
+at the tag and attaches it to the release; nobody uploads it by hand.
 
 ## What is here
 

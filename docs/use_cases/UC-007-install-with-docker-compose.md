@@ -12,7 +12,7 @@
 ## Preconditions
 
 - A container runtime and compose are installed (UC-004).
-- The operator has the compose file, which needs nothing beside it. The default brand and the curated translations, for an operator who wants to mount them, are in the umbrella repository.
+- The operator has the compose file, downloaded from the assets of the release to be evaluated (BR-007), which needs nothing beside it. The default brand and the curated translations, for an operator who wants to mount them, are in the umbrella repository.
 
 ## Main Success Scenario
 
@@ -106,3 +106,7 @@ The compose file names every Elicit application image at the same tag, read from
 ### BR-006: Ease of use is preferred to strictness
 
 The stack publishes every service's port, carries documented passwords, runs an example identity provider and lets any access code into a survey. Those are choices, made so that it starts in one command, and the manual lists them rather than asking the evaluator to undo them.
+
+### BR-007: Each release carries the files an evaluation needs
+
+Every release carries, as downloadable assets, the files of that release an evaluation uses: the compose file, the two survey definitions the tour applies (the Family Health History Survey's, taken from the report service's repository at the same tag, and the census household template) and the installation manual. The release workflow attaches them when the release is tagged, so none is uploaded by hand, and it refuses a compose file whose default tag is not the release's own, so a downloaded file always pulls the images of the release it came from. The front page of the repository links to the assets of the current release, which download on click, rather than to the files on the integration branch, which may have moved past any release; a check keeps those links naming the release the compose file defaults to.
