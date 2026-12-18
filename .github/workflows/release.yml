@@ -1,17 +1,27 @@
-# Release workflow: builds elicitsoftware/elicit_keycloak (keycloak/Dockerfile, the development
-# Keycloak with the Elicit realm built in, which docker-compose.yml runs) for
-# linux/amd64 and linux/arm64 and pushes it to Docker Hub when a version tag (v3.0.0,
-# v3.0.0-rc.2) is pushed. The image is released under the platform's version, the same number
-# as every other Elicit image (umbrella C-018).
+# Release workflow, run when a version tag (v3.0.0, v3.0.0-rc.2) is pushed. Two jobs:
 #
-# Before anything is pushed, the image is built for the runner's platform and smoke-tested with
-# keycloak/smoke.sh (the realm is served and has the clients Admin and Author sign in through);
-# the multi-arch build then reuses its layers. The arm64 half is built under QEMU and is not run.
+#   keycloak  builds elicitsoftware/elicit_keycloak (keycloak/Dockerfile, the development
+#             Keycloak with the Elicit realm built in, which docker-compose.yml runs) for
+#             linux/amd64 and linux/arm64 and pushes it to Docker Hub, under the platform's
+#             version like every other Elicit image (umbrella C-018). Before anything is
+#             pushed, the image is built for the runner's platform and smoke-tested with
+#             keycloak/smoke.sh (the realm is served and has the clients Admin and Author sign in
+#             through); the multi-arch build then reuses its layers. The arm64 half is built
+#             under QEMU and is not run.
+#   assets    attaches to the GitHub release the files an evaluation needs at that release
+#             (UC-007 BR-007): docker-compose.yml, FHHS's family-history-survey.elicit at the
+#             same tag, samples/census-household-survey.template.elicit and the installation
+#             manual, built from the tagged sources against the modules at the same tag. It
+#             refuses a compose file whose ELICIT_TAG default is not the release. The release is
+#             created from docs/release-notes/<version>.md when it does not exist yet (a
+#             pre-release for a version with a suffix); an existing release keeps its notes and
+#             has the files replaced.
 #
 # A manual run publishes a release that was tagged before this workflow existed, or publishes
-# one again. Run it from main with the version (3.0.0-rc.2); it fails unless the tag
-# v<version> exists and keycloak/ (the Dockerfile aside) is the same there as on main, so
-# the image holds exactly the realm that release shipped.
+# one again. Run it from main with the version (3.0.0-rc.2) and what to publish; it fails
+# unless the tag v<version> exists. The keycloak job also fails unless keycloak/ (the build
+# files aside) is the same there as on main, so the image holds exactly the realm that release
+# shipped; the assets job reads everything from the tag, so it can run alone for any release.
 #
 # elicit_db is not built here: ElicitSoftware/PostgreSQL publishes it from its own v* tag, so
 # that repository is tagged with each release too.
@@ -29,28 +39,34 @@ on:
       version:
         description: Release to publish, without the v (3.0.0-rc.2). The tag v<version> must exist.
         required: true
+      publish:
+        description: What to publish.
+        type: choice
+        options:
+          - everything
+          - release files
+          - elicit_keycloak
+        default: everything
 
 permissions:
   contents: read
 
 jobs:
-  keycloak:
-    name: Build and push elicit_keycloak
+  version:
+    name: Resolve the version
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
-      - name: Check out repo
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       # The version comes from the tag that was pushed, or from the manual run's input. The input
       # reaches the shell only through the environment, never spliced into the script.
       - name: Resolve the version
         id: version
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}.git
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             version=${GITHUB_REF_NAME#v}
@@ -61,15 +77,37 @@ jobs:
             echo "::error::'$version' is not a release version (3.0.0, 3.0.0-rc.2)"
             exit 1
           fi
+          git ls-remote --exit-code --tags "$REPO_URL" "refs/tags/v$version" >/dev/null ||
+            { echo "::error::tag v$version does not exist"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  keycloak:
+    name: Build and push elicit_keycloak
+    needs: version
+    if: github.event_name == 'push' || inputs.publish != 'release files'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A manual run builds from main, so it checks that main holds the tag's realm.
+      - name: Check keycloak/ is the release's
+        id: version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
           if [ "$GITHUB_EVENT_NAME" != push ]; then
-            git fetch --quiet --depth=1 origin "refs/tags/v$version:refs/tags/v$version" ||
-              { echo "::error::tag v$version does not exist"; exit 1; }
-            if ! git diff --quiet "v$version" HEAD -- keycloak ':!keycloak/Dockerfile' ':!keycloak/.dockerignore' ':!keycloak/smoke.sh' ':!keycloak/buildDockerImage.sh'; then
-              echo "::error::keycloak/ differs from v$version; the image would not be that release's realm"
+            git fetch --quiet --depth=1 origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+            if ! git diff --quiet "v$VERSION" HEAD -- keycloak ':!keycloak/Dockerfile' ':!keycloak/.dockerignore' ':!keycloak/smoke.sh' ':!keycloak/buildDockerImage.sh'; then
+              echo "::error::keycloak/ differs from v$VERSION; the image would not be that release's realm"
               exit 1
             fi
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -127,3 +165,81 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=elicit_keycloak
           cache-to: type=gha,mode=max,scope=elicit_keycloak
+
+  assets:
+    name: Attach the evaluation files to the release
+    needs: version
+    if: github.event_name == 'push' || inputs.publish != 'elicit_keycloak'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The only job that writes: it creates the release or replaces its files.
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ needs.version.outputs.version }}
+          persist-credentials: false
+
+      # The file is downloaded on its own and runs the images its default names (UC-007 BR-005),
+      # so a release whose file names another version must not get it.
+      - name: The compose file defaults to this release
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          defaults=$(grep -o 'ELICIT_TAG:-[^}]*' docker-compose.yml | cut -d- -f2- | sort -u | paste -sd' ' -)
+          if [ "$defaults" != "$VERSION" ]; then
+            echo "::error file=docker-compose.yml::ELICIT_TAG defaults to '$defaults', not $VERSION"
+            exit 1
+          fi
+
+      # Every module carries the release tag. The manual's configuration reference is checked
+      # against them and FHHS supplies the Family Health History Survey's definition.
+      - name: Clone Survey, Admin, FHHS and Author at the tag
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          for m in Survey Admin FHHS Author; do
+            git clone --quiet --depth 1 --branch "v$VERSION" "https://github.com/ElicitSoftware/$m.git" "$m"
+            echo "$m@v$VERSION: $(git -C "$m" log -1 --format='%h %s')"
+          done
+
+      - name: Configuration reference matches the code
+        run: docs/manual/check-properties.sh
+
+      - name: Build the installation manual
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: docs/manual/build-manual.sh "$VERSION"
+
+      - name: Gather the files
+        run: |
+          mkdir dist
+          cp docker-compose.yml \
+             FHHS/family-history-survey.elicit \
+             samples/census-household-survey.template.elicit \
+             docs/manual/elicit-installation-manual.pdf dist/
+          ls -l dist
+
+      # The notes are the release's notes file, its first line the title. A version with a suffix
+      # (3.0.0-rc.3) is a pre-release, which GitHub never marks latest.
+      - name: Create the release or replace its files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            notes="docs/release-notes/$VERSION.md"
+            [ -f "$notes" ] || { echo "::error::no release $tag and no $notes to create it from"; exit 1; }
+            title=$(head -1 "$notes" | sed -e 's/^# *//' -e 's/ — Release Notes$//')
+            prerelease=()
+            [[ $VERSION == *-* ]] && prerelease=(--prerelease)
+            gh release create "$tag" dist/* --verify-tag --title "$title" --notes-file "$notes" "${prerelease[@]}"
+          fi
+          gh release view "$tag" --json assets --jq '.assets[].name'
