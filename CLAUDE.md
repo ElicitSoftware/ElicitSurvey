@@ -190,12 +190,19 @@ paths; a token under 32 characters stops the start. A real site installs without
 supplies its own value (`openssl rand -hex 32`).
 
 The token is sent only to an address the module is configured with (`elicit.survey.url`,
-`pedigree.url`, `author.preview.survey.url`) or to an origin in
-`ELICIT_SERVICE_TRUSTED_ORIGINS` (`elicit.service.trusted-origins`); an address from a
-`.elicit` file never gets it for being in the file. The Family History definition names its
-reports and its post-survey action at `http://host.docker.internal:8082/...`, so the compose
-file lists that origin on `survey`, `admin` and `fhhs` — which is also why the `8082` mapping
-is needed and is not a testing convenience. No image may carry a token:
+`pedigree.url`, `author.preview.survey.url`), to a **site service** it maps, or to an origin in
+`ELICIT_SERVICE_TRUSTED_ORIGINS` (`elicit.service.trusted-origins`); a full address from a
+`.elicit` file never gets it for being in the file. A report or post-survey action address may
+begin `{service:<name>}` instead of a scheme and host (umbrella FR-045, UC-020 BR-010, #273):
+each module that calls it maps the name with `elicit.services.<name>.url`
+(`ELICIT_SERVICES_<NAME>_URL`), the call goes to the mapped address plus the rest, and it carries
+the token. An unmapped name is never called: Admin's apply warns and names the setting, a report
+shows an error card, and an action's delivery fails and is retried. The Family History definition
+names its reports and action as `{service:fhhs}/...`, so the compose file maps
+`ELICIT_SERVICES_FHHS_URL=http://fhhs:8080` on `survey`, `admin` and `fhhs` and lists no trusted
+origin; the `8082` mapping is only for a developer on the host. `resetDatabase.sh V2` rewrites the
+V2 copy's `http://host.docker.internal:8082/...` addresses to `{service:fhhs}/...`, as
+`DeploymentScript.md` tells an upgrading site to. No image may carry a token:
 `check-properties.sh` fails on an unprefixed, `%prod` or `%docker` value.
 
 ### Prometheus Is Not Wired Into This Compose File

@@ -7,7 +7,7 @@
 **Primary Actor:** Report Developer  
 **Goal:** Give a survey a report of the site's own — shown to the respondent when they finish, and printed by the console for an administrator — by writing a small web service that reads the survey's reporting schema for one respondent and answers with the report, and by registering that service with the survey.  
 **Status:** Draft  
-**Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-044, C-017, C-019](../requirements.md)
+**Requirements:** [FR-038, FR-039, FR-040, FR-041, FR-044, FR-045, C-017, C-019](../requirements.md)
 
 ## Preconditions
 
@@ -48,9 +48,9 @@
 **Trigger:** The developer wants the service to check who is calling, not only to rely on the network (step 5)  
 **Flow:**
 
-1. The manual states that Survey and Admin send the site's service token only to an origin the operator has listed as trusted, so a service of the site's own is called without a credential unless the operator lists it.
-2. The manual states what listing means: the service is handed the platform's token on every call, and a holder of that token can call every protected path of every module. A site lists a service only if it trusts the service as it trusts Survey.
-3. The operator lists the service's origin on Survey and Admin and gives the service the token to compare against; the service answers `401` to a request that does not carry it (UC-023 A6).
+1. The manual states that Survey and Admin send the site's service token only to a site service the operator has mapped (BR-010) or to an origin the operator has listed as trusted, so a service of the site's own is called without a credential unless the operator does one or the other.
+2. The manual states what mapping or listing means: the service is handed the platform's token on every call, and a holder of that token can call every protected path of every module. A site lists a service only if it trusts the service as it trusts Survey.
+3. The operator names the service in the report's address and maps it on Survey and Admin (BR-010), or lists its origin there, and gives the service the token to compare against; the service answers `401` to a request that does not carry it (UC-023 A6).
 4. Use case continues at step 5.
 
 ### A2: The service is not reachable from the console
@@ -106,11 +106,11 @@
 
 ### BR-001: A report is an address in the survey's list
 
-A survey's reports are the entries of its report list, in display order. Each entry is a name and description, which a survey author may translate, and an address. An address beginning with a single `/` names a report built into Survey and is answered inside Survey; any other address is a full `http(s)` address of a service the site runs.
+A survey's reports are the entries of its report list, in display order. Each entry is a name and description, which a survey author may translate, and an address. An address beginning with a single `/` names a report built into Survey and is answered inside Survey. An address beginning `{service:<name>}` names a service the site runs and maps (BR-010). Any other address is a full `http(s)` address, called as written.
 
 ### BR-002: The request carries the respondent and the language
 
-Each report service is sent a JSON `POST` to its address carrying `id`, the respondent's id (`survey.respondents.id`), and `language`, the tag of the language the respondent answered in, or nothing for the survey's base language. Survey waits 5 seconds to connect and 60 seconds for the answer; the console uses the REST client's own defaults. The site's service token is sent as `Authorization: Bearer` when the address's origin is one the operator listed as trusted, and no credential is sent otherwise (UC-023 BR-005).
+Each report service is sent a JSON `POST` to its address carrying `id`, the respondent's id (`survey.respondents.id`), and `language`, the tag of the language the respondent answered in, or nothing for the survey's base language. Survey waits 5 seconds to connect and 60 seconds for the answer; the console uses the REST client's own defaults. The site's service token is sent as `Authorization: Bearer` when the address names a site service the operator mapped (BR-010) or its origin is one the operator listed as trusted, and no credential is sent otherwise (UC-023 BR-005).
 
 ### BR-003: The answer carries three things
 
@@ -130,7 +130,7 @@ The report list is carried in the definition file and applied as a whole: an app
 
 ### BR-007: Post-survey actions are called as configured, and a failed call is retried
 
-When a respondent finishes, Survey calls each post-survey action in execution order (Survey UC-015). The call uses the action's method (`POST`, `GET` or `PUT`); its address may carry `{respondentId}` and, when the author turned on sending the subject's External ID, `{externalId}`; a `POST` or `PUT` body is `{"id": <respondent id>}`, with `externalId` and `departmentCode` added for such an action, which must use an `https` address. A site gives an action a credential in Survey's configuration, by the action's key: a bearer token the service issued, which Survey presents as given and never obtains or refreshes; nothing secret is in the definition file. An action with no token of its own is sent the site's service token when its address's origin is trusted, which is how an action answered by a platform module is reached, and nothing otherwise (UC-023 BR-006). Survey waits 5 seconds to connect and 60 for the answer, and any 2xx is delivered. A failed call is recorded and retried on a schedule (`elicit.post-survey-action.retry.*`) until it is delivered or the limit is reached; a call refused before it is made is not retried; a status the service writes itself is never overwritten or retried by Survey. The respondent's finishing is never affected.
+When a respondent finishes, Survey calls each post-survey action in execution order (Survey UC-015). The call uses the action's method (`POST`, `GET` or `PUT`); its address may carry `{respondentId}` and, when the author turned on sending the subject's External ID, `{externalId}`; a `POST` or `PUT` body is `{"id": <respondent id>}`, with `externalId` and `departmentCode` added for such an action, which must use an `https` address. A site gives an action a credential in Survey's configuration, by the action's key: a bearer token the service issued, which Survey presents as given and never obtains or refreshes; nothing secret is in the definition file. An action's address may name a site service as a report's may (BR-010). An action with no token of its own is sent the site's service token when its address names a mapped site service or its origin is trusted, which is how an action answered by a platform module is reached, and nothing otherwise (UC-023 BR-006). Survey waits 5 seconds to connect and 60 for the answer, and any 2xx is delivered. A failed call is recorded and retried on a schedule (`elicit.post-survey-action.retry.*`) until it is delivered or the limit is reached; a call refused before it is made is not retried; a status the service writes itself is never overwritten or retried by Survey. The respondent's finishing is never affected.
 
 ### BR-008: Reachability is checked, never generation
 
@@ -139,3 +139,14 @@ The console's Connections screen sends each report service and post-survey actio
 ### BR-009: A report service is headless and reachable only by its callers
 
 A report service has no user interface: no pages, no sign-in, nothing a person opens in a browser. A respondent's browser never calls it; Survey calls it on the respondent's behalf, and Admin on the administrator's. The service therefore runs without exposure to the Internet, on a network or behind a firewall rule that admits only the Survey and Admin hosts (and, for a service another report service calls, as FHHS calls Pedigree, that service). For a service of the site's own that isolation is the only lock, unless the operator lists the service as a trusted origin: an unlisted service is sent no credential and checks none. The shipped report services have a second lock: FHHS and Pedigree require the site's service token on every call (C-017, C-019). The token does not relax the network rule. This rule is for report services; post-survey actions are not bound by it.
+
+### BR-010: An address may name a site service, mapped once at the site
+
+A report's or a post-survey action's address may begin with `{service:<name>}` in place of a scheme and host: `{service:fhhs}/proband/report`. The name is lower-case letters, digits and hyphens, beginning with a letter, at most 63 characters, and the reference stands only at the start of the address. The rest of the address is a path, kept as written, which a post-survey action may give its placeholders in (Survey UC-015 BR-001).
+
+Each site maps a name once in configuration, `elicit.services.<name>.url` (environment variable `ELICIT_SERVICES_<NAME>_URL`, the name upper-cased with each hyphen as `_`), to the absolute `http` or `https` address at which that module reaches the service. The address may carry a path prefix, and has no user information, query or fragment. Every module that calls the address maps the name: Survey and Admin for a report, Survey for a post-survey action, and a report service for its own reports where it calls them (FHHS, UC-021). The address called is the mapped address, without a trailing `/`, followed by the rest of the definition's address.
+
+- **The token goes to a mapped service.** The mapped address is site configuration, so a call to it carries the service token as a call to a configured module does (UC-023 BR-005). No trusted origin needs listing for it.
+- **The file never carries the site's address.** The same definition file applies unchanged at every site, and a re-apply cannot change where a site's calls go.
+- **An unmapped name is reported, never guessed.** Applying a definition whose addresses name a service the console has not mapped succeeds. The console names each such service with the setting that maps it, and so do the Connections screen and Survey's startup diagnostics. A call to an unmapped or wrongly mapped service is not made: a report shows its usual error card, whose text never names a setting to a respondent, while the calling module's log names it; a post-survey action's delivery fails with the setting named and is retried on the schedule, so mapping the service later delivers it.
+- **A full address keeps working.** An address with a scheme and host is called as written, with the token only when its origin is trusted, as before.

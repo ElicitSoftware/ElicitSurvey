@@ -41,10 +41,13 @@ Four settings have no usable default from 3.0.0 and must be set by every deploym
   Survey's `/api` paths other than `/api/pdf/download`, everything outside `/q` on FHHS, and
   everything but `/healthz` on Pedigree. A call without the token, or with a wrong one, is
   answered 401.
-  A site that runs FHHS also sets `ELICIT_SERVICE_TRUSTED_ORIGINS` on Survey, Admin and FHHS to the
-  origin of the report addresses in its Family History definition, for example
-  `http://fhhs.internal:8080`: the token is sent to an address from a definition file only when
-  its origin is listed. The value in `docker-compose.yml`,
+  A site that runs FHHS also maps the site service `fhhs` on Survey, Admin and FHHS:
+  `ELICIT_SERVICES_FHHS_URL`, the address at which each reaches FHHS, for example
+  `http://fhhs.internal:8080`. The 3.0.0 Family History definition names its reports and its
+  post-survey action as `{service:fhhs}/...`, and a call to a mapped service carries the token
+  (umbrella UC-020 BR-010). A full address in a definition is sent the token only when its origin
+  is listed in `ELICIT_SERVICE_TRUSTED_ORIGINS`; steps 4 and 5 below replace the V2 survey's full
+  addresses with the site service, so a site running only FHHS lists none. The value in `docker-compose.yml`,
   `elicit-dev-service-token-not-for-a-real-site`, is published and is for development and
   evaluation only. The installation manual's chapter "The service token" has the detail,
   including rotation.
@@ -465,17 +468,14 @@ After starting a new Elicit system you will need to alter some of the template d
             
     If you wish to disable this remove the line in the post_survey_actions table. 
     DELETE FROM survey.post_survey_actions WHERE id = 1;
-    Or if you would like to use it then the action's address must name FHHS as Survey reaches it on
-    your own network. The definition ships with `http://host.docker.internal:8082/...`, which works for
-    the bundled compose file on a developer's machine and nowhere else.
-    - On a site installed with 3.0.0, the address belongs to the survey's definition: change it in
-      Author, on the survey's Post-survey actions page, export the survey and apply that file
-      (installation manual, "The Family History reports"). A change made in the database is undone by
-      the next apply.
-    - On a database upgraded from V2, which cannot take an update of the definition, set it in SQL:
-      UPDATE survey.post_survey_actions set url = 'http://<FHHS on your private network>:8080/familyhistory/generate' where id = 1;
-    Either way, list the address's origin in `ELICIT_SERVICE_TRUSTED_ORIGINS` on Survey, Admin and
-    FHHS, or the call is made without the service token and FHHS answers 401.
+    Or if you would like to use it then the action's address names the site service `fhhs`, which
+    Survey maps to FHHS on your own network with `ELICIT_SERVICES_FHHS_URL` (see "The service token"
+    above).
+    - On a site installed with 3.0.0, the shipped definition already names `{service:fhhs}`: map it and
+      change nothing else. The address carries no host, so the next apply leaves it as it is.
+    - On a database upgraded from V2, which cannot take an update of the definition, name the site
+      service in SQL:
+      UPDATE survey.post_survey_actions set url = '{service:fhhs}/familyhistory/generate' where id = 1;
     
     You will also have to update the sftp properties. From 3.0.0 delivery is off unless
     enabled, and the server's host key is verified: FHHS refuses to connect until
@@ -495,14 +495,14 @@ After starting a new Elicit system you will need to alter some of the template d
 
 5) Update Report URLs
    The reporting system also uses URLs to communicate, and the three report addresses follow the
-   same rule as the action's address in step 4: they name FHHS on your private network, at an origin
-   listed in `ELICIT_SERVICE_TRUSTED_ORIGINS`, never `host.docker.internal`.
-   On a site installed with 3.0.0, change them in Author, on the survey's Reports page, export the
-   survey and apply that file. On a database upgraded from V2, set them in the reports table:
+   same rule as the action's address in step 4: they name the site service `fhhs`, which Survey,
+   Admin and FHHS map with `ELICIT_SERVICES_FHHS_URL`, never `host.docker.internal`.
+   On a site installed with 3.0.0 the shipped definition already names it. On a database upgraded
+   from V2, set them in the reports table:
 
-   UPDATE survey.reports set url = 'http://<FHHS on your private network>:8080/proband/report' WHERE id = 1;
+   UPDATE survey.reports set url = '{service:fhhs}/proband/report' WHERE id = 1;
 
-   UPDATE survey.reports set url = 'http://<FHHS on your private network>:8080/casummary/report' WHERE id = 2;
+   UPDATE survey.reports set url = '{service:fhhs}/casummary/report' WHERE id = 2;
 
-   UPDATE survey.reports set url = 'http://<FHHS on your private network>:8080/pedigree/report' WHERE id = 3;
+   UPDATE survey.reports set url = '{service:fhhs}/pedigree/report' WHERE id = 3;
 

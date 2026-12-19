@@ -17,8 +17,8 @@
 # metadata: 99
 # report_items: 0
 # translations: 0
-# generated: 2026-11-10T13:33:45.179931506-05:00
-# survey_revision: 2026-11-10T13:33:45.179931506-05:00
+# generated: 2026-12-18T17:28:52.391070000-05:00
+# survey_revision: 2026-12-18T17:28:52.391070000-05:00
 
 surveys: 1||Family History Survey|1|Family History|This survey is designed to help you and your healthcare provider better understand your hereditary risk for cancer. By collecting information about your own health and the cancer history of your blood relatives - parents, siblings, children, grandparents, aunts, and uncles - this tool can support decisions about additional testing, personalize treatment, and ultimately improve care for you and your family.|0001-0001-0000-0001-0000-0000-0000||admin|Removed unused items.|en|
 select_groups: 1||PatientOrNot|Boolean if patient or not|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
@@ -441,10 +441,10 @@ relationships: 125||3|6|7|9|74|5|3|Mother living: name the mother|S1||{<G1>'s\|y
 relationships: 126||3|6|7|9|79|5|3|Mother cancer: name the mother|S1||{<G1>'s\|your} mother||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 relationships: 127||3|7|11|17|81|5|3|Father living: name the father|S1||{<G1>'s\|your} father||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 relationships: 128||3|7|11|17|86|5|3|Father cancer: name the father|S1||{<G1>'s\|your} father||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
-reports: 1||Respondent|Respondent|http://host.docker.internal:8082/proband/report|0
-reports: 2||Cancer Summary|Cancer Summary|http://host.docker.internal:8082/casummary/report|1
-reports: 3||Family Pedigree|Family Pedigree|http://host.docker.internal:8082/pedigree/report|2
-post_survey_actions: 1||Generate Family History Report|Automatically generates a family history PDF report and uploads it to SFTP server after survey completion|http://host.docker.internal:8082/familyhistory/generate|1
+reports: 1||Respondent|Respondent|{service:fhhs}/proband/report|0
+reports: 2||Cancer Summary|Cancer Summary|{service:fhhs}/casummary/report|1
+reports: 3||Family Pedigree|Family Pedigree|{service:fhhs}/pedigree/report|2
+post_survey_actions: 1||Generate Family History Report|Automatically generates a family history PDF report and uploads it to SFTP server after survey completion|{service:fhhs}/familyhistory/generate|1
 dimensions: 1||age
 dimensions: 2||cancer
 dimensions: 3||multiple_cancers

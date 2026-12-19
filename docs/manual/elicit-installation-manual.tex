@@ -748,17 +748,23 @@ its configuration, it says whether the token is set and nothing more.
 \subsection{Where the token is sent}
 \label{sec:service-token-origins}
 
-A module sends the token to two kinds of address and to no other.
+A module sends the token to three kinds of address and to no other.
 
 \begin{description}
   \item[A module it is configured with.] Admin sends it to Survey at \opt{elicit.survey.url},
         and FHHS to Pedigree at \opt{pedigree.url}. The site named those addresses in the
         module's own configuration, so there is nothing more to list.
-  \item[A trusted origin.] The addresses of a survey's report services and post-survey
-        actions arrive in its definition file (Chapter~\ref{sec:reports}). A module does not
-        send the site's token to an address because a file named it: a mistaken definition, or
-        a hostile one, would collect it. It sends the token only when the address's
-        \term{origin} is one the site has listed in \opt{elicit.service.trusted-origins}.
+  \item[A site service it maps.] The addresses of a survey's report services and post-survey
+        actions arrive in its definition file (Chapter~\ref{sec:reports}). An address may name
+        a \term{site service} in place of a host, \val{\{service:fhhs\}/proband/report}, and
+        each module that calls it maps the name to an address in its own configuration,
+        \optlit{elicit.services.<name>.url} (Section~\ref{sec:site-services}). The address the
+        call goes to is then the site's own, like a configured module's.
+  \item[A trusted origin.] A definition may instead give a full address, with a scheme and a
+        host. A module does not send the site's token to an address because a file named it: a
+        mistaken definition, or a hostile one, would collect it. It sends the token to a full
+        address only when its \term{origin} is one the site has listed in
+        \opt{elicit.service.trusted-origins}.
 \end{description}
 
 An origin is a scheme, a host and a port, such as \val{http://fhhs.internal:8080}; the port
@@ -768,23 +774,43 @@ exactly. There are no wildcards and no partial matches, and another port, or ano
 the same host, is another origin. An entry that carries a path, a query or a user name stops
 the module at startup, with a message that names the entry.
 
-\subsubsection*{The Family History reports, as the example}
+\subsubsection*{Site services}
+\label{sec:site-services}
 
-The Family History definition lists FHHS's three reports and its post-survey action at one
-origin (Chapter~\ref{sec:fhhs}). Three modules call those addresses: Survey, for the report
-page and the action; Admin, for \ui{Print reports}; and FHHS itself, which asks its own report
-addresses for the reports when it builds the document it files. So a site whose definition
-names FHHS at \val{http://fhhs.internal:8080} sets, on Survey, Admin and FHHS:
+A site service is named \val{\{service:<name>\}} at the start of an address, followed by the
+path: \val{\{service:fhhs\}/proband/report}. The name is lower-case letters, digits and
+hyphens, beginning with a letter. Each module that calls the address maps the name once, to the
+address at which that module reaches the service:
 
 \begin{elicitcmd}
-ELICIT_SERVICE_TRUSTED_ORIGINS=http://fhhs.internal:8080
+ELICIT_SERVICES_FHHS_URL=http://fhhs.internal:8080
 \end{elicitcmd}
 
-The shipped compose file sets \val{http://host.docker.internal:8082} on those three services,
-which is the origin the shipped definition names. A site that changes the report addresses
-lists the origin it changed them to.
+The environment variable is the name upper-cased, with each hyphen written \val{_}, between
+\val{ELICIT_SERVICES_} and \val{_URL}. The value is an \val{http} or \val{https} address with a
+host and, if the service sits under a path, that path; it has no user name, query or fragment.
+The module calls the mapped address followed by the rest of the definition's address. The
+definition never carries the site's host, so one file applies unchanged at every site, and
+applying a new version of it never changes where a site's calls go.
 
-An address whose origin is not listed is still called, without the token. A module that
+A name the module has not mapped is never guessed at. Applying a definition that names one
+succeeds, and the console says which services to map and with which setting; \ui{Connections}
+and Survey's startup report say the same. Until the name is mapped, its report shows the usual
+error card, the calling module's log names the setting, and its post-survey action is retried on
+Survey's schedule, so mapping
+the service later delivers it.
+
+\subsubsection*{The Family History reports, as the example}
+
+The Family History definition names FHHS's three reports and its post-survey action as the site
+service \val{fhhs} (Chapter~\ref{sec:fhhs}). Three modules call those addresses: Survey, for the
+report page and the action; Admin, for \ui{Print reports}; and FHHS itself, which asks its own
+report addresses for the reports when it builds the document it files. So a site whose FHHS
+answers at \val{http://fhhs.internal:8080} sets \opt{ELICIT_SERVICES_FHHS_URL} to that address on
+Survey, Admin and FHHS, and lists no trusted origin. The shipped compose file maps it to
+\val{http://fhhs:8080}, FHHS's name inside the stack.
+
+A full address whose origin is not listed is still called, without the token. A module that
 requires the token, as FHHS does, answers that call \val{401}, and the report shows an error
 card in its place (Chapter~\ref{sec:trouble}).
 
@@ -799,11 +825,13 @@ called without a credential, and the network is its lock
 Three more rules follow from the same caution:
 
 \begin{itemize}
-  \item A trusted origin on the private network may be \val{http}. One on another host
-        should be \val{https}, because the token travels in the request as it is.
+  \item A mapped site service or a trusted origin on the private network may be \val{http}.
+        One on another host should be \val{https}, because the token travels in the request
+        as it is.
   \item A post-survey action that has a bearer token of its own (Section~\ref{sec:psa}) is
         sent that token and never the service token, whatever its address. One without is
-        sent the service token if its origin is trusted, and no credential otherwise.
+        sent the service token if its address names a mapped site service or its origin is
+        trusted, and no credential otherwise.
   \item A call that carries the token follows no redirect, and the reachability checks on
         Admin's \ui{Connections} page and in Survey's startup diagnostics never send it. To
         those checks, a protected address that answers \val{401} is reachable.
@@ -843,7 +871,8 @@ module of the site, and it is worth knowing what it leaves as it was.
         session, and Admin asks after its own role and department checks.
   \item \textbf{Every holder can call every module.} Pedigree needs the token only to check
         the calls it receives, yet the value it holds is one FHHS and Survey would accept. The
-        same is true of every service on the trusted list.
+        same is true of every site service a module maps and every service on the trusted
+        list.
   \item \textbf{The module that faces the Internet holds it.} Survey both checks the token and
         presents it, so whoever could read Survey's environment would have it, as they would
         have Survey's database password.
@@ -1032,8 +1061,8 @@ The translations directory, and your choice of languages (Chapter~\ref{sec:i18n}
 bundled service: the database, Keycloak and its realm, the mail catcher, the SFTP server and
 the trace collector. \\
 \addlinespace
-The survey definition files you applied, once their report addresses name the site's own
-services (Chapter~\ref{sec:fhhs}). & Every documented password (Chapter~\ref{sec:secrets}). \\
+The survey definition files you applied, whose site services you map on the real site's
+modules (Section~\ref{sec:site-services}). & Every documented password (Chapter~\ref{sec:secrets}). \\
 \addlinespace
 The settings the evaluation showed your site needs (Appendix~\ref{sec:config}). & Everything
 in the evaluation database: its subjects, access codes and answers. \\
@@ -1063,9 +1092,9 @@ this procedure. Start the images as below, once per module.
         your site changes) as environment variables, by the rules in
         Appendix~\ref{sec:config}, and mount the brand and translations directories read-only.
   \item Give it the site's service token, \opt{ELICIT_SERVICE_TOKEN}: one value, generated
-        once, the same for every module. A site with report services also sets
-        \opt{ELICIT_SERVICE_TRUSTED_ORIGINS} on Survey, Admin and FHHS
-        (Chapter~\ref{sec:service-token}). A module started without the token reports itself
+        once, the same for every module. A site with report services also maps the site
+        services its definitions name, \opt{ELICIT_SERVICES_FHHS_URL} for the Family History
+        reports, on Survey, Admin and FHHS (Chapter~\ref{sec:service-token}). A module started without the token reports itself
         not ready and says why.
   \item Run it under your container platform, publishing its container port \val{8080} to
         your reverse proxy and to nothing else (Section~\ref{sec:security-exposure}).
@@ -1677,8 +1706,9 @@ respondent's most recent answer. \\
 \addlinespace
 Waits & 5 seconds to connect, 60 seconds for the answer. & The REST client's defaults. \\
 \addlinespace
-Credentials & The site's service token, when the address is at an origin the site lists as
-trusted (Section~\ref{sec:service-token-origins}). Otherwise none. & The same. \\
+Credentials & The site's service token, when the address names a site service the site maps
+or is at an origin the site lists as trusted (Section~\ref{sec:service-token-origins}).
+Otherwise none. & The same. \\
 \addlinespace
 Uses & \val{innerHTML} for the page; \val{pdf} for \ui{Generate PDF}. & \val{pdf} only. \\
 \end{plaintable}
@@ -1699,8 +1729,8 @@ report service calls, as FHHS calls Pedigree, answers only that service.
 The network is a report service's first lock. The report services that ship with Elicit have a
 second: FHHS and Pedigree require the site's service token on every call
 (Chapter~\ref{sec:service-token}). Survey and Admin send the token to FHHS because the site
-lists FHHS's origin as trusted, and FHHS sends it to Pedigree, whose address it is configured
-with.
+maps the site service \val{fhhs} on them, and FHHS sends it to Pedigree, whose address it is
+configured with.
 
 A report service of your own is on the trusted list only if the operator puts it there
 (Section~\ref{sec:service-token-origins}).
@@ -1722,9 +1752,8 @@ one.
 \begin{elicitsecurity}[Keep every report service off the Internet]
 Never publish a report service's port beyond the Survey and Admin hosts, and never route it
 through the reverse proxy that serves Survey to respondents, whether or not the service checks
-the token. The shipped compose file publishes FHHS on the evaluation host because the shipped
-Family History definition's addresses reach FHHS through that port
-(Chapter~\ref{sec:fhhs}), and Pedigree for local testing. A real site does not run that file.
+the token. The shipped compose file publishes FHHS and Pedigree on the evaluation host for
+local testing only; its applications reach FHHS inside the stack (Chapter~\ref{sec:fhhs}). A real site does not run that file.
 \end{elicitsecurity}
 
 \subsection{The answer}
@@ -1972,8 +2001,9 @@ keyed by the action's key, and never travels in a definition file:
 same at every site. The token is one the service issued to your site; Survey presents it as
 given and never requests or refreshes one, so when the service retires a token, set the new one
 and restart Survey. An action without a token of its own is sent the site's service token when
-its address is at a trusted origin, which is how an action answered by one of the site's own
-modules, such as FHHS, is called (Section~\ref{sec:service-token-origins}). Any other action
+its address names a site service Survey maps, or is at a trusted origin, which is how an
+action answered by one of the site's own modules, such as FHHS, is called
+(Section~\ref{sec:service-token-origins}). Any other action
 without a token is called without a credential. Survey's startup
 diagnostics say whether each action has a credential, never its value.
 
@@ -2045,8 +2075,8 @@ post-survey action; Pedigree only ever hears from FHHS.}
 
 \subsection{What they answer}
 
-The Family History definition names these FHHS addresses; Survey and Admin call them, never a
-browser.
+The Family History definition names these FHHS addresses, each after the site service
+\val{\{service:fhhs\}}; Survey and Admin call them, never a browser.
 
 \begin{plaintable}{tab:fhhs-endpoints}{FHHS's addresses, as the survey's definition lists them}{@{}>{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.45\linewidth}@{}}{\thead{Address} & \thead{Listed as} & \thead{What it answers}}
 \val{/proband/report} & Report \emph{Respondent} & The respondent's own history, as a table. \\
@@ -2072,16 +2102,17 @@ report of your own.
 The shipped compose file already runs both, as the services \val{fhhs} and \val{pedigree}.
 FHHS waits for Admin to be ready before it starts (Chapter~\ref{sec:topology} explains why), and
 connects with the same database passwords as Survey (Chapter~\ref{sec:secrets}). The file
-gives both services the development service token, and lists FHHS's published address as a
-trusted origin on \val{survey}, \val{admin} and \val{fhhs} (Chapter~\ref{sec:service-token}).
+gives both services the development service token, and maps the site service \val{fhhs} to
+\val{http://fhhs:8080} on \val{survey}, \val{admin} and \val{fhhs}
+(Chapter~\ref{sec:service-token}).
 Bring the stack up as in Chapter~\ref{sec:compose}, then:
 
 \begin{enumerate}
   \item Watch FHHS report \emph{not ready}. Until the survey is installed it logs one warning
         naming the survey it is waiting for, its readiness check gives the same reason, and
         it refuses report requests with \val{503} and that message.
-  \item Make sure the survey's report addresses reach FHHS from the Survey and Admin containers
-        (see \emph{The report addresses} below).
+  \item Map the site service \val{fhhs} on Survey and Admin, to the address at which each
+        reaches FHHS (see \emph{The report addresses} below).
   \item Apply \file{FHHS/family-history-survey.elicit} in Admin
         (Chapter~\ref{sec:definition}).
   \item FHHS becomes ready on its next readiness probe. Nothing needs restarting.
@@ -2121,16 +2152,15 @@ docker run -d --name fhhs \
   -e ELICIT_DB_PASSWORD='<survey_user password>' \
   -e ELICIT_OWNER_DB_PASSWORD='<elicit_owner password>' \
   -e ELICIT_SERVICE_TOKEN='<service token>' \
-  -e ELICIT_SERVICE_TRUSTED_ORIGINS='http://fhhs.internal:8080' \
+  -e ELICIT_SERVICES_FHHS_URL='http://fhhs.internal:8080' \
   -e PEDIGREE_URL='http://pedigree.internal:8080/svg' \
   elicitsoftware/fhhs:<version>
 \end{elicitcmd}
 
-The service token is the value Survey and Admin hold. The trusted origin is FHHS's own
-address, as the survey's report addresses give it, because FHHS asks those addresses for the
-reports when it builds the document it files. Set the same origin on Survey and Admin, or they
-call FHHS without the token and FHHS refuses them
-(Section~\ref{sec:service-token-origins}).
+The service token is the value Survey and Admin hold. \opt{ELICIT_SERVICES_FHHS_URL} maps the
+site service \val{fhhs} to FHHS's own address, because FHHS asks its report addresses for the
+reports when it builds the document it files. Map it on Survey and Admin too, each to the
+address at which it reaches FHHS (Section~\ref{sec:site-services}).
 
 Keep the connection options of the shipped JDBC address (Appendix~\ref{sec:config}) when you
 point FHHS at your own server. FHHS reports ready at \opt{/q/health/ready} once the survey is
@@ -2138,21 +2168,15 @@ applied, as above.
 
 \subsection{The report addresses}
 
-The survey's definition file lists FHHS's three reports and its action at
-\val{http://host.docker.internal:8082/…}: FHHS's published port on the evaluation host, which
-the Survey and Admin containers reach through Docker Desktop's host alias. That works for the
-shipped compose file on a developer's machine and nowhere else.
+The survey's definition file names FHHS's three reports and its action as the site service
+\val{fhhs}: \val{\{service:fhhs\}/proband/report}, \val{\{service:fhhs\}/casummary/report},
+\val{\{service:fhhs\}/pedigree/report} and \val{\{service:fhhs\}/familyhistory/generate}. It
+carries no host, so a site applies the shipped file as it is and maps \val{fhhs} on Survey, Admin
+and FHHS (Section~\ref{sec:site-services}); nothing is changed in Author or in the database, and a
+later apply leaves the site's address alone.
 
-A real site gives the four addresses the name the applications know FHHS by on their own
-network, for example \val{http://fhhs.internal:8080/proband/report}. Change them in Author, on the
-survey's \ui{Reports\ldots} page for the three reports and on its \ui{Post-survey actions\ldots}
-page for the action, and export the survey, then apply that file instead of the shipped one.
-A change made in the database is undone by the next apply.
-
-The origin of those four addresses, \val{http://fhhs.internal:8080} in the example, is the one
-to list in \opt{ELICIT_SERVICE_TRUSTED_ORIGINS} on Survey, Admin and FHHS. The two must agree:
-an address at an origin that is not listed is called without the service token, and FHHS
-answers \val{401} (Section~\ref{sec:service-token-origins}).
+If \val{fhhs} is not mapped on a module, the apply in the console says so, \ui{Connections} names
+the setting, and the three reports show an error card while the module's log names it.
 
 \subsection{FHHS settings}
 
@@ -2167,11 +2191,14 @@ Environment: \opt{PEDIGREE_URL}. \\
 every path outside \opt{/q} and presents to Pedigree and to its own report addresses
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
 Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgset & The origin of FHHS's own report
-addresses, as the survey's definition gives them, for example
-\val{http://fhhs.internal:8080}. A comma-separated list. Unset, FHHS sends the token to
-Pedigree only, and its own report addresses refuse it when it builds the document it files
-(Section~\ref{sec:service-token-origins}). Environment:
+\optlit{elicit.services.fhhs.url} & --- & \chgset & FHHS's own address, for example
+\val{http://fhhs.internal:8080}, to which the survey's report addresses
+\val{\{service:fhhs\}/\ldots} resolve when FHHS builds the document it files
+(Section~\ref{sec:site-services}). No value is shipped; the compose file sets
+\val{http://fhhs:8080}. Environment: \opt{ELICIT_SERVICES_FHHS_URL}. \\
+\opt{elicit.service.trusted-origins} & --- & \chgmay & Origins of full report addresses FHHS
+may send the token to (Section~\ref{sec:service-token-origins}). The shipped definition names a
+site service and needs none. A comma-separated list. Environment:
 \opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
 \opt{family.history.survey.key} & \val{5e91c606-59a1-450a-a8d7-2f1530ff472b} & \chgkeep & The
 key of the survey FHHS serves. It is the key in the shipped definition file, the same at every
@@ -2555,11 +2582,12 @@ Three things reach a site from outside it and are then shown to people or acted 
 
 \begin{itemize}
   \item \textbf{A report service answers Survey and Admin only}
-        (Section~\ref{sec:reports-network}). On a site, the Family History report addresses
-        name FHHS on the private network (Chapter~\ref{sec:fhhs}).
+        (Section~\ref{sec:reports-network}). On a site, the site service \val{fhhs} is mapped
+        to FHHS on the private network (Chapter~\ref{sec:fhhs}).
   \item \textbf{FHHS and Pedigree require the site's service token,} and Survey, Admin and
-        FHHS send it only to the origins the site lists as trusted. List no service the site
-        does not run and trust (Section~\ref{sec:service-token-origins}).
+        FHHS send it only to the site services they map and the origins the site lists as
+        trusted. Map and list no service the site does not run and trust
+        (Section~\ref{sec:service-token-origins}).
   \item \textbf{A post-survey action outside the site has a credential of its own:} a bearer
         token set on Survey, never carried in the definition file (Section~\ref{sec:psa}).
   \item \textbf{FHHS files documents over SFTP with the server's host key verified.} Set
@@ -2681,8 +2709,8 @@ something the site does not run does not apply.
   \item Every secret reaches its module from an environment variable or a secret store, and
         none is in a file under version control (Section~\ref{sec:security-secrets}).
   \item Every module holds the same service token, generated for this site; no module's log
-        warns of the development value; and the trusted origins name only services the site
-        runs (Chapter~\ref{sec:service-token}).
+        warns of the development value; and the site services mapped and the trusted origins
+        name only services the site runs (Chapter~\ref{sec:service-token}).
   \item Neither \val{elicit_owner} nor \val{dbowner} is a superuser
         (Section~\ref{sec:security-database}).
   \item A report service of the site's own connects as \val{surveyreport_user}
@@ -2822,6 +2850,13 @@ A module exits at startup, and its log says an entry of
 a user name, or lacks a scheme or a host. & Write it as scheme, host and port, such as
 \val{http://fhhs.internal:8080}. \\
 \addlinespace
+A report shows an error card, and the module's log, the console's apply or \ui{Connections}
+says a site service is not mapped. &
+The definition names \val{\{service:<name>\}} and that module has no
+\optlit{elicit.services.<name>.url}. & Set \val{ELICIT_SERVICES_<NAME>_URL} on the module named,
+to the address at which it reaches the service (Section~\ref{sec:site-services}), and restart
+it. A post-survey action waiting for it is delivered on Survey's next retry. \\
+\addlinespace
 A module's log warns at every start that \opt{ELICIT_SERVICE_TOKEN} is the well-known
 development value. & The module runs with the token the compose file ships. & Expected on an
 evaluation stack. On a site, generate a token of its own
@@ -2830,10 +2865,10 @@ evaluation stack. On a site, generate a token of its own
 An apply reports that the reporting schema was not rebuilt, a report card shows an error
 although its service is running, or FHHS's post-survey action fails, and the module that was
 called answered \val{401}. & Either the two modules hold different service tokens, as they do
-part-way through a rotation; or the address is at an origin the caller does not list as
-trusted, so it sent no token. & Give every module the same token and restart them together;
-or list the origin on Survey, Admin and FHHS, or change the addresses in Author to an origin
-that is listed (Section~\ref{sec:service-token-origins}). The caller's log shows the call
+part-way through a rotation; or the address is a full address at an origin the caller does
+not list as trusted, so it sent no token. & Give every module the same token and restart them
+together; or change the addresses in Author to name a site service the site maps, or list the
+origin on Survey, Admin and FHHS (Section~\ref{sec:service-token-origins}). The caller's log shows the call
 failing with \val{401}. \\
 \addlinespace
 A report card shows an error, or a report service is unreachable on \ui{Connections}. & The
@@ -3076,14 +3111,20 @@ A post-survey action's credential is set per action, under a name that holds the
 \optlit{elicit.post-survey-action."<key>".bearer-token} (Section~\ref{sec:psa}). It is a
 secret and has no default.
 
+A site service a definition names is mapped per name, \optlit{elicit.services.<name>.url}
+(environment \val{ELICIT_SERVICES_<NAME>_URL}; Section~\ref{sec:site-services}), on Survey for
+its reports and post-survey actions and on Admin for its reports. It has no default; the
+compose file maps \val{fhhs} to \val{http://fhhs:8080}.
+
 \begin{settings}{tab:survey-token}{Survey: the service token}
 \opt{elicit.service.token} & --- & \chgset & The site's service token: the secret every module
 presents when it calls another, and that Survey requires on \opt{/api}
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
 Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of the report services and
-post-survey actions Survey may send the service token to: a comma-separated list such as
-\val{http://fhhs.internal:8080}. Unset, Survey sends the token to none
+\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report and
+post-survey action addresses Survey may send the service token to: a comma-separated list such
+as \val{http://reports.internal:8080}. A site service the site maps needs no entry
+(Section~\ref{sec:site-services}). Unset, Survey sends the token to mapped site services only
 (Section~\ref{sec:service-token-origins}). Environment:
 \opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
 \end{settings}
@@ -3275,12 +3316,13 @@ name. Admin sends the service token to this address. Environment: \opt{ELICIT_SU
 \opt{elicit.survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
 rebuild at all. Environment: \opt{ELICIT_SURVEY_ETL_BUILD_ENABLED}. \\
 \opt{elicit.service.token} & --- & \chgset & The site's service token, which Admin presents to
-Survey and to report services at a trusted origin (Chapter~\ref{sec:service-token}). At least
+Survey and to report services it maps or trusts (Chapter~\ref{sec:service-token}). At least
 32 characters; no value is shipped. A secret. Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of the report services Admin
-may send the service token to, besides Survey's: a comma-separated list such as
-\val{http://fhhs.internal:8080}. Unset, Admin sends the token to Survey only
-(Section~\ref{sec:service-token-origins}). Environment:
+\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report addresses
+Admin may send the service token to, besides Survey's: a comma-separated list such as
+\val{http://reports.internal:8080}. A site service the site maps needs no entry
+(Section~\ref{sec:site-services}). Unset, Admin sends the token to Survey and to mapped site
+services only (Section~\ref{sec:service-token-origins}). Environment:
 \opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
 \end{settings}
 

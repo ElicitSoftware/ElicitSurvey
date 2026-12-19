@@ -62,19 +62,16 @@ name: elicit
 services:
   survey:
     image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.3}
-    # Docker Desktop resolves host.docker.internal inside a container; Docker Engine on Linux
-    # does not, so the services that call the Family History addresses map it themselves.
-    extra_hosts:
-      - host.docker.internal:host-gateway
     ports:
       - 8080:8080
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
-      # The Family History definition names its report and post-survey action addresses as
-      # http://host.docker.internal:8082/..., so that origin is the one the token may be sent to.
-      ELICIT_SERVICE_TRUSTED_ORIGINS: http://host.docker.internal:8082
+      # The Family History definition names its reports and its post-survey action as
+      # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
+      # a call to a mapped service carries the service token, so no trusted origin is listed.
+      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       # AutoRegister allows for users to type in any access code for testing.
       # The Admin tool is used to create access codes and manage respondents.
@@ -124,14 +121,9 @@ services:
         condition: service_healthy
   fhhs:
     image: elicitsoftware/fhhs:${ELICIT_TAG:-3.0.0-rc.3}
-    # Docker Desktop resolves host.docker.internal inside a container; Docker Engine on Linux
-    # does not, so the services that call the Family History addresses map it themselves.
-    extra_hosts:
-      - host.docker.internal:host-gateway
-    # This port is needed, not only for local testing: the shipped Family History definition
-    # names its reports and its post-survey action at http://host.docker.internal:8082/..., so
-    # Survey and Admin reach FHHS through the published port. Every path outside /q requires the
-    # service token.
+    # Published for a developer on the host only: Survey, Admin and FHHS itself reach FHHS inside
+    # the stack, at the address they map the site service fhhs to. Every path outside /q requires
+    # the service token.
     ports:
       - 8082:8080
     healthcheck:
@@ -144,9 +136,10 @@ services:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
-      # The Family History definition names its report and post-survey action addresses as
-      # http://host.docker.internal:8082/..., so that origin is the one the token may be sent to.
-      ELICIT_SERVICE_TRUSTED_ORIGINS: http://host.docker.internal:8082
+      # The Family History definition names its reports and its post-survey action as
+      # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
+      # a call to a mapped service carries the service token, so no trusted origin is listed.
+      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       pedigree.url: http://pedigree:8080/svg
       # FHHS connects as survey_user and migrates as elicit_owner, like Survey.
@@ -265,10 +258,6 @@ services:
       - 8083:8080
   admin:
     image: elicitsoftware/admin:${ELICIT_TAG:-3.0.0-rc.3}
-    # Docker Desktop resolves host.docker.internal inside a container; Docker Engine on Linux
-    # does not, so the services that call the Family History addresses map it themselves.
-    extra_hosts:
-      - host.docker.internal:host-gateway
     ports:
       - 8081:8080
     healthcheck:
@@ -296,9 +285,10 @@ services:
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
       ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
-      # The Family History definition names its report and post-survey action addresses as
-      # http://host.docker.internal:8082/..., so that origin is the one the token may be sent to.
-      ELICIT_SERVICE_TRUSTED_ORIGINS: http://host.docker.internal:8082
+      # The Family History definition names its reports and its post-survey action as
+      # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
+      # a call to a mapped service carries the service token, so no trusted origin is listed.
+      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       quarkus.mailer.from: elicit@localhost
       quarkus.mailer.host: mailpit
