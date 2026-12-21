@@ -224,7 +224,7 @@ jobs:
           ls -l dist
 
       # The notes are the release's notes file, its first line the title. A version with a suffix
-      # (3.0.0-rc.3) is a pre-release, which GitHub never marks latest.
+      # (3.0.0-rc.4) is a pre-release, which GitHub never marks latest.
       - name: Create the release or replace its files
         env:
           GH_TOKEN: ${{ github.token }}

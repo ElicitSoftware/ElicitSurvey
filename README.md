@@ -112,7 +112,7 @@ repositories.
    and start it. Leave it running; Elicit runs inside it. (On Linux, Docker Engine with Compose
    v2.23 or later works too.)
 
-2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/docker-compose.yml)
+2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.4/docker-compose.yml)
    to download it, and move it into a new, empty folder, for example `elicit` in your Documents.
    <!-- The release links in this file name the release docker-compose.yml defaults to, and CI
    fails when they differ (UC-007 BR-007): releases/download/v<version>/ for a pre-release,
@@ -169,7 +169,7 @@ real site is installed against its own database, identity provider and network, 
 installation manual describes (see [Going further](#going-further)).
 
 If you prefer the command line, `curl -fLO
-https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/docker-compose.yml` downloads the
+https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.4/docker-compose.yml` downloads the
 same file.
 
 <!-- USAGE EXAMPLES -->
@@ -177,10 +177,10 @@ same file.
 A new site starts with no survey. A survey travels as a **survey definition file** (`.elicit`),
 and two come with Elicit:
 
-- [`family-history-survey.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/family-history-survey.elicit):
+- [`family-history-survey.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.4/family-history-survey.elicit):
   the Family Health History Survey, with its custom reports and pedigree
   drawing. Ready to apply.
-- [`census-household-survey.template.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.3/census-household-survey.template.elicit):
+- [`census-household-survey.template.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.4/census-household-survey.template.elicit):
   a small demonstration survey that uses nearly every question type and every
   rule the engine supports. It is a template, with no keys of its own, so the survey you make of
   it is yours and related to nobody else's: open it in Author first (step 6) and apply what
