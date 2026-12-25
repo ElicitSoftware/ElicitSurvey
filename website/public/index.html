@@ -1,39 +1,191 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ElicitSurvey</title>
-  <meta name="description" content="ElicitSurvey, the survey platform from Elicit Software.">
-  <style>
-    :root { color-scheme: light dark; --fg: #1c2230; --muted: #5b6475; --bg: #f7f8fa; --card: #ffffff; --accent: #2457d6; --border: #e3e6ec; }
-    @media (prefers-color-scheme: dark) { :root { --fg: #e8ebf1; --muted: #9aa3b4; --bg: #12151b; --card: #1a1e26; --accent: #6f9bff; --border: #2a303b; } }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-           font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-           background: var(--bg); color: var(--fg); }
-    main { max-width: 520px; width: 100%; background: var(--card); border: 1px solid var(--border);
-           border-radius: 14px; padding: 40px 36px; text-align: center; }
-    h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
-    p { margin: 0 0 28px; color: var(--muted); }
-    a.button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 10px;
-               background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
-    a.button:hover { filter: brightness(1.08); }
-    a.button svg { width: 20px; height: 20px; fill: currentColor; }
-    footer { margin-top: 28px; font-size: 0.85rem; color: var(--muted); }
-    footer a { color: inherit; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elicit Survey: complex surveys that branch on every answer</title>
+<meta name="description" content="Elicit Survey is a modular platform to design, deliver and report on complex surveys that branch on every answer. Run it on your own servers; try it with Docker and one file.">
+<link rel="canonical" href="https://elicitsurvey.com/">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+<meta property="og:title" content="Elicit Survey">
+<meta property="og:description" content="Design, deliver and report on complex surveys that branch on every answer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://elicitsurvey.com/">
+<meta property="og:image" content="https://elicitsurvey.com/images/author-designer.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/survey.css">
 </head>
 <body>
-  <main>
-    <h1>ElicitSurvey</h1>
-    <p>The survey platform from Elicit Software. Source code, documentation and setup instructions are on GitHub.</p>
-    <a class="button" href="https://github.com/ElicitSoftware/ElicitSurvey">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-      View on GitHub
+
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <img src="/images/elicit-mark.svg" alt="" width="36" height="36">
+      <span>Elicit Survey</span>
     </a>
-    <footer>&copy; <span id="y">2026</span> <a href="https://elicitsoftware.com">Elicit Software</a></footer>
-  </main>
-  <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+    <nav aria-label="Main">
+      <a href="#modules">Modules</a>
+      <a href="#features">Features</a>
+      <a href="#downloads">Downloads</a>
+      <a href="https://github.com/ElicitSoftware/ElicitSurvey">GitHub</a>
+      <a class="nav-action" href="#try">Try it</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Complex surveys that branch on every answer.</h1>
+      <p class="lead">Elicit Survey is a platform for designing a survey, delivering it, and turning the answers into reports. It runs on servers you control.</p>
+      <p class="actions">
+        <a class="button survey primary" href="#try">Try it on your computer</a>
+        <a class="button survey" href="https://github.com/ElicitSoftware/ElicitSurvey">Source on GitHub</a>
+      </p>
+    </div>
+    <figure class="shot">
+      <img src="/images/author-designer.png" width="1800" height="1124" alt="The Author designer: a section with three questions, arrows for the rules between them, and a live preview of the page beside it.">
+      <figcaption>Author draws each rule as an arrow. Here, answering that you have children reveals a question asking how many, and that number repeats a section for each child.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="modules">
+  <div class="wrap">
+    <h2>From design to report</h2>
+    <p class="intro">Three applications, one for each group of people a survey involves.</p>
+    <ul class="cards">
+      <li>
+        <h3>Author</h3>
+        <p>Survey authors build the steps, sections, questions, rules, reports and translations, preview them as a respondent would, and export the survey as one file.</p>
+      </li>
+      <li>
+        <h3>Survey</h3>
+        <p>Respondents sign in with an access code and answer. Each answer decides what is asked next, and the survey can end in a report.</p>
+      </li>
+      <li>
+        <h3>Admin</h3>
+        <p>Administrators apply the survey file, register subjects, send invitations, follow progress and read the final reports.</p>
+      </li>
+    </ul>
+    <p class="after">A site that only delivers surveys does not need Author.</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <ul class="cards">
+      <li>
+        <h3>Shows, repeats and rewords</h3>
+        <p>Rules reveal a question, repeat a section for each child or sibling, and carry an earlier answer into the wording of a later question.</p>
+      </li>
+      <li>
+        <h3>Reports of your own</h3>
+        <p>Add a report by connecting a small web service that you write. The Family Health History Survey does this to draw a pedigree.</p>
+      </li>
+      <li>
+        <h3>Data ready to analyze</h3>
+        <p>Each survey gets its own reporting tables in PostgreSQL, built when the survey is applied.</p>
+      </li>
+      <li>
+        <h3>More than one language</h3>
+        <p>Translate a survey in Author. Latin American Spanish and Arabic, read right to left, are available for the applications themselves.</p>
+      </li>
+      <li>
+        <h3>Your brand</h3>
+        <p>Replace the logo, colors and fonts by mounting a folder. Nothing has to be rebuilt.</p>
+      </li>
+      <li>
+        <h3>Your servers, your sign-in</h3>
+        <p>Run it as containers with your own database, and sign staff in through your own OpenID Connect identity provider.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="try">
+  <div class="wrap two">
+    <div>
+      <h2>Try it on your computer</h2>
+      <p>You need Docker Desktop and one file. There is nothing to compile.</p>
+      <ol class="steps">
+        <li>Install and start <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a>.</li>
+        <li>Download <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/docker-compose.yml">docker-compose.yml</a> into a new, empty folder.</li>
+        <li>Open a terminal in that folder and run:
+          <pre><code>docker compose up -d</code></pre>
+          The first start takes a few minutes.</li>
+        <li>Open <code>http://localhost:8081</code> and sign in as <code>admin</code>, password <code>admin</code>.</li>
+        <li>Create a department when asked, then apply the <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/family-history-survey.elicit">Family Health History Survey</a> under <strong>Apply Survey Definition</strong>.</li>
+        <li>Take the survey at <code>http://localhost:8080</code> with any access code of 5 to 12 characters.</li>
+      </ol>
+      <p><a href="https://github.com/ElicitSoftware/ElicitSurvey#a-guided-tour">Continue with the guided tour</a></p>
+    </div>
+    <aside class="note">
+      <h3>For evaluation only</h3>
+      <p>This setup has published passwords and open ports. Never put real respondent data in it.</p>
+      <p>To install a real site, follow the <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/elicit-installation-manual.pdf">installation manual</a>.</p>
+    </aside>
+  </div>
+</section>
+
+<section id="downloads">
+  <div class="wrap">
+    <h2>Downloads</h2>
+    <p class="intro">Version 3.0.0-rc.5, a release candidate: run it in a test environment before production.</p>
+    <ul class="downloads">
+      <li>
+        <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/docker-compose.yml">Docker Compose file</a>
+        <span>Starts the whole platform for evaluation.</span>
+      </li>
+      <li>
+        <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/family-history-survey.elicit">Family Health History Survey</a>
+        <span>A complete survey with custom reports, ready to apply in Admin.</span>
+      </li>
+      <li>
+        <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/census-household-survey.template.elicit">Census household template</a>
+        <span>A small demonstration survey. Open it in Author and make it your own.</span>
+      </li>
+      <li>
+        <a href="https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/elicit-installation-manual.pdf">Installation manual (PDF)</a>
+        <span>Installing, configuring and securing a real site.</span>
+      </li>
+    </ul>
+    <p><a href="https://github.com/ElicitSoftware/ElicitSurvey/releases">All releases and release notes</a></p>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap two">
+    <div>
+      <h2>Where it comes from</h2>
+      <p>Elicit Survey was designed and developed at <a href="https://www.michiganmedicine.org/">Michigan Medicine</a>. Its Family Health History Survey was created to support the <a href="https://info.mightstudy.org/">Michigan Genetic Hereditary Testing Study</a>, and is shared for cancer and oncology practices to use and adapt.</p>
+    </div>
+    <div>
+      <h2>License and contact</h2>
+      <p>The source is public, under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License 1.0.0</a>.</p>
+      <p>Questions about the license, building a survey or running the platform: <a href="mailto:info@elicitsoftware.com">info@elicitsoftware.com</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap bar">
+    <p>&copy; 2025&ndash;2026 Elicit Software LLC</p>
+    <p>
+      <a href="https://elicitsoftware.com/">Elicit Software</a>
+      <a href="https://elicitfilter.com/">ElicitFilter</a>
+      <a href="https://github.com/ElicitSoftware/ElicitSurvey">GitHub</a>
+      <a href="https://elicitsoftware.com/contact">Contact</a>
+    </p>
+  </div>
+</footer>
+
 </body>
 </html>

@@ -1,0 +1,89 @@
+/* What elicitsurvey.com's page needs beyond style.css, which is elicitsoftware.com's, unchanged. */
+
+/* The screenshot */
+
+.shot {
+  margin: 3rem 0 0;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ledger);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -24px rgba(10, 61, 98, 0.45);
+}
+
+.shot figcaption {
+  max-width: 46rem;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: var(--slate);
+}
+
+.after {
+  margin: 1.5rem 0 0;
+  color: var(--slate);
+}
+
+/* Trying it */
+
+.steps {
+  margin: 0 0 1.5rem;
+  padding-left: 1.4rem;
+}
+
+.steps li + li {
+  margin-top: 0.6rem;
+}
+
+pre {
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  color: var(--white);
+  background: var(--ink);
+  border-radius: 8px;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+.note {
+  align-self: start;
+  padding: 1.25rem 1.25rem 0.5rem;
+  background: var(--white);
+  border: 1px solid var(--ledger);
+  border-top: 5px solid var(--verdigris);
+  border-radius: 10px;
+}
+
+/* Downloads */
+
+.downloads {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border-top: 1px solid var(--ledger);
+}
+
+.downloads li {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--ledger);
+}
+
+.downloads a {
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .downloads li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
