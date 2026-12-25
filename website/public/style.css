@@ -1,0 +1,468 @@
+/* elicitsoftware.com. The look is elicitfilter.com's (ElicitFilter/website/style.css):
+   the same Ink header, Paper page, Ledger bands, cards and buttons. Verdigris, the
+   Elicit brand's green, marks Elicit Survey, as Ink marks ElicitFilter.
+   The fonts are the visitor's own. Nothing is loaded from another site. */
+
+:root {
+  --ink: #1B629C;
+  --ink-dark: #154C79;
+  --ink-darkest: #0A3D62;
+  --ink-pale: #E3EEF7;
+  --verdigris: #22775D;
+  --verdigris-dark: #1C5F4B;
+  --verdigris-pale: #E3F3EE;
+  --paper: #FDFCFA;
+  --ledger: #E8E4DC;
+  --ledger-light: #F0EDE6;
+  --slate: #4A5A6A;
+  --charcoal: #1A2229;
+  --white: #FFFFFF;
+  --font: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", "Consolas", "Courier New", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--charcoal);
+  background: var(--paper);
+}
+
+.wrap {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+a {
+  color: var(--ink);
+}
+
+a:hover {
+  color: var(--ink-darkest);
+}
+
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.site-header a:focus-visible {
+  outline-color: var(--white);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 0.05em 0.3em;
+  background: var(--ledger-light);
+  border-radius: 3px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+h4 {
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--slate);
+  margin-top: 1.25rem;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+.skip {
+  position: absolute;
+  left: -100rem;
+}
+
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--white);
+}
+
+/* Header */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--ink);
+  border-bottom: 1px solid var(--ink-darkest);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+
+.site-header .bar {
+  min-height: 3.75rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--white);
+  font-weight: 700;
+  font-size: calc(36px * 0.7 / 0.705);
+  line-height: 1;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--white);
+}
+
+.brand img {
+  background: var(--white);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+}
+
+.site-header nav a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding: 0.35rem 0;
+}
+
+.site-header nav a:hover {
+  text-decoration: underline;
+}
+
+.site-header nav a.nav-action {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+}
+
+/* Sections */
+
+section {
+  padding: 4rem 0;
+}
+
+.band {
+  background: var(--ledger-light);
+  border-top: 1px solid var(--ledger);
+  border-bottom: 1px solid var(--ledger);
+}
+
+.intro {
+  font-size: 1.15rem;
+  color: var(--slate);
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+
+.fine {
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+/* Hero */
+
+.hero {
+  padding: 4rem 0 3.5rem;
+}
+
+.hero-text {
+  max-width: 46rem;
+}
+
+.lead {
+  font-size: 1.2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--ledger-light);
+}
+
+.button.primary {
+  color: var(--white);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.button.primary:hover {
+  color: var(--white);
+  background: var(--ink-dark);
+}
+
+.button.survey {
+  color: var(--verdigris);
+  border-color: var(--verdigris);
+}
+
+.button.survey.primary {
+  color: var(--white);
+  background: var(--verdigris);
+}
+
+.button.survey.primary:hover {
+  background: var(--verdigris-dark);
+}
+
+/* Products: one card each, side by side. Ink tops ElicitFilter, Verdigris Elicit Survey. */
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem;
+  background: var(--white);
+  border: 1px solid var(--ledger);
+  border-top: 5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -24px rgba(10, 61, 98, 0.45);
+}
+
+.product.survey {
+  border-top-color: var(--verdigris);
+}
+
+.product-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 56px;
+  margin-bottom: 1.25rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink-darkest);
+  text-decoration: none;
+}
+
+.product-logo:hover {
+  color: var(--ink-darkest);
+}
+
+.product-logo img {
+  display: block;
+  height: 56px;
+  width: auto;
+}
+
+.product .tagline {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.product ul {
+  margin: 0 0 1.5rem;
+  padding-left: 1.2rem;
+}
+
+.product li + li {
+  margin-top: 0.4rem;
+}
+
+.product .actions {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.tag {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-dark);
+  background: var(--ink-pale);
+  border-radius: 999px;
+}
+
+.survey .tag {
+  color: var(--verdigris-dark);
+  background: var(--verdigris-pale);
+}
+
+/* Cards */
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.cards li {
+  padding: 1.25rem 1.25rem 0.5rem;
+  background: var(--white);
+  border: 1px solid var(--ledger);
+  border-radius: 10px;
+}
+
+/* Two columns of text */
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+
+/* Footer */
+
+.site-footer {
+  padding: 2rem 0;
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer .bar p:last-child > * + * {
+  margin-left: 0.9rem;
+}
+
+/* A page of text: the contact page. */
+
+.legal {
+  padding: 3rem 0 4rem;
+}
+
+.legal .wrap {
+  max-width: 46rem;
+}
+
+.legal h2 {
+  font-size: 1.35rem;
+  margin-top: 2.25rem;
+}
+
+.legal ul {
+  padding-left: 1.2rem;
+}
+
+.legal li + li {
+  margin-top: 0.4rem;
+}
+
+.legal address {
+  font-style: normal;
+}
+
+/* Narrower windows */
+
+@media (max-width: 60rem) {
+  .products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  section {
+    padding: 2.75rem 0;
+  }
+
+  .two,
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product {
+    padding: 1.25rem;
+  }
+
+  .product-logo,
+  .product-logo img {
+    height: 44px;
+  }
+
+  .site-header nav a:not(.nav-action) {
+    display: none;
+  }
+}
