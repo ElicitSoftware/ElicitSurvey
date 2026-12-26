@@ -293,7 +293,8 @@ public class DesignerPage extends AuthorPageObject {
      * drop effects arrive in the same response as the board's {@code dragging-rule} class.</p>
      */
     public DragHighlight highlightWhileDraggingRule(String action) {
-        String glyph = ".elicit-glyph-rule-" + action.toLowerCase();
+        // The palette's glyph: the board's toolbar shows the same ones beside its rule checkboxes (Author UC-020 BR-008).
+        String glyph = ".designer-palette .elicit-glyph-rule-" + action.toLowerCase();
         page.waitForFunction("() => document.querySelectorAll('vaadin-dialog-overlay').length === 0");
         page.evaluate("selector => { const g = document.querySelector(selector);"
                 + " if (!g) { throw new Error('no rule glyph for ' + selector); }"
