@@ -356,9 +356,10 @@ public class TranslationsPage extends AuthorPageObject {
 
     /**
      * Every visible cell's text, in one round trip. The grid is built with
-     * {@code setAllRowsVisible(true)}, so for this survey it is a hundred and thirty rows of five
-     * columns in the DOM at once; reading them one {@code nth(...).innerText()} at a time cost
-     * thousands of calls per assertion, which is slow enough to look like a hang.
+     * {@code setAllRowsVisible(true)} and shows one page of the strings (Author UC-043 BR-009), so
+     * it is up to a hundred rows of five columns in the DOM at once; reading them one
+     * {@code nth(...).innerText()} at a time cost thousands of calls per assertion, which is slow
+     * enough to look like a hang.
      */
     private List<String> cellTexts() {
         Object texts = cells().evaluateAll("els => els.map(e => e.innerText.trim())");
@@ -382,12 +383,61 @@ public class TranslationsPage extends AuthorPageObject {
 
     /** One cell of the row whose Original text is {@code original}, from a single snapshot. */
     private String cellOf(String original, int column) {
+        turnToPageOf(original);
         List<String> texts = cellTexts();
         return texts.get(rowBlockOf(texts, original) * TOTAL_COLUMNS + column);
     }
 
     private int rowBlockOf(String original) {
+        turnToPageOf(original);
         return rowBlockOf(cellTexts(), original);
+    }
+
+    /**
+     * Turns to the page that lists the row whose Original text is {@code original} (Author UC-043
+     * BR-009): the grid shows 50 strings at a time, so a row is only in the DOM on its own page.
+     * Stays put when the row is already shown, which is what keeps the page across a save;
+     * otherwise starts at the first page and steps forward. A row on no page is left for the
+     * caller's own lookup to report.
+     */
+    private void turnToPageOf(String original) {
+        if (listsOriginal(original)) {
+            return;
+        }
+        if (pagerEnabled("translations-page-first")) {
+            turnPage("translations-page-first");
+        }
+        while (!listsOriginal(original) && pagerEnabled("translations-page-next")) {
+            turnPage("translations-page-next");
+        }
+    }
+
+    private boolean listsOriginal(String original) {
+        String wanted = original.trim();
+        List<String> texts = cellTexts();
+        for (int block : realRowBlocks(texts)) {
+            if (wanted.equals(texts.get(block * TOTAL_COLUMNS + COL_ORIGINAL))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A pager button that is on the page and not disabled; none is while no language is chosen. */
+    private boolean pagerEnabled(String id) {
+        Locator button = page.locator("[id=\"" + id + "\"]");
+        return button.count() > 0 && button.isVisible() && button.getAttribute("disabled") == null;
+    }
+
+    /** Clicks a pager button and waits for the range ("51–100 of 130") to say the page turned. */
+    private void turnPage(String id) {
+        Locator range = page.locator("[id=\"translations-page-range\"]");
+        String before = range.innerText();
+        page.locator("[id=\"" + id + "\"]").click();
+        for (int i = 0; i < 50 && before.equals(range.innerText()); i++) {
+            page.waitForTimeout(100);
+        }
+        page.waitForTimeout(300); // the cells of the new page are rendered after the range
     }
 
     private int rowBlockOf(List<String> texts, String original) {
