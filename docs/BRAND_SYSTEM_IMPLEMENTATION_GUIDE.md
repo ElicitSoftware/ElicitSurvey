@@ -533,7 +533,7 @@ brand it only imports the two stylesheets above:
 {
   "name": "ElicitSurvey Default Brand",
   "version": "2.0.0",
-  "organization": "Elicit Software",
+  "organization": "ElicitSoftware",
   "logos": {
     "horizontal": "HorizontalLogo.png",
     "icon": "icon-white.png"
@@ -542,11 +542,11 @@ brand it only imports the two stylesheets above:
   "localized": {
     "es-419": {
       "name": "Marca predeterminada de ElicitSurvey",
-      "organization": "Elicit Software"
+      "organization": "ElicitSoftware"
     },
     "ar": {
       "name": "العلامة الافتراضية لـ ElicitSurvey",
-      "organization": "Elicit Software"
+      "organization": "ElicitSoftware"
     }
   }
 }
