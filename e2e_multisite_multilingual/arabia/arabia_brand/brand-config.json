@@ -1,7 +1,7 @@
 {
   "name": "ElicitSurvey Arabia",
   "version": "1.0.0",
-  "organization": "Elicit Software",
+  "organization": "ElicitSoftware",
   "logos": {
     "horizontal": "HorizontalLogo.png",
     "icon": "icon-white.png"
@@ -10,11 +10,11 @@
   "localized": {
     "ar": {
       "name": "ElicitSurvey العربية",
-      "organization": "Elicit Software"
+      "organization": "ElicitSoftware"
     },
     "es-419": {
       "name": "ElicitSurvey Arabia",
-      "organization": "Elicit Software"
+      "organization": "ElicitSoftware"
     }
   }
 }
