@@ -17,7 +17,7 @@ paths:
   Built by `docs/manual/build-manual.sh` through a TeX Live container, stamped
   with the version the two modules agree on, and built alongside the images by
   `buildDockerImages.sh` (target `Manual`). Unlike the in-application manuals it is
-  **not** packaged into any image — an operator reads it before any Elicit
+  **not** packaged into any image — an operator reads it before any ElicitSurvey
   service exists. `docs/manual/check-properties.sh` gates the configuration
   reference against Survey's, Admin's and FHHS's `@ConfigProperty` declarations and
   `application.properties`; `buildDockerImages.sh` runs it before typesetting, so

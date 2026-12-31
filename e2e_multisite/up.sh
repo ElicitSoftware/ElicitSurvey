@@ -60,7 +60,7 @@ wait_ready() { # site port name
 
 # The other sites sign in through site1's Keycloak. site1's Survey and Admin are ready before
 # it is, since they do not need it to start, and on a loaded machine Keycloak can take minutes
-# more (Elicit#128), so wait for it rather than checking once.
+# more (ElicitSurvey#128), so wait for it rather than checking once.
 wait_keycloak() { # site
     local i
     for i in $(seq 1 60); do

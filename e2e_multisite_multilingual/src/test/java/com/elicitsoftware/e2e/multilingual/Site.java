@@ -1,7 +1,7 @@
 package com.elicitsoftware.e2e.multilingual;
 
 /**
- * One running Elicit site as the journey sees it: its name for messages, the base URLs of the apps
+ * One running ElicitSurvey site as the journey sees it: its name for messages, the base URLs of the apps
  * published on the host, the language its respondents read, and the two chrome captions a
  * {@code SectionPage} needs in that language.
  *

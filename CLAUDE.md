@@ -1,11 +1,11 @@
-# Elicit — Umbrella Repo Context
+# ElicitSurvey — Umbrella Repo Context
 
 This repository (`ElicitSoftware/ElicitSurvey`; never write the old name `ElicitSoftware/Elicit`)
-is the **meta project** for the Elicit platform. It holds no application source of its own: it is
+is the **meta project** for the ElicitSurvey platform. It holds no application source of its own: it is
 the place the individual module repos are cloned into, plus the compose file, brand assets,
 translations, e2e suites and scripts that wire them together into a runnable local system.
 
-Elicit is a modular survey platform built by Michigan Medicine — authoring, delivery,
+ElicitSurvey is a modular survey platform built by Michigan Medicine — authoring, delivery,
 administration, and custom reporting. See `README.md` for each module.
 
 ## Repo Topology — The Modules Are Not Submodules

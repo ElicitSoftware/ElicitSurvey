@@ -20,28 +20,28 @@ scrape_configs:
     static_configs:
       - targets: ["localhost:9090"]
 
-  # Elicit Survey application
+  # ElicitSurvey Survey application
   - job_name: "survey-app"
     static_configs:
       - targets: ["survey:8080"]
     metrics_path: "/q/metrics"
     scrape_interval: 30s
     
-  # Elicit Admin application  
+  # ElicitSurvey Admin application  
   - job_name: "admin-app"
     static_configs:
       - targets: ["admin:8080"]
     metrics_path: "/q/metrics"
     scrape_interval: 30s
     
-  # Elicit FHHS application
+  # ElicitSurvey FHHS application
   - job_name: "fhhs-app"
     static_configs:
       - targets: ["fhhs:8080"]
     metrics_path: "/q/metrics"
     scrape_interval: 30s
     
-  # Elicit PREMM5 application
+  # ElicitSurvey PREMM5 application
   - job_name: "premm5-app"
     static_configs:
       - targets: ["premm5:8080"]

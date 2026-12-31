@@ -9,7 +9,7 @@ groups:
           severity: critical
           service: "{{ $labels.job }}"
         annotations:
-          summary: "Elicit application {{ $labels.job }} is down"
+          summary: "ElicitSurvey application {{ $labels.job }} is down"
           description: "{{ $labels.job }} has been down for more than 1 minute"
       
       # High Error Rate Alerts

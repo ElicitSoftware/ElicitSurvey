@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds the Elicit installation manual (umbrella UC-002).
+# Builds the ElicitSurvey installation manual (umbrella UC-002).
 #
 # The manual is typeset by a TeX Live container, so no TeX installation is needed on the
 # machine doing the build (NFR-002). The platform version and build date are stamped into
@@ -9,7 +9,7 @@
 #
 # Unlike the administrator's manual, this PDF is a release artifact of the umbrella repository.
 # It is not packaged into, and not served by, any module image (umbrella C-001): an
-# operator reads it before there is an Elicit site to serve it from (UC-001 BR-001).
+# operator reads it before there is an ElicitSurvey site to serve it from (UC-001 BR-001).
 #
 # Usage: docs/manual/build-manual.sh [version] [build-date]
 #

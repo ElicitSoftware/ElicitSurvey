@@ -295,12 +295,12 @@ class CensusMultilingualE2ETest extends MultilingualTestBase {
 
             Recording.beat(USA, "the Translations page lists every translatable string, none translated");
             // Two assertions, because the list means two things. What it offers is every content
-            // language Elicit carries (author.content.languages less the survey's own English),
+            // language ElicitSurvey carries (author.content.languages less the survey's own English),
             // which is the whole point of curating that set: an author cannot start a language no
             // site could render. What it marks as published is this survey's own set, which the
             // author has just published. Here they coincide.
             assertEquals(PUBLISHED, page043.languages(),
-                    "the Translations page should offer exactly the content languages Elicit carries");
+                    "the Translations page should offer exactly the content languages ElicitSurvey carries");
             assertEquals(PUBLISHED, page043.publishedLanguages(),
                     "the Translations page should show both of them as published");
             stringCount = page043.counts().total();

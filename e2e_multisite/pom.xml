@@ -9,9 +9,9 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>Elicit multi-site E2E test</name>
+    <name>ElicitSurvey multi-site E2E test</name>
     <description>
-        Playwright journey across two running Elicit stacks (see README.md): site 1 authors a
+        Playwright journey across two running ElicitSurvey stacks (see README.md): site 1 authors a
         survey and applies it, site 2 imports the same definition later, respondents on both
         sites take the survey across a revision, and site 2's respondents are exported and
         imported into site 1. Reuses the page objects of ../e2e-tests by source (build-helper

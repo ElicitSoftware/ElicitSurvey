@@ -22,7 +22,7 @@
 # site offers en of it (i18n.offered.locales).
 # English only, so the language selector never appears -- which is what the journey asserts.
 #
-# Every Elicit image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
+# Every ElicitSurvey image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
 # what was just built. ELICIT_TAG=<release> runs it against a published release instead.
 name: elicit-ml-usa

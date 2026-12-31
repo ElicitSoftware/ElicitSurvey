@@ -14,7 +14,7 @@ in any module's repository describes that whole. An operator standing up a site
 today has to reconstruct it from `docker-compose.yml`, from
 `DeploymentScript.md`, from two implementation guides written for developers,
 and from two `application.properties` files totaling some 590 lines in which
-the Elicit-specific settings are interleaved with Quarkus defaults.
+the ElicitSurvey-specific settings are interleaved with Quarkus defaults.
 
 The consequences are concrete and have all been observed:
 
@@ -51,7 +51,7 @@ with a platform version and a build date and reproduced exactly.
 - The identity provider: the OIDC clients and the roles the applications check.
 - Both installation paths: Docker Compose, and module-by-module under the site's own
   container platform. ElicitSurvey is released as container images only.
-- The configuration reference for Survey and Admin: every Elicit-specific
+- The configuration reference for Survey and Admin: every ElicitSurvey-specific
   setting with its default, and the Quarkus settings the images actually set,
   with a pointer to `quarkus.io` for the rest.
 - External branding: the directory layout, the fallback rules, and how to mount

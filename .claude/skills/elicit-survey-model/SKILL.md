@@ -25,7 +25,7 @@ docker compose exec db psql -U survey -d survey \
 
 `report_schema` must be set and the count non-zero (14 for the Family History Survey). The
 schema name is site-local (not in the `.elicit`) and can be changed afterwards with
-`POST /api/etl/schema/<key>/rename?name=<new>` on Survey; nothing in Elicit hard-codes it.
+`POST /api/etl/schema/<key>/rename?name=<new>` on Survey; nothing in ElicitSurvey hard-codes it.
 
 FHHS is specific to that survey (FHHS UC-005). Until it is imported **and built** (its
 `report_schema` set by the apply), FHHS starts, logs one WARN naming the survey key and what

@@ -75,7 +75,7 @@ public class TranslationsPage extends AuthorPageObject {
      * Every language tag the page offers (UC-043 step 2), in offer order.
      *
      * <p>This is {@code TranslationService.offerableLanguages}: the tags the survey publishes
-     * first, then the rest of {@code author.content.languages}, never the base language. Elicit
+     * first, then the rest of {@code author.content.languages}, never the base language. ElicitSurvey
      * carries English, Arabic and Latin American Spanish, so a survey based on English offers two
      * -- and offers both whether or not it publishes them, because choosing one is how an author
      * starts it (UC-044). Use {@link #publishedLanguages()} for the survey's own set.</p>
@@ -87,7 +87,7 @@ public class TranslationsPage extends AuthorPageObject {
     /**
      * The tags the survey publishes, i.e. the offered ones the page does not mark as new.
      *
-     * <p>{@code TranslationsView.languageLabel} appends "not published yet" to a language Elicit
+     * <p>{@code TranslationsView.languageLabel} appends "not published yet" to a language ElicitSurvey
      * carries that this survey has not adopted, and nothing (or "not carried by ElicitSurvey") to one it
      * publishes -- so the absence of that marker is the published set, read off the same list.</p>
      */
@@ -102,7 +102,7 @@ public class TranslationsPage extends AuthorPageObject {
      * Chooses the language whose tag is {@code tag} and waits for the grid to reload.
      *
      * <p>Types the tag first, which is how a person picks from this field and what keeps the click
-     * safe if Elicit ever carries enough languages for the scroller to virtualize one out of the
+     * safe if ElicitSurvey ever carries enough languages for the scroller to virtualize one out of the
      * DOM. The match is then made on the tag rather than
      * on the label, because the label carries the language's display name too -- and the item is
      * <em>clicked</em>, never committed with Enter: the field takes a custom value (UC-044), so
@@ -271,7 +271,7 @@ public class TranslationsPage extends AuthorPageObject {
      * The shown items' labels, once every one of them has its text.
      *
      * <p>Vaadin attaches an item before its renderer fills in the label, so reading straight after
-     * the first item appears can return empty strings on a loaded machine (Elicit#128). Polled for
+     * the first item appears can return empty strings on a loaded machine (ElicitSurvey#128). Polled for
      * up to ten seconds; what is read last is returned, so a list that never renders fails the
      * caller's own assertion with the labels it saw.</p>
      */

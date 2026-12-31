@@ -1,6 +1,6 @@
 ---
 name: elicit-stack
-description: Run, initialize, reset or diagnose the local Elicit compose stack - first start, the department dialog, service readiness, deploy.sh, status.sh, resetDatabase.sh V2/V3 (greenfield and brownfield), Author in dev mode, DATABASE authorization and the header-auth gatekeeper. Use when starting or resetting the stack or when a service is not healthy.
+description: Run, initialize, reset or diagnose the local ElicitSurvey compose stack - first start, the department dialog, service readiness, deploy.sh, status.sh, resetDatabase.sh V2/V3 (greenfield and brownfield), Author in dev mode, DATABASE authorization and the header-auth gatekeeper. Use when starting or resetting the stack or when a service is not healthy.
 ---
 
 # Running the local stack

@@ -3,7 +3,7 @@
 #   keycloak  builds elicitsoftware/elicit_keycloak (keycloak/Dockerfile, the development
 #             Keycloak with the esurvey realm built in, which docker-compose.yml runs) for
 #             linux/amd64 and linux/arm64 and pushes it to Docker Hub, under the platform's
-#             version like every other Elicit image (umbrella C-018). Before anything is
+#             version like every other ElicitSurvey image (umbrella C-018). Before anything is
 #             pushed, the image is built for the runner's platform and smoke-tested with
 #             keycloak/smoke.sh (the realm is served and has the clients Admin and Author sign in
 #             through); the multi-arch build then reuses its layers. The arm64 half is built

@@ -9,7 +9,7 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>Elicit E2E Tests</name>
+    <name>ElicitSurvey E2E Tests</name>
     <description>
         Cross-application Playwright browser tests driving the Author (localhost:8084), Admin
         (localhost:8081) and Survey (localhost:8080) apps against an already-running docker-compose
