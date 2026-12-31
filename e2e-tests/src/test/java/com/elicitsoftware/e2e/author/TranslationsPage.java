@@ -88,7 +88,7 @@ public class TranslationsPage extends AuthorPageObject {
      * The tags the survey publishes, i.e. the offered ones the page does not mark as new.
      *
      * <p>{@code TranslationsView.languageLabel} appends "not published yet" to a language Elicit
-     * carries that this survey has not adopted, and nothing (or "not carried by Elicit") to one it
+     * carries that this survey has not adopted, and nothing (or "not carried by ElicitSurvey") to one it
      * publishes -- so the absence of that marker is the published set, read off the same list.</p>
      */
     public List<String> publishedLanguages() {
@@ -334,7 +334,7 @@ public class TranslationsPage extends AuthorPageObject {
     /**
      * The tag out of an item label. {@code TranslationsView.languageLabel} renders
      * "{@code es-419 — Latin American Spanish}", and appends " · not published yet" or
-     * " · not carried by Elicit" to the languages that warrant it; the tag is what precedes the
+     * " · not carried by ElicitSurvey" to the languages that warrant it; the tag is what precedes the
      * em dash in every case.
      */
     private static String tagOf(String label) {
