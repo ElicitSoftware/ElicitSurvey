@@ -4,7 +4,7 @@
 #
 #   keycloak/smoke.sh elicitsoftware/elicit_keycloak:candidate
 #
-# Starts the image on a spare port, waits for the elicit realm to answer its OIDC discovery,
+# Starts the image on a spare port, waits for the esurvey realm to answer its OIDC discovery,
 # then asks the admin API for the clients the applications sign in through. Anything missing
 # fails the run. The bootstrap admin is this script's own throwaway, not a secret.
 set -euo pipefail
@@ -21,17 +21,17 @@ trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 
 ready=
 for _ in $(seq 1 60); do
-  if curl -fsS "$base/realms/elicit/.well-known/openid-configuration" >/dev/null 2>&1; then
+  if curl -fsS "$base/realms/esurvey/.well-known/openid-configuration" >/dev/null 2>&1; then
     ready=1; break
   fi
   sleep 3
 done
 if [ -z "$ready" ]; then
-  echo "FAIL: the elicit realm did not answer within 3 minutes" >&2
+  echo "FAIL: the esurvey realm did not answer within 3 minutes" >&2
   docker logs "$name" 2>&1 | tail -40 >&2
   exit 1
 fi
-echo "ok: realm elicit is served"
+echo "ok: realm esurvey is served"
 
 token=$(curl -fsS "$base/realms/master/protocol/openid-connect/token" \
   -d grant_type=password -d client_id=admin-cli -d username=smoke -d password=smoke |
@@ -40,7 +40,7 @@ token=$(curl -fsS "$base/realms/master/protocol/openid-connect/token" \
 status=0
 for client in elicit-admin elicit-author; do
   found=$(curl -fsS -H "Authorization: Bearer $token" \
-    "$base/admin/realms/elicit/clients?clientId=$client" |
+    "$base/admin/realms/esurvey/clients?clientId=$client" |
     python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)))')
   if [ "$found" = 1 ]; then
     echo "ok: client $client"

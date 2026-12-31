@@ -97,7 +97,7 @@ services:
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak
       # service), so no host needs a hosts entry to sign in.
-      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/elicit/
+      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/esurvey/
       quarkus.application.name: admin
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
@@ -200,7 +200,7 @@ services:
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak
       # service), so no host needs a hosts entry to sign in.
-      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/elicit/
+      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/esurvey/
       quarkus.application.name: author
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://jaeger:4317
@@ -240,7 +240,7 @@ services:
       retries: 30
       start_period: 60s
   # Shared by both sites: site 2's Admin authenticates against this realm (its redirect URI
-  # http://localhost:8031/* is listed in ../../keycloak/elicit-realm.json).
+  # http://localhost:8031/* is listed in ../../keycloak/esurvey-realm.json).
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.3
     command: start-dev --import-realm --verbose -Dkeycloak.features=scripts

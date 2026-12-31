@@ -122,7 +122,7 @@ services:
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on site 1's keycloak
       # service), so no host needs a hosts entry to sign in.
-      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/elicit/
+      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/esurvey/
       quarkus.application.name: admin
       quarkus.otel.enabled: true
       quarkus.otel.exporter.otlp.endpoint: http://site2-jaeger:4317

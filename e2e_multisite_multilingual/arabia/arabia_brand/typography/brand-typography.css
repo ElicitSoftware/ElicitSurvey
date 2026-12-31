@@ -1,5 +1,5 @@
 /* Brand Typography */
-/* Elicit Arabia: an Arabic-first font stack. This is the one place the two
+/* ElicitSurvey Arabia: an Arabic-first font stack. This is the one place the two
    site brands genuinely differ. Left to the Latin stack, Arabic falls through
    to whatever the browser picks for the script -- usually a Naskh face with
    different metrics from the Latin one beside it, which is what makes a
@@ -67,7 +67,7 @@ code, pre {
   font-family: var(--brand-font-monospace);
 }
 
-/* Elicit Typography Classes */
+/* ElicitSurvey Typography Classes */
 .elicit-heading-1 {
   font-family: var(--brand-font-heading);
   font-size: var(--brand-font-size-4xl);

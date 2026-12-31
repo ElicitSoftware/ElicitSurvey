@@ -59,7 +59,7 @@
 # in Survey's V027, Admin's import and Author's validation.
 #
 # Keycloak is not a module either: it is elicitsoftware/elicit_keycloak, the development and
-# evaluation identity provider with keycloak/elicit-realm.json built in, which
+# evaluation identity provider with keycloak/esurvey-realm.json built in, which
 # docker-compose.yml runs. keycloak/buildDockerImage.sh builds it as `latest` and smoke-tests
 # it, so a change to the realm reaches the local stack the way a module change does.
 #

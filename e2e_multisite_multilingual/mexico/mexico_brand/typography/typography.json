@@ -1,8 +1,8 @@
 {
   "brand": {
-    "name": "Elicit Mexico",
+    "name": "ElicitSurvey Mexico",
     "version": "1.0.0",
-    "description": "Typography configuration for Elicit Mexico"
+    "description": "Typography configuration for ElicitSurvey Mexico"
   },
   "typography": {
     "primary": {

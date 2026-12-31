@@ -1,5 +1,5 @@
 {
-  "name": "Elicit Mexico",
+  "name": "ElicitSurvey Mexico",
   "version": "1.0.0",
   "organization": "Elicit Software",
   "logos": {
@@ -9,11 +9,11 @@
   "favicon": "favicon.ico",
   "localized": {
     "es-419": {
-      "name": "Elicit México",
+      "name": "ElicitSurvey México",
       "organization": "Elicit Software"
     },
     "ar": {
-      "name": "إيليسيت المكسيك",
+      "name": "ElicitSurvey المكسيك",
       "organization": "Elicit Software"
     }
   }

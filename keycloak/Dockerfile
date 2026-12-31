@@ -1,4 +1,4 @@
-# The development and evaluation Keycloak with the Elicit realm built in, so docker-compose.yml
+# The development and evaluation Keycloak with the esurvey realm built in, so docker-compose.yml
 # runs with nothing beside it. Evaluation only (umbrella C-018): the realm carries the published
 # client secret and the seeded `admin`, `user` and `author` accounts. The multi-site suites
 # still mount keycloak/ into the stock image.
@@ -11,6 +11,6 @@
 # The realm is imported on first start; a realm that already exists is left alone.
 FROM quay.io/keycloak/keycloak:26.8.3
 
-COPY elicit-realm.json /opt/keycloak/data/import/elicit-realm.json
+COPY esurvey-realm.json /opt/keycloak/data/import/esurvey-realm.json
 
 CMD ["start-dev", "--import-realm"]

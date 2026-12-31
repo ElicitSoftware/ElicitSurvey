@@ -1,5 +1,5 @@
 /* Brand Typography */
-/* Elicit Mexico: the system font stack. The default brand carries IBM Plex in
+/* ElicitSurvey Mexico: the system font stack. The default brand carries IBM Plex in
    its own typography/fonts/; this site brand carries no font files, which is
    the other supported case -- a brand names a stack of system fonts and the
    page requests no font at all. */
@@ -62,7 +62,7 @@ code, pre {
   font-family: var(--brand-font-monospace);
 }
 
-/* Elicit Typography Classes */
+/* ElicitSurvey Typography Classes */
 .elicit-heading-1 {
   font-family: var(--brand-font-heading);
   font-size: var(--brand-font-size-4xl);

@@ -1,4 +1,4 @@
-# Elicit Mexico — site brand
+# ElicitSurvey Mexico — site brand
 
 The brand mounted at `/opt/brand` in the Mexico site's Survey and Admin
 containers (`brand.file.system.path`, wired in `../docker-compose.yml`). It
@@ -68,7 +68,7 @@ Nothing else needs editing — every raster file is generated from that one SVG.
 | File | What it is | Why that exact name |
 | --- | --- | --- |
 | `images/icon-white.png` | the flag as a white-matted chip | `BrandUtil.getIconResourcePath` hard-codes it |
-| `images/HorizontalLogo.png` | chip + "Elicit México" wordmark | Admin ▸ System Branding shows it at 80px |
+| `images/HorizontalLogo.png` | chip + "ElicitSurvey México" wordmark | Admin ▸ System Branding shows it at 80px |
 | `images/favicon.ico` | 16/32/48 browser icon | `BrandDiagnostics` expects `.ico` |
 
 The white mat is not decoration: the header is Bandera green, and a flag with
@@ -76,8 +76,8 @@ a green band would otherwise bleed into it with no edge at all.
 
 ## Names
 
-`brand-config.json` carries the base name `Elicit Mexico` and the `es-419`
-name `Elicit México`. The base name is deliberately unaccented — it is also
+`brand-config.json` carries the base name `ElicitSurvey Mexico` and the `es-419`
+name `ElicitSurvey México`. The base name is deliberately unaccented — it is also
 what `BrandUtil.generateBrandKey` turns into the header's CSS class, and it
 strips anything outside `[a-z0-9 -]`. Spanish-speaking respondents and
 administrators see the accented name, which is the point of the `localized`

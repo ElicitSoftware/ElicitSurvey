@@ -1,5 +1,5 @@
 {
-  "name": "Elicit Arabia",
+  "name": "ElicitSurvey Arabia",
   "version": "1.0.0",
   "organization": "Elicit Software",
   "logos": {
@@ -9,11 +9,11 @@
   "favicon": "favicon.ico",
   "localized": {
     "ar": {
-      "name": "إيليسيت العربية",
+      "name": "ElicitSurvey العربية",
       "organization": "Elicit Software"
     },
     "es-419": {
-      "name": "Elicit Arabia",
+      "name": "ElicitSurvey Arabia",
       "organization": "Elicit Software"
     }
   }

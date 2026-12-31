@@ -469,7 +469,7 @@ ones in its own provider.}
 \subsection{The bundled example}
 \label{sec:oidc-example}
 
-The repository ships a Keycloak realm at \file{keycloak/elicit-realm.json}, carrying the
+The repository ships a Keycloak realm at \file{keycloak/esurvey-realm.json}, carrying the
 console's client and its roles, the integration client \val{import-service}, Author's client,
 and the accounts \val{admin}, \val{user}, \val{author} and \val{etl}. It is a worked example
 and an evaluation provider, not a production one. Everything in the file is published with the
@@ -3352,7 +3352,7 @@ Keep the connection parameters on both of Admin's URLs too; they are described u
 Table~\ref{tab:survey-db}.
 
 \begin{settings}{tab:admin-oidc}{Admin: identity}
-\opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/elicit/} &
+\opt{quarkus.oidc.auth-server-url} & \val{http://host.docker.internal:8180/realms/esurvey/} &
 \chgset & Your provider's issuer address: \val{https} on a real site
 (Section~\ref{sec:security-transport}). It must resolve to the same provider from the
 browser and from inside the container. \\
