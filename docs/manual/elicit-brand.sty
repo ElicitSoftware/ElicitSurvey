@@ -1,6 +1,6 @@
-%% elicit-brand.sty — the Elicit default brand, as LaTeX.
+%% elicit-brand.sty — the ElicitSurvey default brand, as LaTeX.
 %%
-%% Umbrella copy. It is the design every Elicit manual is typeset in (umbrella C-003: they
+%% Umbrella copy. It is the design every ElicitSurvey manual is typeset in (umbrella C-003: they
 %% read as one set), so a change here restyles the installation manual, Admin's manual and
 %% Author's two. Build all four after editing it (./buildManuals.sh), and look at
 %% specimen.tex, which exercises every element below on a few pages.
@@ -21,14 +21,14 @@
 %%     step markers the capture scripts place on it.
 %%   * the TikZ diagram styles (elicitdiagram, NFR-013) and \elicitProduct for the footer.
 %%
-%% UC-002 BR-004: the manual is typeset in the Elicit default brand regardless of which brand
+%% UC-002 BR-004: the manual is typeset in the ElicitSurvey default brand regardless of which brand
 %% a deployment mounts, so one document serves every site. Every \definecolor below is a color
 %% of elicit-brand/colors/brand-colors.css with the same value, which checkBrand.sh holds it
 %% to; every other shade in this file is a mix of them (elicitInk!8), never a new color. The
 %% typefaces are the IBM Plex families brand-typography.css asks for.
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{elicit-brand}[2026/11/16 Elicit default brand]
+\ProvidesPackage{elicit-brand}[2026/11/16 ElicitSurvey default brand]
 
 %% url must see these options before anything else loads it: without them a literal set with
 %% \val, \opt or \file loses its spaces, and `openssl rand -hex 32' prints as one word.
@@ -150,7 +150,7 @@
   \draw[#1, line width = 28*\elicit@u] (104, 194) -- (214, 194);
 }
 
-%% \elicitLogo{width}{mark and "Elicit"}{selected row and "Survey"} — the horizontal logo, from
+%% \elicitLogo{width}{color of the mark and of the name's first half}{color of the selected row and of "Survey"} — the horizontal logo, from
 %% elicit-brand/images/source/horizontal.svg (viewBox 637.56 x 146).
 \newcommand{\elicitLogo}[3]{%
   \begin{tikzpicture}[x = 1pt, y = -1pt, line cap = round]
@@ -606,7 +606,7 @@
 %% Diagrams are drawn in TikZ in the manual's own source, never pasted in as images, so they
 %% change in the same commit as the text they illustrate. These styles keep every diagram in
 %% the brand's palette:
-%%   elicit app      — an Elicit application (Survey, Admin, FHHS …)
+%%   elicit app      — an ElicitSurvey application (Survey, Admin, FHHS …)
 %%   elicit service  — something the site provides (the identity provider, the mail relay …)
 %%   elicit database — the database, drawn as a cylinder
 %%   elicit person   — a person at a browser

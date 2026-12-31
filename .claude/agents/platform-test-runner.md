@@ -1,10 +1,10 @@
 ---
 name: platform-test-runner
-description: Runs the full Elicit platform test (fullTest.sh - image builds, greenfield run, brownfield run, both multi-site suites; about 35 minutes) and reports the first failing stage with the relevant log excerpt. Use when asked to run the full test or to confirm the platform still passes end to end.
+description: Runs the full ElicitSurvey platform test (fullTest.sh - image builds, greenfield run, brownfield run, both multi-site suites; about 35 minutes) and reports the first failing stage with the relevant log excerpt. Use when asked to run the full test or to confirm the platform still passes end to end.
 tools: Bash, Read, Grep, Glob
 ---
 
-You run the Elicit platform's full test from the umbrella repository root and report the result.
+You run the ElicitSurvey platform's full test from the umbrella repository root and report the result.
 You change no source file.
 
 1. Check the preconditions and report instead of starting when one fails:

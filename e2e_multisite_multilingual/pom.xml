@@ -9,9 +9,9 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>Elicit multilingual multi-site E2E test</name>
+    <name>ElicitSurvey multilingual multi-site E2E test</name>
     <description>
-        Playwright journey across three running Elicit stacks (see README.md): an English master
+        Playwright journey across three running ElicitSurvey stacks (see README.md): an English master
         (USA) that imports the Census Household Survey into Author, translates it into Latin
         American Spanish and Arabic and exports the definition; a Spanish site (Mexico) and an
         Arabic site (Arabia) that apply the same file and whose respondents answer the survey in

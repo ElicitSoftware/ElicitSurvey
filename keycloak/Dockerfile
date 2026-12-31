@@ -4,7 +4,7 @@
 # still mount keycloak/ into the stock image.
 #
 # Published by .github/workflows/release.yml on each release tag, under the platform's version
-# (the same number as every other Elicit image), after keycloak/smoke.sh passes. Locally,
+# (the same number as every other ElicitSurvey image), after keycloak/smoke.sh passes. Locally,
 # ../buildDockerImages.sh Keycloak (or ./buildDockerImage.sh here) builds and smoke-tests it as
 # `latest`, which the stack runs with ELICIT_TAG=latest.
 #

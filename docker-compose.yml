@@ -1,4 +1,4 @@
-# The Elicit platform as one file, for evaluation and development (umbrella C-018): never a
+# The ElicitSurvey platform as one file, for evaluation and development (umbrella C-018): never a
 # production installation. Its defaults favor ease of use and are not hardened.
 #
 # It needs nothing beside it: no module clones, no brand or translation directories, no data
@@ -15,11 +15,11 @@
 # after Admin is healthy. No survey is seeded. Sign in to Admin, create a department, then apply
 # a survey definition under Apply Survey Definition: family-history-survey.elicit from the FHHS
 # repository, or a file exported from Author, where Import definition opens
-# samples/census-household-survey.template.elicit from the Elicit repository. FHHS reports not
+# samples/census-household-survey.template.elicit from the ElicitSurvey repository. FHHS reports not
 # ready until the Family History survey is applied. The installation manual's "Evaluating with
 # Docker Compose" chapter (docs/manual) describes every service, port and volume below.
 #
-# Out of the box the applications show the default Elicit brand, the one each image embeds, in
+# Out of the box the applications show the default ElicitSurvey brand, the one each image embeds, in
 # English only. A brand or translations are directories mounted into the applications; the
 # commented `volumes` of each one say how.
 #
@@ -28,7 +28,7 @@
 #
 #   docker compose down -v
 #
-# Image tag (release). Every Elicit image -- survey, admin, fhhs, pedigree, author, the
+# Image tag (release). Every ElicitSurvey image -- survey, admin, fhhs, pedigree, author, the
 # author-survey preview, the database (elicitsoftware/elicit_db) and the identity provider with
 # the realm built in (elicitsoftware/elicit_keycloak) -- is pulled at the one tag in ELICIT_TAG,
 # so a site runs a matched set and never mixes releases. It defaults to the release this file comes with, never
@@ -271,7 +271,7 @@ services:
       # same value; a real site supplies its own (openssl rand -hex 32).
       ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       # Where the console's roles may come from: OIDC (the identity provider only) or DATABASE
-      # (survey.user_roles, assigned on Edit User, for a user the provider gave no Elicit role; a
+      # (survey.user_roles, assigned on Edit User, for a user the provider gave no ElicitSurvey role; a
       # provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and Author together.
       ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
       # Behind a gatekeeper that signs people in and passes the username on (Admin UC-033): the
@@ -665,7 +665,7 @@ configs:
       }
       server {
           listen 9081;
-          auth_basic "Elicit test gatekeeper";
+          auth_basic "ElicitSurvey test gatekeeper";
           auth_basic_user_file /etc/nginx/users.htpasswd;
           location / {
               proxy_pass http://admin:8080;
@@ -682,7 +682,7 @@ configs:
       }
       server {
           listen 9084;
-          auth_basic "Elicit test gatekeeper";
+          auth_basic "ElicitSurvey test gatekeeper";
           auth_basic_user_file /etc/nginx/users.htpasswd;
           location / {
               proxy_pass http://author:8080;

@@ -1,9 +1,9 @@
 #!/bin/bash
 #
-# Checks the languages Elicit offers: the Survey, Admin and Author images carry English only, and
+# Checks the languages ElicitSurvey offers: the Survey, Admin and Author images carry English only, and
 # the curated translations in elicit-i18n/ give every application the same set of languages.
 #
-# The images carry English only (Elicit#62). Every other language is a
+# The images carry English only (ElicitSurvey#62). Every other language is a
 # translations_<tag>.properties file a site mounts at <i18n.file.system.path>/<app>/; elicit-i18n/
 # here is the curated set ElicitSoftware maintains beside each release, mounted by
 # docker-compose.yml. Three things go wrong silently and are checked here:

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Typeset every Elicit manual, fresh, in one run (#76).
+# Typeset every ElicitSurvey manual, fresh, in one run (#76).
 #
 #   ./buildManuals.sh                    every target below
 #   ./buildManuals.sh Admin Author       only the named targets

@@ -213,7 +213,7 @@ final class Recording {
         }
         Map<String, Object> manifest = new LinkedHashMap<>();
         manifest.put("title", "One survey, translated once, read in three languages");
-        manifest.put("subtitle", "Elicit multilingual multi-site journey");
+        manifest.put("subtitle", "ElicitSurvey multilingual multi-site journey");
         manifest.put("recordedAt", ZonedDateTime.now().toString());
         manifest.put("slowMoMs", slowMo());
         manifest.put("titleCardSeconds", TITLE_CARD_SECONDS);

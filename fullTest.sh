@@ -39,7 +39,7 @@ db_report() {
         -c "select count(*) from survey.respondents;" > "$LOGS/db-$1.log" 2>&1
 }
 
-# No role Elicit prescribes is a superuser (umbrella C-020): the image creates them that way
+# No role ElicitSurvey prescribes is a superuser (umbrella C-020): the image creates them that way
 # (greenfield) and resetDatabase.sh V2 narrows the V2 copy's (brownfield).
 owner_not_superuser() {
     local supers

@@ -197,7 +197,7 @@ for table in re.findall(r"\\begin\{settings\}.*?\\end\{settings\}", tex, re.S):
 undocumented = sorted(k for k in required if k not in documented)
 
 # A Quarkus key the images leave at Quarkus's own default is still worth documenting, so an
-# unread key is only a problem when it is one of Elicit's own.
+# unread key is only a problem when it is one of ElicitSurvey's own.
 ELICIT_PREFIXES = ("elicit.", "brand.", "i18n.", "accessCode.", "admin.", "author.", "build.")
 stale = sorted(
     d for d in documented
@@ -239,7 +239,7 @@ def report(title, lines):
 
 report("keys the code reads but the manual does not document",
        [f"{k}  (read by {', '.join(sorted(read[k]))})" for k in undocumented])
-report("Elicit keys the manual documents that nothing reads", stale)
+report("ElicitSurvey keys the manual documents that nothing reads", stale)
 report("images that ship a service token", shipped_token)
 report("documented defaults that disagree with the code",
        [f"{k}: manual says {d!r}, code says {', '.join(repr(a) for a in acts)}"

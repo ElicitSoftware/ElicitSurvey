@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Elicit Platform Status Check (Docker Compose)
+# ElicitSurvey Platform Status Check (Docker Compose)
 
 # Colors
 GREEN='\033[0;32m'

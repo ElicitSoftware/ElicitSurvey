@@ -6,7 +6,7 @@ groups:
       - record: elicit:http_requests_per_second
         expr: rate(http_server_requests_seconds_count[5m])
         labels:
-          description: "HTTP requests per second across all Elicit applications"
+          description: "HTTP requests per second across all ElicitSurvey applications"
       
       - record: elicit:http_requests_per_second_by_app
         expr: sum(rate(http_server_requests_seconds_count[5m])) by (job, uri, method, status)

@@ -158,7 +158,7 @@ def site_strip(manifest: dict) -> str:
 
 def opening_card(manifest: dict, width: int, height: int) -> str:
     return card_page(width, height,
-                     '<div class="kicker">Elicit</div>'
+                     '<div class="kicker">ElicitSurvey</div>'
                      '<h1>%s</h1><div class="sub">%s</div>%s'
                      % (html.escape(manifest.get("title", "")),
                         html.escape(manifest.get("subtitle", "")),
@@ -359,7 +359,7 @@ def assemble(manifest_path: pathlib.Path, options) -> None:
     film = run_dir / options.out
     if options.cards and chapters:
         meta = work / "chapters.txt"
-        write_chapters(meta, chapters, manifest.get("title", "Elicit journey"))
+        write_chapters(meta, chapters, manifest.get("title", "ElicitSurvey journey"))
         run(["ffmpeg", "-y", "-i", str(body), "-i", str(meta), "-map_metadata", "1",
              "-c", "copy", "-movflags", "+faststart", str(film)], options.verbose)
     else:
@@ -387,7 +387,7 @@ def assemble(manifest_path: pathlib.Path, options) -> None:
 
 def main(argv: list) -> None:
     parser = argparse.ArgumentParser(
-        description="Assemble a recorded Elicit journey into one narrated film.")
+        description="Assemble a recorded ElicitSurvey journey into one narrated film.")
     parser.add_argument("run", nargs="?", help="a recording directory or its manifest.json "
                                               "(default: the newest under target/recording)")
     parser.add_argument("--speed", type=float, default=0.75,

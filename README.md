@@ -21,7 +21,7 @@
   <a href="https://innovationpartnerships.umich.edu/">
     <img src="https://github.com/ElicitSoftware/ElicitSurvey/blob/main/images/stacked.png" alt="Logo" width="15%" >
   </a>
-<h3 align="center">Elicit Software</h3>
+<h3 align="center">ElicitSurvey</h3>
   <p>Copyright © 2025-2026 Elicit Software LLC</p>
 </div>
 <!-- TABLE OF CONTENTS -->
@@ -43,7 +43,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
   <p align="left">
-    Elicit Software was designed and developed by <a href="https://www.michiganmedicine.org/">Michigan Medicine</a>. It is a modular system to build and deliver complex surveys with custom reporting.<br/>
+    ElicitSurvey was designed and developed by <a href="https://www.michiganmedicine.org/">Michigan Medicine</a>. It is a modular system to build and deliver complex surveys with custom reporting.<br/>
     The modules include:
     <ul>
     <li><a href="https://github.com/ElicitSoftware/Admin/">Admin</a><br/>

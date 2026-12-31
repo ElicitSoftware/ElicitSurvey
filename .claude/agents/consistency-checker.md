@@ -1,6 +1,6 @@
 ---
 name: consistency-checker
-description: Runs the Elicit umbrella's consistency checks (checkLanguages.sh, checkBrand.sh, checkLicense.sh, checkReservedPaths.sh, docs/manual/check-properties.sh, docker compose config) and reports which invariant is broken and in which repository. Use before building images or opening a pull request that touches the brand, translations, license headers, survey paths, configuration properties or the compose file.
+description: Runs the ElicitSurvey umbrella's consistency checks (checkLanguages.sh, checkBrand.sh, checkLicense.sh, checkReservedPaths.sh, docs/manual/check-properties.sh, docker compose config) and reports which invariant is broken and in which repository. Use before building images or opening a pull request that touches the brand, translations, license headers, survey paths, configuration properties or the compose file.
 tools: Bash, Read, Grep, Glob
 ---
 

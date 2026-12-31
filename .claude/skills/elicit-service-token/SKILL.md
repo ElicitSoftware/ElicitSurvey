@@ -1,6 +1,6 @@
 ---
 name: elicit-service-token
-description: Reference for the shared bearer token the Elicit modules use to call each other (ELICIT_SERVICE_TOKEN, elicit.service.token), which paths require it, readiness without it, trusted origins, and {service:<name>} report and post-survey-action addresses (ELICIT_SERVICES_<NAME>_URL). Use when a module-to-module call answers 401 or 503, or when changing how modules address each other.
+description: Reference for the shared bearer token the ElicitSurvey modules use to call each other (ELICIT_SERVICE_TOKEN, elicit.service.token), which paths require it, readiness without it, trusted origins, and {service:<name>} report and post-survey-action addresses (ELICIT_SERVICES_<NAME>_URL). Use when a module-to-module call answers 401 or 503, or when changing how modules address each other.
 ---
 
 # Service token and site services

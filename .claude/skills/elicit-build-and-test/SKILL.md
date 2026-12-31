@@ -1,6 +1,6 @@
 ---
 name: elicit-build-and-test
-description: Build the Elicit module images and manuals and run the platform's checks and full test - buildDockerImages.sh targets and switches, buildManuals.sh, checkBrand.sh, checkLicense.sh, checkLanguages.sh, checkReservedPaths.sh, check-properties.sh and fullTest.sh stages and logs. Use before building images, when a build or check fails, or when asked to run the full test.
+description: Build the ElicitSurvey module images and manuals and run the platform's checks and full test - buildDockerImages.sh targets and switches, buildManuals.sh, checkBrand.sh, checkLicense.sh, checkLanguages.sh, checkReservedPaths.sh, check-properties.sh and fullTest.sh stages and logs. Use before building images, when a build or check fails, or when asked to run the full test.
 ---
 
 # Building, checking and testing the platform
