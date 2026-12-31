@@ -1,6 +1,6 @@
 # Prometheus Configuration
 
-This directory contains all Prometheus-related configuration and storage for the Elicit platform.
+This directory contains all Prometheus-related configuration and storage for the ElicitSurvey platform.
 
 > **Nothing here runs today.** There is no `prometheus` service in `docker-compose.yml`, so
 > nothing scrapes the applications' `/q/metrics` endpoints and nothing serves `localhost:9090`.
@@ -32,7 +32,7 @@ keep it where only operators reach it.
 
 ### Configuration Files
 
-- **`prometheus.yml`**: Main configuration with scrape targets for all Elicit applications
+- **`prometheus.yml`**: Main configuration with scrape targets for all ElicitSurvey applications
 - **`recording_rules.yml`**: Pre-calculated metrics for dashboard performance and complex queries
 - **`alerting_rules.yml`**: Alert rules for critical application health monitoring
 - **`data/`**: Time-series database storage (created automatically by Prometheus)

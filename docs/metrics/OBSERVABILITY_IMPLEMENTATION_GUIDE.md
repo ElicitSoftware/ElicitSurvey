@@ -1,8 +1,8 @@
-# Observability Implementation Guide for Elicit Applications
+# Observability Implementation Guide for ElicitSurvey Applications
 
-> **Implementation Status**: 📋 **PLANNED** - Complete observability stack for monitoring performance across all Elicit applications.
+> **Implementation Status**: 📋 **PLANNED** - Complete observability stack for monitoring performance across all ElicitSurvey applications.
 
-This document provides comprehensive instructions for implementing observability across the Elicit ecosystem, including metrics and logging for Admin, Survey, FHHS, Author and Pedigree.
+This document provides comprehensive instructions for implementing observability across the ElicitSurvey ecosystem, including metrics and logging for Admin, Survey, FHHS, Author and Pedigree.
 
 ## Overview
 
@@ -62,9 +62,9 @@ The Prometheus configuration includes pre-built recording rules and alerts:
 **Access Prometheus**: http://localhost:9090
 **Quick Queries**: See `docs/metrics/PROMETHEUS_QUERIES.md` for comprehensive monitoring queries
 
-## Types of Signals Monitored in the Elicit System
+## Types of Signals Monitored in the ElicitSurvey System
 
-The Elicit system implements a comprehensive **two-pillar observability stack** with the following signal types:
+The ElicitSurvey system implements a comprehensive **two-pillar observability stack** with the following signal types:
 
 ### 📊 **Metrics Signals** (via Micrometer + Prometheus)
 
@@ -172,7 +172,7 @@ The system provides **granular control** over signal collection with environment
 - 📋 Predictive analytics for system capacity and performance planning
 - 📋 Integration with external monitoring systems and FHHS-specific healthcare compliance tools
 
-This comprehensive signal collection strategy ensures **complete visibility** into the Elicit survey platform while maintaining strict data privacy and regulatory compliance requirements for specialized surveys like FHHS.
+This comprehensive signal collection strategy ensures **complete visibility** into the ElicitSurvey platform while maintaining strict data privacy and regulatory compliance requirements for specialized surveys like FHHS.
 
 ## Implementation Plan
 
@@ -504,4 +504,4 @@ The **core observability infrastructure is 100% complete** across all applicatio
 **Observability Implementation Guide**  
 *Monitor Everything • Optimize Performance • Ensure Reliability*
 
-This implementation will provide comprehensive visibility into your Elicit survey platform applications while maintaining the flexibility to enable/disable monitoring based on deployment requirements.
+This implementation will provide comprehensive visibility into your ElicitSurvey platform applications while maintaining the flexibility to enable/disable monitoring based on deployment requirements.

@@ -38,7 +38,7 @@
 
 ### A2: The console sources roles from the database instead
 
-**Trigger:** The site cannot manage Elicit's roles in its identity provider (step 5)  
+**Trigger:** The site cannot manage ElicitSurvey's roles in its identity provider (step 5)  
 **Flow:**
 
 1. The manual states the setting that makes the console consult its own user-role table as a fallback, and that the setting changes only that fallback and the role-assignment section of the user editor — it does not disable OIDC and does not affect roles the provider supplies.
@@ -69,7 +69,7 @@
 
 ### Failure Postconditions
 
-- No client or role is created, or a partial set is; nothing in Elicit is affected, since no module has started.
+- No client or role is created, or a partial set is; nothing in ElicitSurvey is affected, since no module has started.
 
 ## Business Rules
 
@@ -77,7 +77,7 @@
 
 The survey application has no OIDC client. A respondent reaches a survey with an access code issued by the console, which is not a credential in the identity provider (C-010).
 
-### BR-002: Elicit checks roles, the provider issues them
+### BR-002: ElicitSurvey checks roles, the provider issues them
 
 No module creates roles in the identity provider. Every module only checks the roles a token carries, with the one documented exception of the console's database fallback (A2).
 

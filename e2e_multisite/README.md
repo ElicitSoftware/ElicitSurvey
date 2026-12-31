@@ -1,6 +1,6 @@
 # Multi-site end-to-end test
 
-Tests the theory of one survey running at several Elicit sites that pick up survey revisions at
+Tests the theory of one survey running at several ElicitSurvey sites that pick up survey revisions at
 different times, with every site's respondents pulled back into the master site for the study
 reports. Two complete stacks run side by side on this machine:
 
@@ -62,7 +62,7 @@ Access codes are read from the Admin search grid, as in `../e2e-tests`.
 ## Prerequisites
 
 - Docker Desktop; the Survey/Admin/Pedigree/Author and `elicit_db` images built from the
-  umbrella root (`../buildDockerImages.sh`). The stacks run every Elicit image at
+  umbrella root (`../buildDockerImages.sh`). The stacks run every ElicitSurvey image at
   `ELICIT_TAG`, which defaults to `latest`, the local builds.
   FHHS and Pedigree are not needed by this journey (FHHS is not in these stacks at all).
   Admin needs the portable respondent export/import (`ELICIT_EXPORT_V2`) and Author the rule
@@ -70,7 +70,7 @@ Access codes are read from the Admin search grid, as in `../e2e-tests`.
 - Playwright's Chromium, installed once:
   `mvn exec:java -e -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"`
   (from `../e2e-tests` or here after a first `mvn test-compile`).
-- Any other Elicit stack stopped -- the umbrella's (`docker compose down` in `..`): site 1 uses
+- Any other ElicitSurvey stack stopped -- the umbrella's (`docker compose down` in `..`): site 1 uses
   the same ports.
 
 ## Running

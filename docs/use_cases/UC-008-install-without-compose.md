@@ -5,14 +5,14 @@
 **Use Case ID:** UC-008  
 **Use Case Name:** Install without Compose  
 **Primary Actor:** Deployment Operator  
-**Goal:** Run each module's released image under the site's own container platform, against the site's own PostgreSQL cluster and identity provider, so that Elicit runs where the site already runs containers.  
+**Goal:** Run each module's released image under the site's own container platform, against the site's own PostgreSQL cluster and identity provider, so that ElicitSurvey runs where the site already runs containers.  
 **Status:** Open  
 **Requirements:** [FR-013, C-008](../requirements.md)
 
 ## Preconditions
 
 - The database cluster is prepared (UC-005) and the identity provider is configured (UC-006).
-- A container platform is available (UC-004). Elicit is released as container images only (BR-005).
+- A container platform is available (UC-004). ElicitSurvey is released as container images only (BR-005).
 
 ## Main Success Scenario
 

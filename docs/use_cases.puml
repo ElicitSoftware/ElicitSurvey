@@ -1,5 +1,5 @@
 @startuml Use Cases Overview
-' Elicit Platform — umbrella use cases.
+' ElicitSurvey Platform — umbrella use cases.
 ' Source: docs/requirements.md, docs/vision.md.
 '
 ' Scope is provisioning a deployment (C-004). Operating the console and building
@@ -19,7 +19,7 @@ actor "SMTP Relay" as smtp
 actor "Translator\n(person or AI agent)" as tr
 actor "Records System\n(post-survey target)" as rec
 
-rectangle "Elicit Platform — Installation" {
+rectangle "ElicitSurvey Platform — Installation" {
 
     ' The manual as a deliverable (FR-001..FR-003, NFR-001..NFR-003)
     ' and its figures (FR-036, FR-037, NFR-011, NFR-012), which UC-001 reads and UC-002 makes

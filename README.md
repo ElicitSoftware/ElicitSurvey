@@ -29,7 +29,7 @@
   <summary>Table of Contents</summary>
   <ol>
     <li><a href="#built-with">Built With</a></li>
-    <li><a href="#trying-elicit">Trying Elicit</a></li>
+    <li><a href="#trying-elicitsurvey">Trying ElicitSurvey</a></li>
     <li><a href="#a-guided-tour">A Guided Tour</a></li>
     <li><a href="#going-further">Going Further</a></li>
     <!-- <li><a href="#roadmap">Roadmap</a></li> -->
@@ -64,7 +64,7 @@
     </li>
     <li><a href="https://github.com/ElicitSoftware/FHHS/">Family Health History Survey (FHHS)</a><br/>
       <ul>
-       <li>A fully functioning Elicit Survey created to support the <a href="https://info.mightstudy.org/">Michigan Genetic Hereditary Testing Study</a>.</li>
+       <li>A fully functioning survey, built with ElicitSurvey, created to support the <a href="https://info.mightstudy.org/">Michigan Genetic Hereditary Testing Study</a>.</li>
        <li>The FHHS is shared, source available, under the PolyForm Noncommercial license for all cancer oncology practices to use and adapt.</li>
       </ul>
     </li>
@@ -103,13 +103,13 @@ Here's a blank template to get started. To avoid retyping too much info, do a se
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- GETTING STARTED -->
-## Trying Elicit
+## Trying ElicitSurvey
 You can run the whole platform on your own computer to see what it does. You need one program,
 Docker Desktop, and one file. Nothing has to be compiled, and you don't need git or any of the
 repositories.
 
 1. **Install Docker Desktop** from [docker.com](https://www.docker.com/products/docker-desktop/)
-   and start it. Leave it running; Elicit runs inside it. (On Linux, Docker Engine with Compose
+   and start it. Leave it running; ElicitSurvey runs inside it. (On Linux, Docker Engine with Compose
    v2.23 or later works too.)
 
 2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/docker-compose.yml)
@@ -123,13 +123,13 @@ repositories.
    - Windows: open the folder in File Explorer, right-click an empty area and choose
      **Open in Terminal**.
 
-4. **Start Elicit** by typing this and pressing Enter:
+4. **Start ElicitSurvey** by typing this and pressing Enter:
 
    ```bash
    docker compose up -d
    ```
 
-   The first start downloads the Elicit images and creates the database, which takes a few
+   The first start downloads the ElicitSurvey images and creates the database, which takes a few
    minutes. Later starts take about half a minute.
 
 5. **Open Admin** at http://localhost:8081 and sign in as `admin` with the password `admin`.
@@ -148,19 +148,19 @@ is applied (step 2 of the tour). That is expected.
 | Keycloak (identity)      | http://localhost:8180    | `admin` / `admin`, master realm  |
 | Jaeger (traces)          | http://localhost:16686   | —                                |
 
-**Stopping and starting over.** In the same folder, `docker compose down` stops Elicit and
+**Stopping and starting over.** In the same folder, `docker compose down` stops ElicitSurvey and
 keeps your data; `docker compose up -d` starts it again. The exception is Keycloak, which
 returns to its built-in accounts. `docker compose down -v` also deletes the data, so the next
 start is a new, empty site.
 
-**If it does not start.** The usual cause is a port another program already uses. Elicit needs
+**If it does not start.** The usual cause is a port another program already uses. ElicitSurvey needs
 8080–8085, 8180, 5452 (PostgreSQL), 8025 and 1025 (Mailpit), and 16686, 4317 and 4318 (Jaeger).
 `docker compose up -d` names the port it could not take; stop the other program and run the
 command again.
 
 **What you are running.** The file starts every part of the platform at the release it comes
 with: the applications, the database and the identity provider, all under one version number.
-It shows the default Elicit brand in English; comments in the file say how to mount a brand or
+It shows the default ElicitSurvey brand in English; comments in the file say how to mount a brand or
 translations of your own, and how to run another release (`ELICIT_TAG`).
 
 This stack is for evaluation and development only, not a production installation. Its
@@ -175,7 +175,7 @@ same file.
 <!-- USAGE EXAMPLES -->
 ## A Guided Tour
 A new site starts with no survey. A survey travels as a **survey definition file** (`.elicit`),
-and two come with Elicit:
+and two come with ElicitSurvey:
 
 - [`family-history-survey.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/family-history-survey.elicit):
   the Family Health History Survey, with its custom reports and pedigree

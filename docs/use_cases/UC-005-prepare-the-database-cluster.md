@@ -6,7 +6,7 @@
 **Use Case Name:** Prepare the Database Cluster  
 **Primary Actor:** Deployment Operator  
 **Secondary Actor:** PostgreSQL Cluster  
-**Goal:** Create the login roles, databases and schemas Elicit's migrations assume, with site passwords, so that the modules can create their own tables on first start.  
+**Goal:** Create the login roles, databases and schemas ElicitSurvey's migrations assume, with site passwords, so that the modules can create their own tables on first start.  
 **Status:** Open  
 **Requirements:** [FR-008, FR-021, C-007, C-020](../requirements.md)
 
@@ -17,8 +17,8 @@
 
 ## Main Success Scenario
 
-1. The operator reads the database chapter, which states what Elicit creates for itself and what it expects to already exist.
-2. The system gives the two group roles and the four login roles, with what each login role is used by: the schema owner used for migrations, the role the survey application connects as, the role the console connects as, and the role the reporting schema is read with. It states that none of them is a superuser, and what the schema owner can do: own the two schemas, and create a schema in the Elicit database through its membership of the owner group.
+1. The operator reads the database chapter, which states what ElicitSurvey creates for itself and what it expects to already exist.
+2. The system gives the two group roles and the four login roles, with what each login role is used by: the schema owner used for migrations, the role the survey application connects as, the role the console connects as, and the role the reporting schema is read with. It states that none of them is a superuser, and what the schema owner can do: own the two schemas, and create a schema in the ElicitSurvey database through its membership of the owner group.
 3. The operator runs the given role script against the cluster, substituting a site password for each login role.
 4. The operator creates the site's survey database and runs the given schema script in it, which creates the two schemas owned by the schema owner and grants each role usage.
 5. The system states that no table is created here: every table, sequence, index and grant inside those schemas comes from a module's migrations on first start.
@@ -50,7 +50,7 @@
 **Trigger:** The roles already exist, and the schema owner and the owner group are superusers, as the script of a release before 3.0.0 and version 1.0.0 of the bundled database image created them (step 3)  
 **Flow:**
 
-1. The operator does not run the role script again. The upgrade notes (`DeploymentScript.md`, C-006) give the query that shows which roles are superusers, the query that confirms the schema owner owns everything in the Elicit schemas, and the three statements that make the schema owner a member of the owner group and remove the superuser attribute from both.
+1. The operator does not run the role script again. The upgrade notes (`DeploymentScript.md`, C-006) give the query that shows which roles are superusers, the query that confirms the schema owner owns everything in the ElicitSurvey schemas, and the three statements that make the schema owner a member of the owner group and remove the superuser attribute from both.
 2. The operator runs them as a superuser of the cluster, with the modules stopped, and starts the modules again.
 3. Use case continues at step 6.
 
@@ -68,9 +68,9 @@
 
 ### BR-001: Roles are cluster-wide, schemas are per database
 
-The login roles are created once for the cluster and serve every Elicit database in it. The schemas and their grants are created per database.
+The login roles are created once for the cluster and serve every ElicitSurvey database in it. The schemas and their grants are created per database.
 
-### BR-002: Elicit creates no roles
+### BR-002: ElicitSurvey creates no roles
 
 No module creates or alters a database role. Every role exists before any module starts.
 
@@ -84,7 +84,7 @@ Migrations run as the schema owner, not as an application's own role. The applic
 
 ### BR-006: No prescribed role is a superuser
 
-The role script creates no superuser (C-020). The schema owner owns the two schemas and, as a member of the owner group, may create a schema in the Elicit database, which each survey's reporting schema needs. Running the script, and creating a database, is the one thing here that takes a superuser, and the operator does it once.
+The role script creates no superuser (C-020). The schema owner owns the two schemas and, as a member of the owner group, may create a schema in the ElicitSurvey database, which each survey's reporting schema needs. Running the script, and creating a database, is the one thing here that takes a superuser, and the operator does it once.
 
 ### BR-005: No documented password reaches a site
 

@@ -5,7 +5,7 @@
 **Use Case ID:** UC-007  
 **Use Case Name:** Evaluate with Docker Compose  
 **Primary Actor:** Deployment Operator  
-**Goal:** Bring up a complete Elicit site with one compose file, so that the platform can be developed against and evaluated without assembling each module by hand, knowing that the result is not a production installation.  
+**Goal:** Bring up a complete ElicitSurvey site with one compose file, so that the platform can be developed against and evaluated without assembling each module by hand, knowing that the result is not a production installation.  
 **Status:** Open  
 **Requirements:** [FR-012, C-018](../requirements.md)
 
@@ -101,7 +101,7 @@ The compose file and the services bundled with it are a working example of a sit
 
 ### BR-005: One tag for every application image
 
-The compose file names every Elicit application image at the same tag, read from the `ELICIT_TAG` variable and defaulting to the release the file came with, never to `latest`. The database image (`elicitsoftware/elicit_db`) and the bundled identity provider (`elicitsoftware/elicit_keycloak`, the example realm built in) are on the same tag. A site therefore runs the survey application, the console, the report service and the pedigree service from one release and cannot mix two. A pre-release version is published under its exact version only — `latest` moves only for a final version — so a beta or release candidate is run by naming it (`ELICIT_TAG=3.0.0-rc.5`, on the command line or in a `.env` file beside the compose file). A developer running local builds (`ELICIT_TAG=latest`) builds those two images as well, because neither has a usable `latest` on Docker Hub.
+The compose file names every ElicitSurvey application image at the same tag, read from the `ELICIT_TAG` variable and defaulting to the release the file came with, never to `latest`. The database image (`elicitsoftware/elicit_db`) and the bundled identity provider (`elicitsoftware/elicit_keycloak`, the example realm built in) are on the same tag. A site therefore runs the survey application, the console, the report service and the pedigree service from one release and cannot mix two. A pre-release version is published under its exact version only — `latest` moves only for a final version — so a beta or release candidate is run by naming it (`ELICIT_TAG=3.0.0-rc.5`, on the command line or in a `.env` file beside the compose file). A developer running local builds (`ELICIT_TAG=latest`) builds those two images as well, because neither has a usable `latest` on Docker Hub.
 
 ### BR-006: Ease of use is preferred to strictness
 

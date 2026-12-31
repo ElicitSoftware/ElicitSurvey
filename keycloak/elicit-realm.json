@@ -265,7 +265,7 @@
       }, {
         "id" : "7fa0047c-8278-4516-8dee-0c0a0591958c",
         "name" : "elicit_user",
-        "description" : "Elicit Admin Application User",
+        "description" : "ElicitSurvey Admin Application User",
         "composite" : false,
         "clientRole" : true,
         "containerId" : "70661d4b-1e24-4196-ac34-203efbbdcef3",
@@ -273,7 +273,7 @@
       }, {
         "id" : "7a0ac7a4-7952-423d-af2c-18013b8bc8cf",
         "name" : "elicit_admin",
-        "description" : "Elicit Admin Application Administrator",
+        "description" : "ElicitSurvey Admin Application Administrator",
         "composite" : false,
         "clientRole" : true,
         "containerId" : "70661d4b-1e24-4196-ac34-203efbbdcef3",
@@ -309,7 +309,7 @@
       "elicit-author" : [ {
         "id" : "b234bd3a-0b41-4d38-a244-3354adc4c6cc",
         "name" : "elicit_author",
-        "description" : "Elicit Author application user (survey authoring)",
+        "description" : "ElicitSurvey Author application user (survey authoring)",
         "composite" : false,
         "clientRole" : true,
         "containerId" : "5a3af96a-0f56-41aa-846e-f7f119d9639c",
@@ -827,7 +827,7 @@
   }, {
     "id" : "5a3af96a-0f56-41aa-846e-f7f119d9639c",
     "clientId" : "elicit-author",
-    "name" : "Elicit Author",
+    "name" : "ElicitSurvey Author",
     "description" : "Survey authoring application",
     "rootUrl" : "",
     "adminUrl" : "",

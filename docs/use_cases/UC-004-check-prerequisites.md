@@ -5,7 +5,7 @@
 **Use Case ID:** UC-004  
 **Use Case Name:** Check Prerequisites  
 **Primary Actor:** Deployment Operator  
-**Goal:** Confirm that everything Elicit depends on exists and is reachable before the installation starts, so that a missing dependency is found in planning rather than half way through a deployment.  
+**Goal:** Confirm that everything ElicitSurvey depends on exists and is reachable before the installation starts, so that a missing dependency is found in planning rather than half way through a deployment.  
 **Status:** Open  
 **Requirements:** [FR-007, C-007, C-008, C-009](../requirements.md)
 
@@ -17,7 +17,7 @@
 
 1. The operator reads the prerequisite checklist.
 2. The system states the database requirement: a PostgreSQL 17 cluster the operator can create roles, schemas and databases in.
-3. The system states the runtime requirement for each installation path: a container runtime for both: with compose for the bundled path, or the site's own container platform for the module-by-module path. Elicit is released as container images only.
+3. The system states the runtime requirement for each installation path: a container runtime for both: with compose for the bundled path, or the site's own container platform for the module-by-module path. ElicitSurvey is released as container images only.
 4. The system states the identity requirement: an OIDC provider in which a confidential client and three roles can be created, reachable by both the browser and the application containers at the same address.
 5. The system states the mail requirement: an SMTP relay the console can send invitations and reminders through, and that the console is the only module that sends mail.
 6. The system states the storage requirement: a directory for the brand and a directory for the translations, each readable by every module that mounts it.

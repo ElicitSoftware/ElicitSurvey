@@ -96,7 +96,7 @@ A build that supplies neither version nor date renders both as "unknown". The fi
 
 ### BR-004: The default brand, always
 
-The manual is typeset in the Elicit default brand regardless of which brand any deployment mounts, using the same LaTeX brand package as the author's manual, so the two documents read as one set (NFR-003, C-003).
+The manual is typeset in the ElicitSurvey default brand regardless of which brand any deployment mounts, using the same LaTeX brand package as the author's manual, so the two documents read as one set (NFR-003, C-003).
 
 ### BR-005: The manual is not packaged into any image
 

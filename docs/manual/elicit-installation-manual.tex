@@ -1,4 +1,4 @@
-%% The Elicit installation manual — umbrella UC-001, "Consult the Installation Manual".
+%% The ElicitSurvey installation manual — umbrella UC-001, "Consult the Installation Manual".
 %%
 %% Build it with docs/manual/build-manual.sh, which renders it through a TeX Live container
 %% and stamps it with the platform version and build date (UC-002 BR-002). See README.md.
@@ -11,15 +11,15 @@
 
 \usepackage[a4paper, margin = 25mm, bottom = 28mm]{geometry}
 
-\newcommand{\elicitProduct}{Elicit Platform}
+\newcommand{\elicitProduct}{ElicitSurvey Platform}
 \usepackage{elicit-brand}
 \usepackage{hyperref}
 \elicitAccent{elicitVerdigris}
 
 \hypersetup{
-  pdftitle = {Elicit — Installing the Platform},
+  pdftitle = {ElicitSurvey — Installing the Platform},
   pdfauthor = {Elicit Software LLC},
-  pdfsubject = {Installing, configuring and customizing the Elicit platform},
+  pdfsubject = {Installing, configuring and customizing the ElicitSurvey platform},
   colorlinks = true,
   linkcolor = elicitInkDark,
   urlcolor = elicitInkDark,
@@ -33,11 +33,11 @@
 \begin{document}
 
 %% ------------------------------------------------------------------ title page
-\elicitTitlePage{Installing the Platform}{The Elicit installation manual}%
+\elicitTitlePage{Installing the Platform}{The ElicitSurvey installation manual}%
   {Survey \textperiodcentered\ Admin \textperiodcentered\ FHHS \textperiodcentered\ Pedigree.
    Author, the authoring tool, has an installation manual of its own.}%
   {This manual describes the platform version named above. It is a release artifact of the
-   Elicit umbrella repository and is read before any Elicit service is running.\\[0.5em]
+   ElicitSurvey umbrella repository and is read before any ElicitSurvey service is running.\\[0.5em]
    \textcopyright\ 2025--2026 Elicit Software LLC \textperiodcentered\ PolyForm Noncommercial License 1.0.0}
 
 %% ------------------------------------------------------------------ contents
@@ -45,7 +45,7 @@
 \setcounter{page}{1}
 \begin{elicitnote}[Who this manual is for]
 Someone comfortable with PostgreSQL, a container runtime and an OIDC provider, who has not
-seen Elicit before. Parts~I and II take a site from an empty machine to its first survey.
+seen ElicitSurvey before. Parts~I and II take a site from an empty machine to its first survey.
 Part~III makes it the site's own: its brand, its languages and its reports, the last of which
 is written for whoever builds a report service. Part~IV secures the site and checks the result, and the appendix is
 the reference for every setting.
@@ -61,14 +61,14 @@ begins.
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
-\elicitpart{Getting oriented}{What an Elicit site is made of, how its pieces depend on each
+\elicitpart{Getting oriented}{What an ElicitSurvey site is made of, how its pieces depend on each
 other, and what has to exist before you install any of them.}
 
 %% ================================================================== 1
-\section{What Elicit is made of}
+\section{What ElicitSurvey is made of}
 \label{sec:topology}
 
-Elicit is a modular survey platform: a handful of applications that share one database, one
+ElicitSurvey is a modular survey platform: a handful of applications that share one database, one
 identity provider and one brand directory. A \term{site} is one installation of them. This
 chapter names the pieces and how they connect, so that you can decide which of them your site
 runs before you install anything.
@@ -231,10 +231,10 @@ to find now than halfway through an installation.
 
 \begin{description}
   \item[A PostgreSQL 17 cluster] in which you can create roles, databases and schemas.
-  \item[A container runtime:] one with compose to evaluate Elicit
+  \item[A container runtime:] one with compose to evaluate ElicitSurvey
         (Chapter~\ref{sec:compose}), and for a real site the container platform it already
         runs (Chapter~\ref{sec:nocompose}).
-        Elicit is released as container images only.
+        ElicitSurvey is released as container images only.
   \item[An OIDC provider] in which you can create a confidential client and three roles,
         reachable at \emph{one} address from both the browser and the application containers.
   \item[An SMTP relay] for Admin's invitations and reminders. Admin is the only module that
@@ -262,7 +262,7 @@ passwords they ship with (Chapter~\ref{sec:secrets}).
 
 \elicitpart{Installing}{From an empty database cluster to a site with its first survey: the
 database, the identity provider, the secrets, the service token, the bundled stack for
-evaluating Elicit and the
+evaluating ElicitSurvey and the
 installation of a real site, the
 first sign-in, and applying a survey definition.}
 
@@ -270,14 +270,14 @@ first sign-in, and applying a survey definition.}
 \section{The database}
 \label{sec:database}
 
-Elicit creates no database roles: every role must exist before any module starts. Nor do you
+ElicitSurvey creates no database roles: every role must exist before any module starts. Nor do you
 create any tables. You create two empty schemas, and everything inside them comes from the
 modules' migrations on their first start.
 
 \subsection{The roles}
 
-\begin{plaintable}{tab:roles}{The database roles Elicit expects}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.56\linewidth}@{}}{\thead{Role} & \thead{Kind} & \thead{Used by}}
-\val{dbowner} & group & Holds \val{CREATE} on the Elicit database. The schema owner is a member
+\begin{plaintable}{tab:roles}{The database roles ElicitSurvey expects}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.56\linewidth}@{}}{\thead{Role} & \thead{Kind} & \thead{Used by}}
+\val{dbowner} & group & Holds \val{CREATE} on the ElicitSurvey database. The schema owner is a member
 and has it through the group. \\
 \val{dbuser} & group & Holds the connect and usage privileges every application role
 inherits. \\
@@ -390,7 +390,7 @@ Admin authenticates against a confidential OIDC client. Survey has no client: a 
 enters an access code, which is issued by Admin and is not a credential in your identity
 provider.
 
-Elicit does not depend on Keycloak. The realm the repository ships (Section~\ref{sec:oidc-example})
+ElicitSurvey does not depend on Keycloak. The realm the repository ships (Section~\ref{sec:oidc-example})
 is an example, and any OpenID Connect provider will do: your organization's own, a cloud
 directory, or a Keycloak you run yourself. What the console needs from a sign-in is a
 \emph{principal with a user name} (Section~\ref{sec:oidc-username}); everything else it
@@ -502,10 +502,10 @@ provider or the console's own database, chosen by \opt{elicit.authorization.mode
         \val{quarkus.oidc.roles.role-claim-path} (the claim holding them) and
         \val{quarkus.oidc.roles.source} (\val{idtoken}, \val{accesstoken} or \val{userinfo}).
         Many providers can also be told to emit the role names as \val{groups}.
-  \item[\val{DATABASE}.] The provider only authenticates and need not know Elicit's roles at
+  \item[\val{DATABASE}.] The provider only authenticates and need not know ElicitSurvey's roles at
         all. An administrator assigns them in the console's user editor, which shows a role
         section in this mode, and they are kept in \val{survey.user_roles}. The table is
-        consulted only for a principal whose token carries none of Elicit's roles: a role the
+        consulted only for a principal whose token carries none of ElicitSurvey's roles: a role the
         provider does supply still wins, and a user record that is inactive grants nothing.
 \end{description}
 
@@ -892,10 +892,10 @@ the paths that are not for the people it serves (Section~\ref{sec:security-expos
 \label{sec:compose}
 
 \file{docker-compose.yml}, in the umbrella repository and attached to each release, is a
-complete Elicit site in one file that starts in one command: every application, and a database,
+complete ElicitSurvey site in one file that starts in one command: every application, and a database,
 an identity provider, a mail catcher, an SFTP server and a trace collector for them to use. It
 needs nothing beside it: no checkout of the repository, no brand or translations directory and
-no data directory. It is how Elicit is developed, how its end-to-end tests run, and the quickest
+no data directory. It is how ElicitSurvey is developed, how its end-to-end tests run, and the quickest
 way to see what the platform does.
 
 \begin{elicitsecurity}[For development and evaluation, not for a real site]
@@ -920,7 +920,7 @@ Six application services and five supporting services:
         \val{jaeger}.
 \end{itemize}
 
-Every Elicit image is \file{elicitsoftware/<name>} at one tag,
+Every ElicitSurvey image is \file{elicitsoftware/<name>} at one tag,
 \val{${ELICIT_TAG:-<release>}}, so the applications, the database (\file{elicitsoftware/elicit_db}) and the bundled identity
 provider (\file{elicitsoftware/elicit_keycloak}, Keycloak with the example realm built in)
 always run as a matched set from one release. The tag defaults to the release the file came with, never to
@@ -1077,7 +1077,7 @@ identity provider (Chapter~\ref{sec:oidc}), install the applications
 \section{Installing without Compose}
 \label{sec:nocompose}
 
-This is how a real site is installed. Elicit is released as container images only,
+This is how a real site is installed. ElicitSurvey is released as container images only,
 \file{elicitsoftware/<name>} at the release's tag; no runnable Java artifact is distributed.
 A site runs those images under the container platform it already has, such as Podman,
 Kubernetes or a cloud container service, against its own database
@@ -1268,7 +1268,7 @@ follows every respondent as they progress.
 
 The schema's name belongs to the site and is never carried in a definition file. An
 administrator can rename it with \ui{Rename} on Admin's \ui{Export Survey Definition} screen.
-Nothing inside Elicit needs changing after a rename, but queries outside Elicit that name the
+Nothing inside ElicitSurvey needs changing after a rename, but queries outside ElicitSurvey that name the
 old schema do.
 
 If your site runs FHHS, it has been reporting not-ready and answering report requests with
@@ -1277,13 +1277,13 @@ next probe; nothing needs restarting (Chapter~\ref{sec:fhhs}).
 
 \elicitpart{Customizing}{Making the site its own: its brand, the languages it offers, and the
 reports its surveys end with. The reports chapters are written for whoever builds a report
-service, and install the two that ship with Elicit.}
+service, and install the two that ship with ElicitSurvey.}
 
 %% ================================================================== 11
 \section{External branding}
 \label{sec:brand}
 
-Survey and Admin each carry the Elicit default brand inside the image. To give a site its own
+Survey and Admin each carry the ElicitSurvey default brand inside the image. To give a site its own
 colors, typefaces, logos and organization name, mount a brand directory and point
 \opt{brand.file.system.path} at it. Nothing is rebuilt.
 
@@ -1322,7 +1322,7 @@ browser tab's icon. Any file name and any image format a browser shows will do; 
 cleanly. A name that is left out is taken from the default brand.
 
 The icon and the favicon are the same mark at two sizes. A brand that brings its own favicon
-must name its own \val{icon} too: without it the header keeps Elicit's mark beside the site's
+must name its own \val{icon} too: without it the header keeps ElicitSurvey's mark beside the site's
 favicon, and the \ui{Branding} page warns about it.
 
 \subsection{Fonts}
@@ -1395,7 +1395,7 @@ language tag, to \file{brand-config.json} for the name and the organization:
 
 \begin{elicitfile}
 {
-  "name": "Elicit Default Brand",
+  "name": "ElicitSurvey Default Brand",
   "organization": "Elicit Software",
   "localized": {
     "es-419": { "organization": "Elicit Software" },
@@ -1633,15 +1633,15 @@ corrections to Elicit Software so that the curated directory carries them too.
 \label{sec:reports}
 
 A survey can end with reports: a summary of what the respondent said, a risk estimate, a
-drawing. Elicit builds one of them itself, the \term{respondent report}, which echoes back the
+drawing. ElicitSurvey builds one of them itself, the \term{respondent report}, which echoes back the
 answers a survey author marked for it. Every other report is a \term{report service}: a small
 web application your site runs, which Survey and Admin call with a respondent's id and which
 answers with the report.
 
-This chapter is the contract between Elicit and a report service: when it is called, what it
+This chapter is the contract between ElicitSurvey and a report service: when it is called, what it
 is sent, what it must answer, and where it finds the answers to report on. It is written for
 whoever builds the service, the \term{report developer}. Chapter~\ref{sec:fhhs} installs the
-two report services that ship with Elicit, FHHS and Pedigree, which are the working example of
+two report services that ship with ElicitSurvey, FHHS and Pedigree, which are the working example of
 everything described here.
 
 \subsection{How a report reaches a reader}
@@ -1726,7 +1726,7 @@ address answers only the computers running Survey and Admin: the network the con
 under Compose, or a firewall rule that admits those hosts and no others. A service that another
 report service calls, as FHHS calls Pedigree, answers only that service.
 
-The network is a report service's first lock. The report services that ship with Elicit have a
+The network is a report service's first lock. The report services that ship with ElicitSurvey have a
 second: FHHS and Pedigree require the site's service token on every call
 (Chapter~\ref{sec:service-token}). Survey and Admin send the token to FHHS because the site
 maps the site service \val{fhhs} on them, and FHHS sends it to Pedigree, whose address it is
@@ -2282,7 +2282,7 @@ from the environment variable \opt{ELICIT_SERVICE_TOKEN}; it has no other settin
 without the variable, Pedigree answers \val{503} to every drawing request
 (Chapter~\ref{sec:service-token}).
 
-Pedigree is a report service's helper, not a report service: nothing in Elicit calls it but
+Pedigree is a report service's helper, not a report service: nothing in ElicitSurvey calls it but
 FHHS, so it never appears on a survey's report list.
 
 \elicitpart{Running the site}{Securing the site, checking that every part of the installation
@@ -2292,7 +2292,7 @@ works, what to do when one does not, and where to read further.}
 \section{Securing the site}
 \label{sec:security}
 
-An Elicit site holds what respondents say about themselves, and often about their health. The
+An ElicitSurvey site holds what respondents say about themselves, and often about their health. The
 applications protect it in the ways this chapter describes, and leave four things to the
 deployment: a private network for everything that is not a browser's business, a reverse proxy
 that terminates TLS, an identity provider, and somewhere to keep secrets. This chapter says
@@ -2526,9 +2526,9 @@ details Admin holds for each subject.
         schemas, and never as the schema owner.
   \item \textbf{The schema owner's password is the most sensitive secret of the site.} Every
         module holds it, because every module runs its own migrations, and whoever has it can
-        read and change everything Elicit stores.
-  \item \textbf{No Elicit role is a superuser.} The schema owner owns the Elicit schemas and
-        can create a schema in the Elicit database; it can do nothing else in the cluster
+        read and change everything ElicitSurvey stores.
+  \item \textbf{No ElicitSurvey role is a superuser.} The schema owner owns the ElicitSurvey schemas and
+        can create a schema in the ElicitSurvey database; it can do nothing else in the cluster
         (Chapter~\ref{sec:database}). Check it on a cluster an earlier release prepared:
         \val{rolsuper} is false for \val{elicit_owner} and \val{dbowner} in \val{pg_roles}.
   \item \textbf{Backups are protected as the database is:} encrypted, and readable by the same
@@ -2630,7 +2630,7 @@ Three things reach a site from outside it and are then shown to people or acted 
   \item \textbf{Move to a new release when one is published,} by the procedure for that
         release in \file{DeploymentScript.md}. Fixes arrive in releases; earlier lines are not
         patched.
-  \item \textbf{Keep what Elicit runs on current:} PostgreSQL, the container runtime, the
+  \item \textbf{Keep what ElicitSurvey runs on current:} PostgreSQL, the container runtime, the
         proxy and the host.
 \end{itemize}
 
@@ -2683,7 +2683,7 @@ something the site does not run does not apply.
         (Section~\ref{sec:security-identity}).
   \item The provider locks an account out after repeated failed sign-ins, and records
         sign-ins and administrative changes (Section~\ref{sec:security-identity}).
-  \item \val{elicit_importer} is held by a machine client only and with no other Elicit
+  \item \val{elicit_importer} is held by a machine client only and with no other ElicitSurvey
         role, and that client has an import client record with only the departments it
         registers into
         (Section~\ref{sec:security-identity}).
@@ -2987,7 +2987,7 @@ This manual stops once a site is installed, secured and verified. These carry on
 \vspace{1em}
 
 \begin{elicitnote}[Which version is this?]
-This manual describes the Elicit platform \textbf{\elicitVersion}, built
+This manual describes the ElicitSurvey platform \textbf{\elicitVersion}, built
 \textbf{\elicitBuildDate}. The same pair is printed at the foot of every page, so a printed
 copy can always be matched back to the release it came from.
 \end{elicitnote}
@@ -3068,7 +3068,7 @@ The \textbf{Change} column says what the setting is to you:
         file, and changing it changes how the application works.
 \end{description}
 
-A setting whose name starts with \val{quarkus.} is not an Elicit setting, but the images set
+A setting whose name starts with \val{quarkus.} is not an ElicitSurvey setting, but the images set
 it, so your site is overriding a value rather than a blank when it changes one.
 
 \subsection{Survey}
@@ -3130,7 +3130,7 @@ as \val{http://reports.internal:8080}. A site service the site maps needs no ent
 \end{settings}
 
 \begin{settings}{tab:survey-db}{Survey: database}
-\opt{quarkus.datasource.db-kind} & \val{postgresql} & \chgkeep & Elicit runs on PostgreSQL
+\opt{quarkus.datasource.db-kind} & \val{postgresql} & \chgkeep & ElicitSurvey runs on PostgreSQL
 only. \\
 \opt{quarkus.datasource.db-version} & \val{17} & \chgkeep & The version the schema and the
 migrations are written against. \\
@@ -3327,7 +3327,7 @@ services only (Section~\ref{sec:service-token-origins}). Environment:
 \end{settings}
 
 \begin{settings}{tab:admin-db}{Admin: database}
-\opt{quarkus.datasource.db-kind} & \val{postgresql} & \chgkeep & Elicit runs on PostgreSQL
+\opt{quarkus.datasource.db-kind} & \val{postgresql} & \chgkeep & ElicitSurvey runs on PostgreSQL
 only. \\
 \opt{quarkus.datasource.db-version} & \val{17} & \chgkeep & The version the schema and the
 migrations are written against. \\
@@ -3482,7 +3482,7 @@ written to the access log (Section~\ref{sec:security-observability}). \\
 
 \subsection{Everything else}
 
-These tables cover what Elicit defines and what its images set. Every other Quarkus setting
+These tables cover what ElicitSurvey defines and what its images set. Every other Quarkus setting
 behaves as Quarkus documents it:
 
 \begin{center}
