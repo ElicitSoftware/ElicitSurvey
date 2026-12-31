@@ -93,13 +93,13 @@
 3. The operator resets and installs again (UC-007).
 4. Use case continues at step 8.
 
-### A6: The failure is in a site dependency rather than in Elicit
+### A6: The failure is in a site dependency rather than in ElicitSurvey
 
 **Trigger:** The database, the identity provider or the mail relay is the site's own and is itself at fault (step 7)  
 **Flow:**
 
 1. The system states which of the console's System screens names that dependency and what it reports about it, so that the fault can be handed to whoever runs it with the probe's own result attached.
-2. The system states that this manual stops at the boundary: what Elicit expects of each dependency is documented, how the site runs it is not.
+2. The system states that this manual stops at the boundary: what ElicitSurvey expects of each dependency is documented, how the site runs it is not.
 3. Use case continues at step 8.
 
 ## Postconditions

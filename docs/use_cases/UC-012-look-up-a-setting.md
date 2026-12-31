@@ -21,7 +21,7 @@
 3. The operator finds the topic in hand among the application's tables: the application's own behavior, the service token, the database, identity and mail (Admin), HTTP and proxying, brand and translations, migrations, and health, metrics, traces and logs.
 4. The operator finds the setting in that table with its default value, a sentence on what it does, and its marking as one the site must set, may set, or should leave alone (FR-019).
 5. The system states that a default printed in the reference is the value the module ships with — the one in its properties file, or the one the code declares where no properties file sets it — and that the correspondence is checked when the manual is built.
-6. The operator, for a setting that is not Elicit's own, finds it in the same tables: the datasource, migration, identity, HTTP, mail and telemetry settings the images set stand beside Elicit's own under their topic, with the values the images set them to.
+6. The operator, for a setting that is not ElicitSurvey's own, finds it in the same tables: the datasource, migration, identity, HTTP, mail and telemetry settings the images set stand beside ElicitSurvey's own under their topic, with the values the images set them to.
 7. The operator, for a setting no table lists, follows the reference's pointer to the framework's configuration index.
 8. The operator applies the change through the configuration mechanism, choosing a source and writing the value there (UC-011).
 
@@ -95,9 +95,9 @@
 
 Each application's section lists every setting that application reads, grouped by topic. There is no common section: the applications are deployed separately, so a setting both read appears under each, with that application's default, and is set in each deployment. A setting one application reads appears only in that application's section.
 
-### BR-002: Elicit settings in full, framework settings where set
+### BR-002: ElicitSurvey settings in full, framework settings where set
 
-Every setting Elicit's own code reads is listed. A framework setting is listed only where an image sets it, because that is what a site is overriding when it changes one (FR-017).
+Every setting ElicitSurvey's own code reads is listed. A framework setting is listed only where an image sets it, because that is what a site is overriding when it changes one (FR-017).
 
 ### BR-003: A printed default is a shipped value
 

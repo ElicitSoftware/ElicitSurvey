@@ -1,6 +1,6 @@
-# Elicit translations mount
+# ElicitSurvey translations mount
 
-This directory is the **curated set of interface translations** for the Elicit applications,
+This directory is the **curated set of interface translations** for the ElicitSurvey applications,
 maintained by ElicitSoftware beside each release. The Survey, Admin and Author images carry English
 only; every other language reaches them from a directory like this one, mounted read-only and named
 by `i18n.file.system.path`. `docker-compose.yml` mounts this one at `/opt/i18n` in the `survey`,
@@ -11,13 +11,13 @@ Each application reads only its own sub-directory (`i18n.app.name`):
 ```
 elicit-i18n/
 ├── i18n-config.json                     # text direction and font scale per language tag
-├── survey/                              # Elicit Survey
+├── survey/                              # ElicitSurvey Survey (the respondent app)
 │   ├── translations_es_419.properties   # Latin American Spanish
 │   └── translations_ar.properties       # Arabic
-├── admin/                               # Elicit Admin
+├── admin/                               # ElicitSurvey Admin
 │   ├── translations_es_419.properties
 │   └── translations_ar.properties
-└── author/                              # Elicit Author
+└── author/                              # ElicitSurvey Author
     ├── translations_es_419.properties
     └── translations_ar.properties
 ```

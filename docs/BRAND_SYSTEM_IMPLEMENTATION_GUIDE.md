@@ -1,11 +1,11 @@
-# Brand System Implementation Guide for Elicit Applications
+# Brand System Implementation Guide for ElicitSurvey Applications
 
 > **Implementation Status**: ✅ **COMPLETED** - All core components have been implemented as of October 28, 2025.
 > The brand system is fully functional with default branding and external brand mounting capabilities working for both Admin and Survey applications.
 
-This document provides comprehensive instructions for the Elicit brand system that works across both Admin and Survey applications, supporting shared brand directories and external brand mounting.
+This document provides comprehensive instructions for the ElicitSurvey brand system that works across both Admin and Survey applications, supporting shared brand directories and external brand mounting.
 
-## Elicit Brand System - Unified Implementation Guide
+## ElicitSurvey Brand System - Unified Implementation Guide
 
 ### Overview
 
@@ -40,7 +40,7 @@ elicit-brand/
 │   └── fonts/                 # IBM Plex Sans, Sans Arabic and Mono (WOFF2), LICENSE.txt
 ├── images/
 │   ├── favicon.ico            # Browser favicon
-│   ├── HorizontalLogo.png     # The ELICIT / SURVEY lockup
+│   ├── HorizontalLogo.png     # The ElicitSurvey lockup, on one line
 │   ├── icon-white.png         # The white mark, shown in the application header
 │   └── source/                # SVG masters the three files above are rendered from
 └── theme.css                  # Imports colors and typography together
@@ -531,7 +531,7 @@ brand it only imports the two stylesheets above:
 
 ```json
 {
-  "name": "Elicit Default Brand",
+  "name": "ElicitSurvey Default Brand",
   "version": "2.0.0",
   "organization": "Elicit Software",
   "logos": {
@@ -541,11 +541,11 @@ brand it only imports the two stylesheets above:
   "favicon": "favicon.ico",
   "localized": {
     "es-419": {
-      "name": "Marca predeterminada de Elicit",
+      "name": "Marca predeterminada de ElicitSurvey",
       "organization": "Elicit Software"
     },
     "ar": {
-      "name": "العلامة الافتراضية لـ Elicit",
+      "name": "العلامة الافتراضية لـ ElicitSurvey",
       "organization": "Elicit Software"
     }
   }
@@ -568,7 +568,7 @@ UC-014 BR-008), never fixed file names:
 
 A name the configuration leaves out resolves to the default brand's file. The icon and the
 favicon are one mark (BR-009): a brand that supplies its own favicon names its own `logos.icon`
-too, or the header keeps Elicit's mark and the Branding screen warns. The default brand's three
+too, or the header keeps ElicitSurvey's mark and the Branding screen warns. The default brand's three
 files are rendered from the SVG masters in `images/source/`.
 
 ### 4. Docker Integration for Shared Brand Directories

@@ -1,6 +1,6 @@
-# Prometheus Query Guide for Elicit Applications
+# Prometheus Query Guide for ElicitSurvey Applications
 
-This guide provides useful PromQL queries to monitor your Elicit applications. Copy and paste these queries into the Prometheus web interface at http://localhost:9090.
+This guide provides useful PromQL queries to monitor your ElicitSurvey applications. Copy and paste these queries into the Prometheus web interface at http://localhost:9090.
 
 ## 🚀 Application Performance Queries
 

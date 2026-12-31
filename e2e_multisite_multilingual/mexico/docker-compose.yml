@@ -26,7 +26,7 @@
 # site offers en,es-419 of it (i18n.offered.locales).
 # English and Latin American Spanish.
 #
-# Every Elicit image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
+# Every ElicitSurvey image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
 # what was just built. ELICIT_TAG=<release> runs it against a published release instead.
 name: elicit-ml-mexico
@@ -109,7 +109,7 @@ services:
       # {service:fhhs}/... (umbrella UC-020 BR-010); this site maps the name to its own FHHS.
       ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
-      quarkus.mailer.from: elicit-mexico@localhost
+      quarkus.mailer.from: elicitsurvey-mexico@localhost
       quarkus.mailer.host: mailpit
       quarkus.mailer.port: 1025
       quarkus.mailer.tls: false
@@ -130,7 +130,7 @@ services:
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on USA's keycloak
       # service), so no host needs a hosts entry to sign in.
-      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/elicit/
+      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/esurvey/
       quarkus.application.name: admin
       # quarkus.otel.enabled is a build-time property: the runtime switch is this one.
       quarkus.otel.sdk.disabled: "true"

@@ -2,4 +2,4 @@
 # exportRealm.sh writes (accounts and keys included) must never end up in an image.
 *
 !Dockerfile
-!elicit-realm.json
+!esurvey-realm.json

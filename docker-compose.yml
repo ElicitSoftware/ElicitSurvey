@@ -305,7 +305,7 @@ services:
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak; the browser is sent to http://localhost:8180
       # (KC_HOSTNAME on the keycloak service).
-      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/elicit/
+      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/esurvey/
       
       # DATABASE sources roles from survey.user_roles (managed via the Edit User
       # screen) instead of relying solely on OIDC/Keycloak. Default is OIDC.
@@ -482,7 +482,7 @@ services:
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak service),
       # so no host needs a hosts entry to sign in.
-      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/elicit/
+      quarkus.oidc.auth-server-url: http://keycloak:8080/realms/esurvey/
       # OpenTelemetry configuration
       quarkus.application.name: author
       quarkus.otel.enabled: true
@@ -544,10 +544,10 @@ services:
       retries: 30
       start_period: 60s
 # OIDC Server
-# A Keycloak server for evaluating and testing the OIDC integration, with the Elicit realm built
+# A Keycloak server for evaluating and testing the OIDC integration, with the esurvey realm built
 # in (keycloak/Dockerfile in the umbrella repository): the clients Admin and Author sign in
 # through and the accounts admin/admin, user/user and author/author. It imports the realm on
-# every start of a new container and keeps nothing. A change to keycloak/elicit-realm.json
+# every start of a new container and keeps nothing. A change to keycloak/esurvey-realm.json
 # reaches a local stack through `./buildDockerImages.sh Keycloak` (tagged `latest`).
   keycloak:
     image: elicitsoftware/elicit_keycloak:${ELICIT_TAG:-3.0.0-rc.5}

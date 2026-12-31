@@ -1,4 +1,4 @@
-# Elicit Arabia — site brand
+# ElicitSurvey Arabia — site brand
 
 The brand mounted at `/opt/brand` in the Arabia site's Survey and Admin
 containers (`brand.file.system.path`, wired in `../docker-compose.yml`). It
@@ -89,7 +89,7 @@ for it:
 | File | What it is | Why that exact name |
 | --- | --- | --- |
 | `images/icon-white.png` | the flag as a white-matted chip | `BrandUtil.getIconResourcePath` hard-codes it |
-| `images/HorizontalLogo.png` | chip + إيليسيت العربية wordmark | Admin ▸ System Branding shows it at 80px |
+| `images/HorizontalLogo.png` | chip + ElicitSurvey العربية wordmark | Admin ▸ System Branding shows it at 80px |
 | `images/favicon.ico` | 16/32/48 browser icon | `BrandDiagnostics` expects `.ico` |
 
 The white mat is not decoration: the header is the same green as the flag, so
@@ -101,8 +101,8 @@ and puts the flag to the right of the text on its own under `dir="rtl"`.
 
 ## Names
 
-`brand-config.json` carries the base name `Elicit Arabia` and the `ar` name
-`إيليسيت العربية`. Arabic-reading respondents and administrators see the
+`brand-config.json` carries the base name `ElicitSurvey Arabia` and the `ar` name
+`ElicitSurvey العربية`. Arabic-reading respondents and administrators see the
 Arabic name — that is the point of the `localized` block: brand names are
 translated here, never in the application bundles.
 

@@ -1,8 +1,8 @@
-# How to Deploy the Elicit System with FHHS Data.
+# How to Deploy the ElicitSurvey System with FHHS Data.
 
 ### Follow these steps for deploying without the bundled compose file.
 
-Elicit is released as container images only (`elicitsoftware/survey`, `admin`, `fhhs`, `pedigree`
+ElicitSurvey is released as container images only (`elicitsoftware/survey`, `admin`, `fhhs`, `pedigree`
 and `author`, all at one release tag); no runnable Java artifact is distributed. Author, the
 authoring tool, is installed apart from a site's applications, with a Survey of its own for the
 preview; its installation manual (in the Author repository) covers it. These steps run those images on
@@ -194,7 +194,7 @@ start after an upgrade; the first start is already healthy, and nothing needs do
 
 ### Upgrading to a schema owner that is not a superuser
 
-From 3.0.0 no database role Elicit prescribes is a superuser. The role script in the installation
+From 3.0.0 no database role ElicitSurvey prescribes is a superuser. The role script in the installation
 manual and `elicitsoftware/elicit_db:3.0.0-rc.5` create the schema owner
 (`elicit_owner`) and the owner group (`dbowner`) without the attribute, and make `elicit_owner` a
 member of `dbowner`, which holds `CREATE` on the database for the per-survey reporting schemas.
@@ -210,7 +210,7 @@ superuser of the cluster:
    select rolname from pg_roles where rolsuper and rolname in ('elicit_owner', 'dbowner');
    ```
 
-2. Confirm that `elicit_owner` owns everything in the Elicit schemas. Run this in the `survey`
+2. Confirm that `elicit_owner` owns everything in the ElicitSurvey schemas. Run this in the `survey`
    database (and in `author`, where Author is installed); every row should name `elicit_owner`:
 
    ```sql
@@ -270,7 +270,7 @@ What to expect and to tell the people who use the reporting schema:
   `surveyreport.fact_sections_view` must read `<report_schema>.fact_sections_view` instead —
   for the Family Health History Survey, `report_family_history_survey`. Look the name up on
   `survey.surveys.report_schema`; it is site-local and can be renamed afterwards
-  (`POST /api/etl/schema/<key>/rename?name=` on Survey), and nothing inside Elicit hard-codes
+  (`POST /api/etl/schema/<key>/rename?name=` on Survey), and nothing inside ElicitSurvey hard-codes
   it (FHHS resolves it at query time).
 - **Two columns are now correct that were not.** `fact_sections.step_key` and `section_key`
   held display orders; they now hold the dimension ids as of the respondent's first access, so
@@ -420,7 +420,7 @@ Secrets are shown as present or absent only. The **Overview** page
 lists the setup work still outstanding, including the seeded accounts below.
 
 ### Modify template data
-After starting a new Elicit system you will need to alter some of the template data. 
+After starting a new ElicitSurvey system you will need to alter some of the template data. 
 1) Update test users to real users. 
    The migrations seed two accounts, `admin` and `user`. Admin logs a warning at every start
    and shows a banner on every console screen until both are renamed; under

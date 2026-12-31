@@ -1,7 +1,7 @@
 # The installation manual (umbrella UC-001)
 
 `Installing the Platform` — the printable manual that takes a deployment operator
-from an empty machine to a running, verified Elicit site, and is the single
+from an empty machine to a running, verified ElicitSurvey site, and is the single
 reference for every setting that site is configured with. It covers Survey and
 Admin, and — as the worked example of a custom report — FHHS and Pedigree.
 
@@ -21,7 +21,7 @@ checklist are UC-022.
 
 The administrator's manual is packaged into the Admin image and served through a
 role check. This one is **not** (umbrella C-001). An operator reads it *before*
-there is an Elicit service to serve it from, so it is a release artifact of this
+there is an ElicitSurvey service to serve it from, so it is a release artifact of this
 repository and nothing more. The release workflow (`.github/workflows/release.yml`) builds it
 at the tag and attaches it to the release; nobody uploads it by hand.
 
@@ -30,7 +30,7 @@ at the tag and attaches it to the release; nobody uploads it by hand.
 | Path | Committed? | What it is |
 | --- | --- | --- |
 | `elicit-installation-manual.tex` | yes | the manual |
-| `elicit-brand.sty` | yes | the Elicit default brand as LaTeX: the shared manual design — the cover with the mark drawn in TikZ (`\elicitTitlePage`, its accent set by `\elicitAccent`), the contents page (`\elicitContents`), part dividers listing their chapters with an edge tab per part (`\elicitpart`), chapters opening a page, call-outs with icons, labeled command blocks, banded settings and plain tables, screenshots with rounded corners and numbered step markers (`\screenshot`), disc-numbered procedure steps, the TikZ diagram styles (`elicitdiagram`, NFR-013) and `\elicitProduct`. Admin's manual and Author's two read it from here, in place (Author C-028), so a change here restyles every manual: build Admin's and Author's too |
+| `elicit-brand.sty` | yes | the ElicitSurvey default brand as LaTeX: the shared manual design — the cover with the mark drawn in TikZ (`\elicitTitlePage`, its accent set by `\elicitAccent`), the contents page (`\elicitContents`), part dividers listing their chapters with an edge tab per part (`\elicitpart`), chapters opening a page, call-outs with icons, labeled command blocks, banded settings and plain tables, screenshots with rounded corners and numbered step markers (`\screenshot`), disc-numbered procedure steps, the TikZ diagram styles (`elicitdiagram`, NFR-013) and `\elicitProduct`. Admin's manual and Author's two read it from here, in place (Author C-028), so a change here restyles every manual: build Admin's and Author's too |
 | `specimen.tex` | yes | every element of `elicit-brand.sty` on ten pages; typeset it (`./buildManuals.sh Specimen`) and look at it after changing the design, before rebuilding the four manuals |
 | `images/` | yes | the 18 captured figures, and the `<figure>.markers.tex` files beside the ones a procedure points into |
 | `capture/` | yes | `capture-screenshots.mjs` and its own `package.json`; regenerates `images/` from a freshly installed stack |
@@ -81,7 +81,7 @@ It checks Survey, Admin and FHHS (umbrella C-005).
 
 1. every key a module reads through `@ConfigProperty` or a programmatic
    `getConfig()` lookup that the manual does not document (NFR-004);
-2. every Elicit key the manual documents that nothing reads any more;
+2. every ElicitSurvey key the manual documents that nothing reads any more;
 3. every documented default that disagrees with the module's own sources
    (NFR-005).
 

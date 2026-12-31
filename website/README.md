@@ -1,7 +1,7 @@
 # elicitsurvey.com
 
 elicitsurvey.com is a Firebase Hosting site (`elicit-survey`, in the Firebase project `elicit-survey`).
-It serves one product page, `public/index.html`: what Elicit Survey does, how to try it, and the
+It serves one product page, `public/index.html`: what ElicitSurvey does, how to try it, and the
 downloads. The page is static and loads nothing from another site.
 
 The download links and the version under **Downloads** name the release `docker-compose.yml`

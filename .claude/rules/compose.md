@@ -27,7 +27,7 @@ UC-028, so a code typed there is refused). Supporting services:
 `db` (PostgreSQL), `keycloak` (OIDC), `mailpit` (SMTP), `sftpServer` (not published on the
 host), and `jaeger` (OpenTelemetry). The compose file pulls every application image,
 `elicitsoftware/elicit_db` and `elicitsoftware/elicit_keycloak` (Keycloak with
-`keycloak/elicit-realm.json` built in) at one tag, `${ELICIT_TAG:-<release>}`: **the default is the published release the file comes with,
+`keycloak/esurvey-realm.json` built in) at one tag, `${ELICIT_TAG:-<release>}`: **the default is the published release the file comes with,
 never `latest`.** The local builds are tagged `latest`, so a developer keeps `ELICIT_TAG=latest`
 in a `.env` beside the file (ignored by git) and `fullTest.sh` sets it itself; without it
 `docker compose up -d` runs the published images, not yours. `./buildDockerImages.sh Keycloak`

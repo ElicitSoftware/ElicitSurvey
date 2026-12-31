@@ -1,12 +1,12 @@
 name: Bug
-description: Something Elicit (umbrella) does that it should not, or fails to do.
+description: Something ElicitSurvey (umbrella) does that it should not, or fails to do.
 labels: ["bug"]
 body:
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
-      description: What you did and what Elicit (umbrella) did. Paste exact messages.
+      description: What you did and what ElicitSurvey (umbrella) did. Paste exact messages.
     validations:
       required: true
   - type: textarea

@@ -3,7 +3,7 @@
 ## `census-household-survey.template.elicit`
 
 A demonstration survey about census household data, built to exercise **every
-question type and every rule the Elicit engine supports**. It is small enough to
+question type and every rule the ElicitSurvey engine supports**. It is small enough to
 walk end to end in a few minutes, which makes it useful as a smoke test after a
 schema or runtime change, and as a worked reference when authoring a new survey.
 

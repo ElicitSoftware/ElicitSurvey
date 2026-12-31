@@ -1,8 +1,8 @@
 {
   "brand": {
-    "name": "Elicit Arabia",
+    "name": "ElicitSurvey Arabia",
     "version": "1.0.0",
-    "description": "Typography configuration for Elicit Arabia"
+    "description": "Typography configuration for ElicitSurvey Arabia"
   },
   "typography": {
     "primary": {

@@ -1,4 +1,4 @@
-# Elicit Internationalization (i18n) Guide
+# ElicitSurvey Internationalization (i18n) Guide
 
 How the Survey and Admin applications localize their own user interface, how a
 site supplies and narrows the languages they offer, and how to get a new language translated.

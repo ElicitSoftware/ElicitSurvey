@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates .github/pull_request_template.md, .github/ISSUE_TEMPLATE/* and SECURITY.md for every
-Elicit repo.
+ElicitSurvey repo.
 
 The six repositories share one shape (issue, change, AIUP block, checklist; bug and feature
 forms that ask for the affected FR/UC/BR IDs) and differ in their own checks, so the files are
@@ -19,7 +19,7 @@ import sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 ALL = ["ElicitSurvey", "Survey", "Admin", "FHHS", "Pedigree", "Author"]
-NAMES = {"ElicitSurvey": "Elicit (umbrella)", "Survey": "Survey", "Admin": "Admin", "FHHS": "FHHS",
+NAMES = {"ElicitSurvey": "ElicitSurvey (umbrella)", "Survey": "Survey", "Admin": "Admin", "FHHS": "FHHS",
          "Pedigree": "Pedigree", "Author": "Author"}
 
 REPOS = {
@@ -285,7 +285,7 @@ contact_links:
 def security_policy(repo):
     return f"""# Security Policy
 
-Elicit sites hold what respondents say about themselves, often about their health. If you have
+ElicitSurvey sites hold what respondents say about themselves, often about their health. If you have
 found a way to read, change or disrupt what a site holds, please tell us privately first.
 
 ## Reporting a vulnerability
@@ -297,7 +297,7 @@ maintainers.
 
 **Please do not open a public issue, pull request or discussion for a vulnerability.**
 
-If you are not sure which Elicit repository the problem belongs to, report it in
+If you are not sure which ElicitSurvey repository the problem belongs to, report it in
 [ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey/security/advisories/new), the
 platform's umbrella repository, and we will route it.
 

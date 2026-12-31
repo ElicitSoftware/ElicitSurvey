@@ -5,21 +5,21 @@
 **Use Case ID:** UC-001  
 **Use Case Name:** Consult the Installation Manual  
 **Primary Actor:** Deployment Operator  
-**Goal:** Obtain a printable manual that takes an operator from an empty machine to a running, verified Elicit site, and that answers what every setting the site is configured with does, stamped with the platform version it describes.  
+**Goal:** Obtain a printable manual that takes an operator from an empty machine to a running, verified ElicitSurvey site, and that answers what every setting the site is configured with does, stamped with the platform version it describes.  
 **Status:** Open  
 **Requirements:** [FR-001, FR-003, FR-036, NFR-001, NFR-006, NFR-009, NFR-012, C-001](../requirements.md)
 
 ## Preconditions
 
 - The operator has the manual PDF, obtained with a release or built from this repository (UC-002).
-- Nothing needs to be running. The manual is read before there is an Elicit site to serve it from.
+- Nothing needs to be running. The manual is read before there is an ElicitSurvey site to serve it from.
 
 ## Main Success Scenario
 
 1. The operator opens the manual.
 2. The system shows a title page naming the platform, the version the manual was built for, and the date of that build.
 3. The operator reads the orientation chapters: what the platform is made of, what the modules share, and what must exist before starting (UC-003, UC-004).
-4. The operator follows the provisioning chapters in order: the database cluster (UC-005), the identity provider (UC-006), then the bundled stack to evaluate Elicit (UC-007) or the installation of a real site (UC-008).
+4. The operator follows the provisioning chapters in order: the database cluster (UC-005), the identity provider (UC-006), then the bundled stack to evaluate ElicitSurvey (UC-007) or the installation of a real site (UC-008).
 5. The operator completes the first sign-in and installs a survey definition (UC-009, UC-010).
 6. The operator turns to the customizing part: the branding chapter for the directory their site mounts (UC-014), the translations chapter for the languages their site offers (UC-015, UC-016), and the custom reports chapters for the reports their surveys deliver, including the Family History reports a site running that survey installs (UC-020, UC-021). For any setting their site needs to change they consult the configuration reference, an appendix (UC-011, UC-012).
 7. The operator secures the site with the security chapter and its checklist (UC-022), and verifies the installation against the checks the manual gives (UC-018).
@@ -47,7 +47,7 @@
 
 ### A3: The operator is upgrading rather than installing
 
-**Trigger:** An Elicit site already exists (step 3)  
+**Trigger:** An ElicitSurvey site already exists (step 3)  
 **Flow:**
 
 1. The operator reads the chapter on upgrading, which names the release-specific procedure and points at `DeploymentScript.md`.
@@ -66,7 +66,7 @@
 
 ### Success Postconditions
 
-- A running Elicit site whose every configured setting the operator can account for, and a manual copy attributable to one platform version.
+- A running ElicitSurvey site whose every configured setting the operator can account for, and a manual copy attributable to one platform version.
 
 ### Failure Postconditions
 
@@ -76,7 +76,7 @@
 
 ### BR-001: The manual is read before anything runs
 
-The manual is a standalone document that needs no Elicit service to deliver it, because an operator reads it before any Elicit service exists. It is never packaged into or served by a module image (C-001).
+The manual is a standalone document that needs no ElicitSurvey service to deliver it, because an operator reads it before any ElicitSurvey service exists. It is never packaged into or served by a module image (C-001).
 
 ### BR-002: One vocabulary with the applications
 

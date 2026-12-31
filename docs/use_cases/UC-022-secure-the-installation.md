@@ -64,7 +64,7 @@
 **Trigger:** The cluster was prepared by the role script of an earlier release, and the checklist's query shows the schema owner or the owner group as a superuser (step 9)  
 **Flow:**
 
-1. The manual states that no role Elicit prescribes is a superuser (C-020), and points at the upgrade notes for the statements that narrow the roles of a cluster that already exists (UC-005 A3).
+1. The manual states that no role ElicitSurvey prescribes is a superuser (C-020), and points at the upgrade notes for the statements that narrow the roles of a cluster that already exists (UC-005 A3).
 2. Use case continues at step 9.
 
 ## Postconditions
