@@ -107,7 +107,7 @@ OIDC/Bearer token. Never call the respondent credential a token.
 - `main` is the integration branch of every repository and changes only through a pull request
   whose CI check passed (`V3` is frozen). A server ruleset and the `branch-guard.py` hook refuse
   commits and pushes to `main`, `master`, `V2` or `V3`, in module repos too. Never set the hook's
-  override `ELICIT_ALLOW_PROTECTED` yourself; if the guard stops you, make a branch.
+  override `SURVEY_ALLOW_PROTECTED` yourself; if the guard stops you, make a branch.
 - Every change starts from an issue in the repo that owns the code; a cross-cutting change
   gets a tracking issue here with one PR per module repo that references it. Branch from `main`
   as `<type>/<issue>-<slug>`, with `<type>` one of `feature`, `fix`, `docs`, `chore`.

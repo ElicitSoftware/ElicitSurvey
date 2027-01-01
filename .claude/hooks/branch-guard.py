@@ -20,8 +20,8 @@ sense of is let through; the GitHub ruleset is the backstop.
 This is one half of the guard. The other half is the GitHub ruleset on main and V3, which
 binds humans and agents alike; this hook exists so that the agent never has to be told no
 by the server. A human can let one command through by prefixing it with
-ELICIT_ALLOW_PROTECTED=1; the agent must not. The override counts only as an assignment
-directly in front of the `git` word it applies to (`ELICIT_ALLOW_PROTECTED=1 git push`, with
+SURVEY_ALLOW_PROTECTED=1; the agent must not. The override counts only as an assignment
+directly in front of the `git` word it applies to (`SURVEY_ALLOW_PROTECTED=1 git push`, with
 `env` before it or other assignments beside it); the same text anywhere else in the command,
 in an `echo` or a commit message say, changes nothing.
 """
@@ -34,7 +34,7 @@ import subprocess
 import sys
 
 PROTECTED = {"main", "master", "V2", "V3"}
-OVERRIDE = "ELICIT_ALLOW_PROTECTED"
+OVERRIDE = "SURVEY_ALLOW_PROTECTED"
 SEPARATORS = {"&&", "||", ";", "|", "&", "(", ")", "\n"}
 COMMIT_LIKE = {"commit", "cherry-pick", "revert"}
 GIT_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
