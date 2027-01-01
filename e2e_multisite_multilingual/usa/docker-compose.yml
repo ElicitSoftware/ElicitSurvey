@@ -25,7 +25,7 @@
 # Every ElicitSurvey image runs at one tag, RELEASE_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
 # what was just built. RELEASE_TAG=<release> runs it against a published release instead.
-name: elicit-ml-usa
+name: esurvey-ml-usa
 
 services:
   survey:
@@ -35,7 +35,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       TZ: America/Detroit
       accessCode.autoRegister: true
       # INFO so a test run's rule evaluation and save errors show in `docker compose logs survey`.
@@ -85,7 +85,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       TZ: America/Detroit
       quarkus.mailer.from: elicit-usa@localhost
       quarkus.mailer.host: mailpit
@@ -124,7 +124,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       TZ: America/Detroit
       # No accessCode.autoRegister: Author issues each preview (Author UC-028).
       survey.etl.enabled: "false"
@@ -176,7 +176,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       # The preview Survey, which drops a survey's reporting schema before Author deletes it (UC-047).
       author.preview.survey.url: http://author-survey:8080
       # The preview as an author's browser opens it, for Reports > Preview in Survey… (Author UC-048 BR-007).

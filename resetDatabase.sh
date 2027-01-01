@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Reset the stack's database volume for a greenfield or a brownfield run. The database lives
-# in the named volume `pgdata` of docker-compose.yml (elicit_pgdata to Docker).
+# in the named volume `pgdata` of docker-compose.yml (esurvey_pgdata to Docker).
 #
 #   ./resetDatabase.sh V3   Delete the volume. The next `docker compose up -d` initializes a
 #                           fresh database (greenfield path).
@@ -51,8 +51,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# The compose file names its project `elicit`, so this is the volume behind `pgdata`.
-PGDATA_VOLUME=elicit_pgdata
+# The compose file names its project `esurvey`, so this is the volume behind `pgdata`.
+PGDATA_VOLUME=esurvey_pgdata
 V2_SOURCE=PGDATA_v2
 
 # Directories that are empty in a healthy PG17 cluster and therefore dropped by git.

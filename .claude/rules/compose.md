@@ -16,8 +16,8 @@ its defaults favor ease of use and are not hardened.
 is no `docker-compose.standalone.yml` any more). It needs nothing beside it: an evaluator
 downloads it into an empty folder and runs `docker compose up -d`. So it mounts no host
 directory, keeps its data in named volumes (`pgdata`, `mailpit-data`, `sftp-data`), carries the
-`author` database script inline as a config, and sets `name: elicit`, so containers are
-`elicit-<service>-1` and the database volume is `elicit_pgdata` whatever the folder is called.
+`author` database script inline as a config, and sets `name: esurvey`, so containers are
+`esurvey-<service>-1` and the database volume is `esurvey_pgdata` whatever the folder is called.
 Keep it that way: a bind mount or a file it needs beside it breaks the one-file evaluation.
 
 Applications: `survey`, `admin`, `fhhs`, `pedigree`, `author` and `author-survey` (a
@@ -67,7 +67,7 @@ The `auth-proxy` service (profile `header-auth`) is the one bind mount in the fi
 (`users.htpasswd`), and only that profile uses it; see the `elicit-stack` skill for running it.
 
 Every application gets the development service token
-`elicit-dev-service-token-not-for-a-real-site`, and `survey`, `admin` and `fhhs` map
+`survey-dev-service-token-not-for-a-real-site`, and `survey`, `admin` and `fhhs` map
 `SURVEY_SERVICES_FHHS_URL=http://fhhs:8080`; see the `elicit-service-token` skill.
 
 Bumping the `RELEASE_TAG` default means bumping the README's download links in the same pull

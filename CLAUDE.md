@@ -26,7 +26,7 @@ here will never show module changes.
 | `postgresql/` | *not tracked, not a repo*    | Leftover of the old bind-mounted `PGDATA`; unused |
 
 Everything Author shares with the platform lives here once: the stack, the Keycloak realm (with
-the `elicit-author` client), the `author` database script (`db-init/`), the curated translations
+the `survey-author` client), the `author` database script (`db-init/`), the curated translations
 (`elicit-i18n/author/`) and the three end-to-end suites (`e2e-tests/`, `e2e_multisite/`,
 `e2e_multisite_multilingual/`). `PREMM5` is not cloned and is commented out of the compose file.
 
@@ -71,7 +71,7 @@ OIDC/Bearer token. Never call the respondent credential a token.
 ## Local Stack (`docker-compose.yml`)
 
 - **One file for evaluation and development**, needing nothing beside it: no bind mount, data in
-  named volumes, `name: elicit`. Keep it that way. It is for development, evaluation and the e2e
+  named volumes, `name: esurvey`. Keep it that way. It is for development, evaluation and the e2e
   suites, never a production installation (umbrella C-018).
 - Every image runs at `${RELEASE_TAG:-<release>}`: **the default is the published release, never
   `latest`.** Local builds are tagged `latest`, so a developer keeps `RELEASE_TAG=latest` in `.env`;

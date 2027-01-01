@@ -413,7 +413,7 @@ other method means building Admin with an authentication mechanism for it.
 Create one client in the provider's realm for Admin. Survey needs none.
 
 \begin{plaintable}{tab:clients}{The OIDC client}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.52\linewidth}@{}}{\thead{Client} & \thead{Type} & \thead{Redirect}}
-\val{elicit-admin} & confidential & The console's address. On a real site that is its
+\val{survey-admin} & confidential & The console's address. On a real site that is its
 public \val{https} address and nothing wider, for example \val{https://console.example.org/*};
 the evaluation stack uses \val{http://localhost:8081/*}. \\
 \end{plaintable}
@@ -449,12 +449,12 @@ that value as its username.
 \subsection{The roles}
 
 \begin{plaintable}{tab:roles-oidc}{The roles the applications check}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.56\linewidth}@{}}{\thead{Role} & \thead{On client} & \thead{What it permits}}
-\val{survey_admin} & \val{elicit-admin} & The console's administrative screens. \\
+\val{survey_admin} & \val{survey-admin} & The console's administrative screens. \\
 \addlinespace
-\val{survey_user} & \val{elicit-admin} & The console's day-to-day screens, without the
+\val{survey_user} & \val{survey-admin} & The console's day-to-day screens, without the
 administrative ones. \\
 \addlinespace
-\val{survey_importer} & \val{elicit-admin} & The subject-import endpoints of the
+\val{survey_importer} & \val{survey-admin} & The subject-import endpoints of the
 integration API, for a machine client presenting a bearer token, and nothing else: no
 person holds it and neither of the other two roles implies it. The role lets the client
 call; the departments it registers into come from its import client record in the console. \\
@@ -542,7 +542,7 @@ Reporting password & \val{SRUSERPW} & The database image's role script. No shipp
 presents it; a report service of the site's own does (Chapter~\ref{sec:reports}). \\
 \addlinespace
 OIDC client secret, the console & \val{secret} & \opt{OIDC_CLIENT_SECRET} in the compose
-file, and the \val{elicit-admin} client of the bundled Keycloak realm. \\
+file, and the \val{survey-admin} client of the bundled Keycloak realm. \\
 \addlinespace
 OIDC client secret, integration client & \val{importer} & The \val{import-service} client of
 the bundled Keycloak realm, used by a machine client presenting a bearer token. \\
@@ -561,7 +561,7 @@ Author's connection password & \val{SURVEYPW} & \opt{SURVEY_DB_PASSWORD} on the 
 and \val{author-survey} services in the compose file. Author connects as \val{survey_db_user}, so
 this is Survey's password again; the Author installation manual covers it. \\
 \addlinespace
-Service token & \val{elicit-dev-service-token-not-for-a-real-site} &
+Service token & \val{survey-dev-service-token-not-for-a-real-site} &
 \opt{SURVEY_SERVICE_TOKEN} on every application service in the compose file, unless the
 variable is set in the environment or in \file{.env}. A module running with it warns about it
 in its log at every start. A site generates a value of its own
@@ -702,7 +702,7 @@ environment variable from your platform's secret store, never in a file under ve
 
 \begin{elicitnote}[The evaluation stack has one already]
 The shipped compose file gives every module the value
-\val{elicit-dev-service-token-not-for-a-real-site}, so that the stack starts in one command
+\val{survey-dev-service-token-not-for-a-real-site}, so that the stack starts in one command
 (Chapter~\ref{sec:compose}). The value is published (Table~\ref{tab:secrets}), and a module
 running with it logs a warning at every start. Setting \opt{SURVEY_SERVICE_TOKEN} in the
 environment, or in the \file{.env} file beside the compose file, replaces it for every service
@@ -3250,7 +3250,7 @@ description recorded alongside it. \\
 \end{settings}
 
 \begin{settings}{tab:survey-obs}{Survey: health, metrics, traces and logs}
-\opt{quarkus.application.name} & \val{elicit-survey} & \chgkeep & The name this instance
+\opt{quarkus.application.name} & \val{survey} & \chgkeep & The name this instance
 reports in metrics and traces. \\
 \opt{quarkus.smallrye-health.root-path} & \val{/q/health} & \chgkeep & Gives
 \opt{/q/health/ready} and \opt{/q/health/live}, for your container platform's probes: have the
@@ -3356,7 +3356,7 @@ Table~\ref{tab:survey-db}.
 \chgset & Your provider's issuer address: \val{https} on a real site
 (Section~\ref{sec:security-transport}). It must resolve to the same provider from the
 browser and from inside the container. \\
-\opt{quarkus.oidc.client-id} & \val{elicit-admin} & \chgmay & \\
+\opt{quarkus.oidc.client-id} & \val{survey-admin} & \chgmay & \\
 \opt{quarkus.oidc.credentials.secret} & \opt{OIDC_CLIENT_SECRET} & \chgset & The
 client secret. \\
 \opt{quarkus.oidc.application-type} & \val{hybrid} & \chgkeep & Accepts browser sign-ins and
@@ -3458,7 +3458,7 @@ start without a manual repair. \\
 \end{settings}
 
 \begin{settings}{tab:admin-obs}{Admin: health, metrics, traces and logs}
-\opt{quarkus.application.name} & \val{elicit-admin} & \chgkeep & The name this instance
+\opt{quarkus.application.name} & \val{survey-admin} & \chgkeep & The name this instance
 reports in metrics and traces. \\
 \opt{quarkus.smallrye-health.root-path} & \val{/q/health} & \chgkeep & Gives
 \opt{/q/health/ready} and \opt{/q/health/live}. They answer without a sign-in, for

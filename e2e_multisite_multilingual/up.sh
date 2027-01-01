@@ -86,7 +86,7 @@ wait_keycloak() { # site
 
 for site in $SITES; do
     if [ "$site" != usa ]; then
-        if ! docker network inspect elicit-ml-usa_default >/dev/null 2>&1; then
+        if ! docker network inspect esurvey-ml-usa_default >/dev/null 2>&1; then
             echo "$site needs USA running (its Keycloak on :8180 and its compose network); run '$0 usa' first" >&2
             exit 1
         fi

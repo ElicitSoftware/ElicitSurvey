@@ -254,7 +254,7 @@
         "attributes" : { }
       } ],
       "security-admin-console" : [ ],
-      "elicit-admin" : [ {
+      "survey-admin" : [ {
         "id" : "e20e4d8d-ace2-45c5-bd78-90ee50b98533",
         "name" : "survey_importer",
         "description" : "Role to allow use of the import Rest API",
@@ -306,7 +306,7 @@
         "attributes" : { }
       } ],
       "import-service" : [ ],
-      "elicit-author" : [ {
+      "survey-author" : [ {
         "id" : "b234bd3a-0b41-4d38-a244-3354adc4c6cc",
         "name" : "survey_author",
         "description" : "ElicitSurvey Author application user (survey authoring)",
@@ -388,8 +388,8 @@
     "requiredActions" : [ ],
     "realmRoles" : [ "default-roles-esurvey" ],
     "clientRoles" : {
-      "elicit-admin" : [ "survey_admin" ],
-      "elicit-author" : [ "survey_author_admin", "survey_author" ]
+      "survey-admin" : [ "survey_admin" ],
+      "survey-author" : [ "survey_author_admin", "survey_author" ]
     },
     "notBefore" : 0,
     "groups" : [ ]
@@ -423,7 +423,7 @@
     "createdTimestamp" : 1756147801205,
     "enabled" : true,
     "totp" : false,
-    "serviceAccountClientId" : "elicit-admin",
+    "serviceAccountClientId" : "survey-admin",
     "credentials" : [ ],
     "disableableCredentialTypes" : [ ],
     "requiredActions" : [ ],
@@ -466,7 +466,7 @@
     "requiredActions" : [ ],
     "realmRoles" : [ "default-roles-esurvey" ],
     "clientRoles" : {
-      "elicit-admin" : [ "survey_user" ]
+      "survey-admin" : [ "survey_user" ]
     },
     "notBefore" : 0,
     "groups" : [ ]
@@ -489,7 +489,7 @@
     "requiredActions" : [ ],
     "realmRoles" : [ "default-roles-esurvey" ],
     "clientRoles" : {
-      "elicit-author" : [ "survey_author" ]
+      "survey-author" : [ "survey_author" ]
     },
     "notBefore" : 0,
     "groups" : [ ]
@@ -636,7 +636,7 @@
     "optionalClientScopes" : [ "address", "phone", "organization", "offline_access", "microprofile-jwt" ]
   }, {
     "id" : "70661d4b-1e24-4196-ac34-203efbbdcef3",
-    "clientId" : "elicit-admin",
+    "clientId" : "survey-admin",
     "name" : "",
     "description" : "",
     "rootUrl" : "",
@@ -696,7 +696,7 @@
     "id" : "3d6e8765-ae1b-4a28-836a-27edf5e1924d",
     "clientId" : "import-service",
     "name" : "${import-service}",
-    "description" : "Service client for bearer-based access to elicit-admin APIs",
+    "description" : "Service client for bearer-based access to survey-admin APIs",
     "rootUrl" : "",
     "adminUrl" : "",
     "baseUrl" : "",
@@ -826,7 +826,7 @@
     "optionalClientScopes" : [ "address", "phone", "organization", "offline_access", "microprofile-jwt" ]
   }, {
     "id" : "5a3af96a-0f56-41aa-846e-f7f119d9639c",
-    "clientId" : "elicit-author",
+    "clientId" : "survey-author",
     "name" : "ElicitSurvey Author",
     "description" : "Survey authoring application",
     "rootUrl" : "",
@@ -882,7 +882,7 @@
     "nodeReRegistrationTimeout" : -1,
     "protocolMappers" : [ {
       "id" : "0a90bdd9-e5c9-4ee0-a88a-1299b2ca0d05",
-      "name" : "elicit-author client roles",
+      "name" : "survey-author client roles",
       "protocol" : "openid-connect",
       "protocolMapper" : "oidc-usermodel-client-role-mapper",
       "consentRequired" : false,
@@ -895,7 +895,7 @@
         "access.token.claim" : "true",
         "claim.name" : "resource_access.${client_id}.roles",
         "jsonType.label" : "String",
-        "usermodel.clientRoleMapping.clientId" : "elicit-author"
+        "usermodel.clientRoleMapping.clientId" : "survey-author"
       }
     } ],
     "defaultClientScopes" : [ "web-origins", "service_account", "acr", "roles", "profile", "basic", "email" ],
@@ -1260,7 +1260,7 @@
         "access.token.claim" : "true",
         "claim.name" : "resource_access.${client_id}.roles",
         "jsonType.label" : "String",
-        "usermodel.clientRoleMapping.clientId" : "elicit-admin"
+        "usermodel.clientRoleMapping.clientId" : "survey-admin"
       }
     } ]
   }, {

@@ -92,7 +92,7 @@ protected paths until it is given one.
 
 \begin{elicitsecurity}
 The compose file gives every application the development token
-\val{elicit-dev-service-token-not-for-a-real-site}. A real site generates its own with
+\val{survey-dev-service-token-not-for-a-real-site}. A real site generates its own with
 \val{openssl rand -hex 32}.
 \end{elicitsecurity}
 
@@ -113,7 +113,7 @@ GRANT CREATE ON DATABASE survey TO survey_db_owner;
 \begin{elicitfile}[fontsize = \footnotesize]
 survey:
   environment:
-    SURVEY_SERVICE_TOKEN: "elicit-dev-service-token-not-for-a-real-site"
+    SURVEY_SERVICE_TOKEN: "survey-dev-service-token-not-for-a-real-site"
     SURVEY_SERVICES_FHHS_URL: "http://fhhs:8080"
 \end{elicitfile}
 

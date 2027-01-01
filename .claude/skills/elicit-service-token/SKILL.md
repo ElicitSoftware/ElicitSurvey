@@ -11,7 +11,7 @@ Pedigree reads the environment variable directly. Survey requires it on `/api` e
 `/api/pdf/download`, FHHS on everything outside `/q`, Pedigree on everything but `/healthz`;
 a missing or wrong token answers 401. **Health stays open**, so `status.sh`, the compose
 healthchecks and the suites' readiness waits are unchanged. The compose file gives every
-application the development default `elicit-dev-service-token-not-for-a-real-site` (the
+application the development default `survey-dev-service-token-not-for-a-real-site` (the
 multi-site e2e stacks use a literal of their own per site, so a cross-wired call fails), and a
 module running with it logs a WARN. A module with no token starts, is **not ready** (health
 check `service-token`, reason "SURVEY_SERVICE_TOKEN is not set") and answers 503 on its protected

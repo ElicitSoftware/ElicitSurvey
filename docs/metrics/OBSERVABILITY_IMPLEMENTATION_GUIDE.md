@@ -55,7 +55,7 @@ The observability implementation uses the following components:
 
 The Prometheus configuration includes pre-built recording rules and alerts:
 
-- **Recording Rules**: Pre-calculated metrics for common queries (e.g., `elicit:http_requests_per_second`, `elicit:jvm_heap_used_ratio`)
+- **Recording Rules**: Pre-calculated metrics for common queries (e.g., `survey:http_requests_per_second`, `survey:jvm_heap_used_ratio`)
 - **Alerting Rules**: Automatic alerts for application down, high error rates, memory issues, and performance problems
 - **Query Library**: Ready-to-use PromQL queries in `PROMETHEUS_QUERIES.md` for copy-paste monitoring
 

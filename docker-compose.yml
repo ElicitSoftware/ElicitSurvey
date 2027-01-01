@@ -55,9 +55,9 @@
 # The database and identity provider images are released with every platform version from
 # 3.0.0-rc.2 on; an earlier RELEASE_TAG has neither.
 
-# The project name, whatever the folder is called: containers are elicit-<service>-1 and the
-# volumes elicit_pgdata, elicit_mailpit-data and elicit_sftp-data (resetDatabase.sh relies on it).
-name: elicit
+# The project name, whatever the folder is called: containers are esurvey-<service>-1 and the
+# volumes esurvey_pgdata, esurvey_mailpit-data and esurvey_sftp-data (resetDatabase.sh relies on it).
+name: esurvey
 
 services:
   survey:
@@ -67,7 +67,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
@@ -135,7 +135,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
@@ -251,7 +251,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
     # Open this port for local testing. It is not needed for inter container communication:
     # FHHS reaches Pedigree at pedigree:8080. Every path but /healthz requires the service token.
     ports:
@@ -269,7 +269,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # Where the console's roles may come from: OIDC (the identity provider only) or DATABASE
       # (survey.user_roles, assigned on Edit User, for a user the provider gave no ElicitSurvey role; a
       # provider role still wins). Set SURVEY_AUTHORIZATION in .env to switch Admin and Author together.
@@ -290,7 +290,7 @@ services:
       # a call to a mapped service carries the service token, so no trusted origin is listed.
       SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
-      quarkus.mailer.from: elicit@localhost
+      quarkus.mailer.from: survey@localhost
       quarkus.mailer.host: mailpit
       quarkus.mailer.port: 1025
       quarkus.mailer.tls: false
@@ -372,7 +372,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       TZ: America/Detroit
       # The preview registers no access code that is typed into it (accessCode.autoRegister is
       # left at its default, false): Author issues each preview, registering the respondent
@@ -441,7 +441,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # Where Author's roles may come from: OIDC (the identity provider only) or DATABASE
       # (author.user_roles, assigned under Access > Users, for a user the provider gave no Author
       # role; a provider role still wins). Set SURVEY_AUTHORIZATION in .env to switch Admin and

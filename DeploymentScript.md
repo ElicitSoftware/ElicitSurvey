@@ -48,7 +48,7 @@ Four settings have no usable default from 3.0.0 and must be set by every deploym
   (umbrella UC-020 BR-010). A full address in a definition is sent the token only when its origin
   is listed in `SURVEY_SERVICE_TRUSTED_ORIGINS`; steps 4 and 5 below replace the V2 survey's full
   addresses with the site service, so a site running only FHHS lists none. The value in `docker-compose.yml`,
-  `elicit-dev-service-token-not-for-a-real-site`, is published and is for development and
+  `survey-dev-service-token-not-for-a-real-site`, is published and is for development and
   evaluation only. The installation manual's chapter "The service token" has the detail,
   including rotation.
 - **Trusted certificates.** Outbound HTTPS is verified (`quarkus.tls.trust-all` is no longer set).
@@ -542,6 +542,21 @@ answered 403.
 
 Sign in to Admin and Author afterwards as an administrator and as a standard user; the OIDC page
 under System lists the roles the provider sent.
+
+### Upgrading to the survey- client names (3.0.0-rc.6)
+
+From 3.0.0-rc.6 Admin's and Author's built-in `quarkus.oidc.client-id` are `survey-admin` and
+`survey-author` (were `elicit-admin` and `elicit-author`). `import-service` keeps its name.
+
+1. In the identity provider, rename each client (in Keycloak: Clients, the client, Settings,
+   Client ID). Its secret, redirect and post-logout addresses, client roles and role mappings
+   stay with it, and the roles arrive under the new name in the token's `resource_access`.
+2. Or keep the old names and set `QUARKUS_OIDC_CLIENT_ID=elicit-admin` on Admin and
+   `QUARKUS_OIDC_CLIENT_ID=elicit-author` on Author.
+
+Dashboards and alerts that select a service by name change too: the modules report themselves as
+`survey`, `survey-admin`, `survey-fhhs` and `survey-author` (`quarkus.application.name`, were
+`elicit-…`), and the Prometheus rules record `survey:…` series (were `elicit:…`).
 
 ### Upgrading to the .esurvey file extension (3.0.0-rc.6)
 

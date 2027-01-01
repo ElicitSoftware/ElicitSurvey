@@ -36,7 +36,7 @@ schema it builds and the verification query are in the `elicit-survey-model` ski
 
 ## Resetting the database
 
-`resetDatabase.sh V3` stops the stack and deletes the database volume (`elicit_pgdata`) for a
+`resetDatabase.sh V3` stops the stack and deletes the database volume (`esurvey_pgdata`) for a
 greenfield run. `resetDatabase.sh V2` replaces its content with a copy of `PGDATA_v2`, the
 pre-Kimball V2 database, for a brownfield (upgrade) run. `PGDATA_v2` is tracked in
 git, which drops the empty directories PostgreSQL needs (`pg_notify`, `pg_tblspc`

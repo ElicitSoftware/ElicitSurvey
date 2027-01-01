@@ -113,7 +113,7 @@ repositories.
    v2.23 or later works too.)
 
 2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/docker-compose.yml)
-   to download it, and move it into a new, empty folder, for example `elicit` in your Documents.
+   to download it, and move it into a new, empty folder, for example `ElicitSurvey` in your Documents.
    <!-- The release links in this file name the release docker-compose.yml defaults to, and CI
    fails when they differ (UC-007 BR-007): releases/download/v<version>/ for a pre-release,
    releases/latest/download/ once the default is a final release. -->

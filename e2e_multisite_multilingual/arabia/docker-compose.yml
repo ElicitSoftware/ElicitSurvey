@@ -21,12 +21,12 @@
 # Every ElicitSurvey image runs at one tag, RELEASE_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
 # what was just built. RELEASE_TAG=<release> runs it against a published release instead.
-name: elicit-ml-arabia
+name: esurvey-ml-arabia
 
 networks:
   usa:
     external: true
-    name: elicit-ml-usa_default
+    name: esurvey-ml-usa_default
 
 services:
   survey:
@@ -40,7 +40,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-arabia
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-arabia
       TZ: America/Detroit
       accessCode.autoRegister: true
       LOG_LEVEL: INFO
@@ -93,7 +93,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-arabia
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-arabia
       TZ: America/Detroit
       quarkus.mailer.from: elicitsurvey-arabia@localhost
       quarkus.mailer.host: mailpit

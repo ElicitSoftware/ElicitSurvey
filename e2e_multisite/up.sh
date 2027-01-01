@@ -77,7 +77,7 @@ wait_keycloak() { # site
 
 for site in $SITES; do
     if [ "$site" = site2 ]; then
-        if ! docker network inspect elicit-site1_default >/dev/null 2>&1; then
+        if ! docker network inspect esurvey-site1_default >/dev/null 2>&1; then
             echo "site 2 needs site 1 running (its Keycloak on :8180 and its compose network); run '$0 site1' first" >&2
             exit 1
         fi

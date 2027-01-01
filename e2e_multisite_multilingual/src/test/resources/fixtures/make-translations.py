@@ -5,7 +5,7 @@ import json, re, sys, pathlib
 
 ES = {
  "surveys|title|Census Household Survey": "Encuesta Censal de Hogares",
- "surveys|description|A demonstration survey about census household data. It uses every question type and every rule the Elicit engine supports, exactly once where practical.":
+ "surveys|description|A demonstration survey about census household data. It uses every question type and every rule the ElicitSurvey engine supports, exactly once where practical.":
    "Una encuesta de demostración sobre datos censales de hogares. Usa todos los tipos de pregunta y todas las reglas que admite el motor de Elicit, una vez cada uno cuando es posible.",
 
  "steps|name|Welcome": "Bienvenida",
@@ -44,7 +44,7 @@ ES = {
  "sections|name|Anything else": "Algo más",
  "sections|description|Anything else section": "Sección de algo más",
 
- "questions|text|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the Elicit engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>":
+ "questions|text|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the ElicitSurvey engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>":
    "<h1>Encuesta Censal de Hogares</h1><p>Esta breve encuesta pregunta por las personas que viven en su casa, por la vivienda misma y por cómo comunicarnos con usted. Es una encuesta de demostración: ejercita todos los tipos de pregunta y todas las reglas que admite el motor de Elicit.</p><p>Sus respuestas se guardan a medida que avanza, así que puede detenerse y volver en cualquier momento.</p>",
  "questions|short_text|Welcome": "Bienvenida",
  "questions|text|I have read the above and agree to take part in this survey.": "He leído lo anterior y acepto participar en esta encuesta.",
@@ -147,7 +147,7 @@ ES = {
 
 AR = {
  "surveys|title|Census Household Survey": "استبيان تعداد الأسر",
- "surveys|description|A demonstration survey about census household data. It uses every question type and every rule the Elicit engine supports, exactly once where practical.":
+ "surveys|description|A demonstration survey about census household data. It uses every question type and every rule the ElicitSurvey engine supports, exactly once where practical.":
    "استبيان توضيحي عن بيانات تعداد الأسر. يستخدم كل أنواع الأسئلة وكل القواعد التي يدعمها محرك Elicit، مرة واحدة لكل منها حيث أمكن.",
 
  "steps|name|Welcome": "الترحيب",
@@ -186,7 +186,7 @@ AR = {
  "sections|name|Anything else": "أي شيء آخر",
  "sections|description|Anything else section": "قسم أي شيء آخر",
 
- "questions|text|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the Elicit engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>":
+ "questions|text|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the ElicitSurvey engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>":
    "<h1>استبيان تعداد الأسر</h1><p>يسأل هذا الاستبيان القصير عن الأشخاص الذين يعيشون في منزلك، وعن المنزل نفسه، وعن كيفية التواصل معك. وهو استبيان توضيحي: يختبر كل أنواع الأسئلة وكل القواعد التي يدعمها محرك Elicit.</p><p>تُحفظ إجاباتك أثناء تقدمك، فيمكنك التوقف والعودة في أي وقت.</p>",
  "questions|short_text|Welcome": "الترحيب",
  "questions|text|I have read the above and agree to take part in this survey.": "لقد قرأت ما سبق وأوافق على المشاركة في هذا الاستبيان.",

@@ -590,7 +590,7 @@ Files under `docs/research/faceted_exploration/`:
 
 ```sh
 # 1. data (dev stack up; db on localhost:5452, survey/admin)
-docker exec -i elicit-db-1 psql -U survey -d survey -v N=3000 -f - < synth-fhhs.sql
+docker exec -i esurvey-db-1 psql -U survey -d survey -v N=3000 -f - < synth-fhhs.sql
 # 2. star schema (synchronous; fails with dim_step_un if another survey shares a step name)
 curl -s -X POST http://localhost:8080/api/etl/build
 # 3. filter files — the jlinked bfilter carries no PostgreSQL driver by design, so run the producer jars

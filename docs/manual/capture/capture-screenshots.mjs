@@ -220,7 +220,7 @@ async function main() {
   });
 
   await tryShot('02-keycloak-client', async () => {
-    await page.getByRole('link', { name: 'elicit-admin', exact: true }).first().click();
+    await page.getByRole('link', { name: 'survey-admin', exact: true }).first().click();
     await pause(3500);
   });
 
