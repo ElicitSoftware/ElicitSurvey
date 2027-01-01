@@ -209,7 +209,13 @@ async function main() {
   }
 
   await tryShot('01-keycloak-clients', async () => {
-    await goto(`${KEYCLOAK}/admin/master/console/#/elicit/clients`);
+    // Keycloak 26.8's console ignores a realm named in the address and stays in master, so
+    // the realm is chosen the way an operator chooses it: Manage realms, then the realm.
+    await page.getByRole('link', { name: 'Manage realms' }).click();
+    await pause(2000);
+    await page.getByRole('link', { name: 'esurvey', exact: true }).first().click();
+    await pause(2000);
+    await page.getByRole('link', { name: 'Clients', exact: true }).first().click();
     await pause(2000);
   });
 

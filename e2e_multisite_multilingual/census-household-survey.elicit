@@ -35,7 +35,7 @@
 # generated: 2026-10-02T19:00:00Z
 # survey_revision: 2026-10-02T19:00:00Z
 
-surveys: 1|eaa5c9d0-f4b1-596e-add5-18571ca79227|Census Household Survey|2|Census Household Survey|A demonstration survey about census household data. It uses every question type and every rule the Elicit engine supports, exactly once where practical.|0001-0001-0000-0001-0000-0000-0000|||
+surveys: 1|eaa5c9d0-f4b1-596e-add5-18571ca79227|Census Household Survey|2|Census Household Survey|A demonstration survey about census household data. It uses every question type and every rule the ElicitSurvey engine supports, exactly once where practical.|0001-0001-0000-0001-0000-0000-0000|||
 select_groups: 1|8514a507-5906-5add-9b0e-956a124c8474|Gender|Gender choices|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 select_groups: 2|fdec8ae8-2956-577a-a6b4-371c10970f97|MaritalStatus|MaritalStatus choices|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 select_groups: 3|3e08f234-4d9f-559e-888d-dbc75a6a8229|Race|Race choices|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
@@ -101,7 +101,7 @@ steps_sections: 9|f838a4f5-2314-5367-8546-063f049b22a1|4|4|8|1|0001-0004-0000-00
 steps_sections: 10|99c086ec-1414-5fc8-a8fd-a572593c43d0|5|5|9|1|0001-0005-0000-0001-0000-0000-0000|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 steps_sections: 11|b0ce6aca-8223-51a5-9273-d88c7b59baa0|6|6|10|1|0001-0006-0000-0001-0000-0000-0000|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 steps_sections: 12|bdcdd173-2a1a-5f7b-9b69-263d4033f72a|6|6|11|2|0001-0006-0000-0002-0000-0000-0000|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
-questions: 1|fb2ada2f-4bf8-516f-a728-44832f122cea|4|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the Elicit engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>|Welcome||false|||||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
+questions: 1|fb2ada2f-4bf8-516f-a728-44832f122cea|4|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the ElicitSurvey engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>|Welcome||false|||||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 questions: 2|f27a9ebb-beb0-5cf9-8f78-f17ac90d178f|1|I have read the above and agree to take part in this survey.|Consent||true|||||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 questions: 3|cb8a1391-1279-52eb-9b40-e282fe237a9f|8|What is your full name?|Name||true|1|100|Please enter your name.||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 questions: 4|09b814e1-a865-5836-b2a3-09cd19aedba2|5|How old are you?|Age||true|0|120|Please enter an age between 0 and 120.||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||

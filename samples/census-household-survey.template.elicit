@@ -19,7 +19,7 @@
 # generated: 2026-10-19T19:00:00Z
 # survey_revision: 2026-10-19T19:00:00Z
 
-surveys: 1||Census Household Survey|2|Census Household Survey|A demonstration survey about census household data. It uses every question type and every rule the Elicit engine supports, exactly once where practical.|0001-0001-0000-0001-0000-0000-0000|||
+surveys: 1||Census Household Survey|2|Census Household Survey|A demonstration survey about census household data. It uses every question type and every rule the ElicitSurvey engine supports, exactly once where practical.|0001-0001-0000-0001-0000-0000-0000|||
 select_groups: 1||Gender|Gender choices|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 select_groups: 2||MaritalStatus|MaritalStatus choices|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 select_groups: 3||Race|Race choices|Text|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
@@ -85,7 +85,7 @@ steps_sections: 9||4|4|8|1|0001-0004-0000-0001-0000-0000-0000|0|1970-01-01T00:00
 steps_sections: 10||5|5|9|1|0001-0005-0000-0001-0000-0000-0000|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 steps_sections: 11||6|6|10|1|0001-0006-0000-0001-0000-0000-0000|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 steps_sections: 12||6|6|11|2|0001-0006-0000-0002-0000-0000-0000|0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
-questions: 1||4|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the Elicit engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>|Welcome||false|||||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
+questions: 1||4|<h1>Census Household Survey</h1><p>This short survey asks about the people living in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every question type and every rule the ElicitSurvey engine supports.</p><p>Your answers save as you go, so you can stop and come back at any time.</p>|Welcome||false|||||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 questions: 2||1|I have read the above and agree to take part in this survey.|Consent||true|||||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 questions: 3||8|What is your full name?|Name||true|1|100|Please enter your name.||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||
 questions: 4||5|How old are you?|Age||true|0|120|Please enter an age between 0 and 120.||||||0|1970-01-01T00:00:00Z|9999-12-31T23:59:59Z||

@@ -90,7 +90,7 @@ for step, secs in MOUNTS:
 Q = [
  ("welcome",  HTML, "<h1>Census Household Survey</h1><p>This short survey asks about the people living "
    "in your home, the home itself, and how to reach you. It is a demonstration survey: it exercises every "
-   "question type and every rule the Elicit engine supports.</p><p>Your answers save as you go, so you can "
+   "question type and every rule the ElicitSurvey engine supports.</p><p>Your answers save as you go, so you can "
    "stop and come back at any time.</p>", "Welcome", False,None,None,None,None,None,None),
  ("consent",  CHECKBOX, "I have read the above and agree to take part in this survey.", "Consent",
    True,None,None,None,None,None,None),
@@ -271,7 +271,7 @@ for n,(kind,ssid,q,sqid,label,order) in enumerate(MARKS, start=1):
 # ---------------- survey ----------------
 add("surveys", 1, key("survey"), "Census Household Survey", 2, "Census Household Survey",
     "A demonstration survey about census household data. It uses every question type and every "
-    "rule the Elicit engine supports, exactly once where practical.",
+    "rule the ElicitSurvey engine supports, exactly once where practical.",
     "0001-0001-0000-0001-0000-0000-0000", "", "", "")
 
 # ---------------- emit ----------------
