@@ -25,7 +25,7 @@ Four settings have no usable default from 3.0.0 and must be set by every deploym
   `quarkus.datasource.owner.password`). A module started without them logs
   `no password was provided`, retries for about eight minutes and exits.
 - **Survey's address for Admin.** Admin calls Survey to build reporting schemas and print the
-  built-in respondent summary. Set `elicit.survey.url` to an address Admin can reach; the default,
+  built-in respondent summary. Set `survey.url` to an address Admin can reach; the default,
   `http://survey:8080`, resolves only inside docker compose. Those `/api` paths on Survey are for
   Admin only, so do not publish them: a public Survey host should refuse every `/api` path except
   `/api/pdf/download`.
@@ -435,12 +435,19 @@ password or the service token, without it.
 | `ELICIT_PARTICIPATION_SMALL_CELL` | `SURVEY_PARTICIPATION_SMALL_CELL` | Admin |
 | `ELICIT_PARTICIPATION_STALLED_DAYS` | `SURVEY_PARTICIPATION_STALLED_DAYS` | Admin |
 
-Two configuration properties are renamed with their variables: the service token is
-`survey.service.token` (was `elicit.service.token`), and a site service's address is
-`survey.services.<name>.url` (was `elicit.services.<name>.url`), which is what
-`SURVEY_SERVICES_<NAME>_URL` sets. A site that sets either property rather than its variable
-renames it too. The other configuration properties (`elicit.authorization.mode` and the rest)
-keep their names. The compose file's image tag variable is `RELEASE_TAG` (was
+Five configuration properties are renamed as well. A site that sets one of them as a property
+(in an `application.properties` it mounts, or with `-D`) rather than through its variable
+renames it too:
+
+| Earlier property | From 3.0.0-rc.6 | Read by |
+| --- | --- | --- |
+| `elicit.service.token` | `survey.service.token` | Survey, Admin, FHHS, Author |
+| `elicit.services.<name>.url` | `survey.services.<name>.url` | Survey, Admin, FHHS |
+| `elicit.authorization.mode` | `survey.authorization.mode` | Admin, Author |
+| `elicit.auth.header` | `survey.auth.header` | Admin, Author |
+| `elicit.survey.url` | `survey.url` | Admin |
+
+The other configuration properties keep their names. The compose file's image tag variable is `RELEASE_TAG` (was
 `ELICIT_TAG`).
 
 ### Check the deployment from the Admin console
@@ -458,7 +465,7 @@ After starting a new ElicitSurvey system you will need to alter some of the temp
 1) Update test users to real users. 
    The migrations seed two accounts, `admin` and `user`. Admin logs a warning at every start
    and shows a banner on every console screen until both are renamed; under
-   `elicit.authorization.mode=DATABASE` rename the matching identity-provider accounts to the
+   `survey.authorization.mode=DATABASE` rename the matching identity-provider accounts to the
    same usernames. Rename them under Admin | Users or with this SQL:
    UPDATE survey.users set username = '< username >', first_name = '< first_name >', last_name = '< last_name >' where id = 1; 
    UPDATE survey.users set username = '< username >', first_name = '< first_name >', last_name = '< last_name >' where id = 2; 

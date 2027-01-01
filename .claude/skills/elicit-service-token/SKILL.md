@@ -18,7 +18,7 @@ check `service-token`, reason "SURVEY_SERVICE_TOKEN is not set") and answers 503
 paths; a token under 32 characters stops the start. A real site installs without compose and
 supplies its own value (`openssl rand -hex 32`).
 
-The token is sent only to an address the module is configured with (`elicit.survey.url`,
+The token is sent only to an address the module is configured with (`survey.url`,
 `pedigree.url`, `author.preview.survey.url`), to a **site service** it maps, or to an origin in
 `SURVEY_SERVICE_TRUSTED_ORIGINS` (`elicit.service.trusted-origins`); a full address from a
 `.elicit` file never gets it for being in the file. A report or post-survey action address may

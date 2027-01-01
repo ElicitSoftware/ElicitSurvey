@@ -491,7 +491,7 @@ and the roles above in its own identity provider, which issues secrets and keys 
 
 Authentication, proving who someone is, is always the identity provider's. Authorization,
 deciding which of the roles in Table~\ref{tab:roles-oidc} they hold, can come from either the
-provider or the console's own database, chosen by \opt{elicit.authorization.mode} on Admin.
+provider or the console's own database, chosen by \opt{survey.authorization.mode} on Admin.
 
 \begin{description}
   \item[\val{OIDC}, the default.] The roles arrive in the token, and the provider is the only
@@ -751,7 +751,7 @@ its configuration, it says whether the token is set and nothing more.
 A module sends the token to three kinds of address and to no other.
 
 \begin{description}
-  \item[A module it is configured with.] Admin sends it to Survey at \opt{elicit.survey.url},
+  \item[A module it is configured with.] Admin sends it to Survey at \opt{survey.url},
         and FHHS to Pedigree at \opt{pedigree.url}. The site named those addresses in the
         module's own configuration, so there is nothing more to list.
   \item[A site service it maps.] The addresses of a survey's report services and post-survey
@@ -1147,7 +1147,7 @@ accounts. All three clear during this chapter and the next.}
         \ui{Departments} and create one; it is assigned to you as its creator.
   \item Rename the two seeded accounts to real people. Until both are renamed, Admin logs a
         warning at every start and shows a banner on every console screen. Under
-        \opt{elicit.authorization.mode}\val{=DATABASE}, rename the matching identity-provider
+        \opt{survey.authorization.mode}\val{=DATABASE}, rename the matching identity-provider
         accounts to the same usernames.
   \item Write at least one message template, putting \val{<ACCESS_CODE>} wherever a subject's
         access code belongs, for example in the survey's link
@@ -1238,7 +1238,7 @@ serves its reports only for the survey with the key that file carries.
 \end{elicitnote}
 
 \begin{elicitnote}[No Survey restart is needed]
-The rebuild happens during the apply: Admin calls Survey, at \opt{elicit.survey.url},
+The rebuild happens during the apply: Admin calls Survey, at \opt{survey.url},
 presenting the service token (Chapter~\ref{sec:service-token}), unless
 \opt{elicit.survey.etl-build.enabled} turns the call off. The outcome is reported in the apply
 result and never fails the apply. A site that restarts Survey after every apply, or runs it with
@@ -2349,7 +2349,7 @@ would have answered:
   \item[On Survey,] every path under \opt{/api} except \opt{/api/pdf/download}, which a
         respondent's browser uses for \ui{Generate PDF}. The rest is how Admin asks Survey to
         build, rename and drop reporting schemas and to print the respondent report. Admin
-        reaches Survey at \opt{elicit.survey.url}, on the private network, not through the
+        reaches Survey at \opt{survey.url}, on the private network, not through the
         proxy.
   \item[On Survey and Admin,] every path under \opt{/q}: health, readiness and metrics
         (Section~\ref{sec:security-observability}).
@@ -2475,7 +2475,7 @@ protected as the provider is.
   \item \textbf{Remove a person at the provider first.} When someone leaves, disable their
         account in the identity provider, then remove their departments in \ui{Users}.
   \item \textbf{Prefer roles from the provider.} Under
-        \opt{elicit.authorization.mode}\val{=DATABASE} the console also reads roles from its own
+        \opt{survey.authorization.mode}\val{=DATABASE} the console also reads roles from its own
         table, so whoever can write to the database can grant them.
 \end{itemize}
 
@@ -3276,10 +3276,10 @@ invitation links and query strings, so it holds no access codes
 \subsection{Admin}
 
 \begin{settings}{tab:admin}{Admin: the console}
-\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
+\opt{survey.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
 \val{survey.user_roles} and shows the role-assignment section of the user editor. It does not
 disable OIDC. Environment: \opt{SURVEY_AUTHORIZATION}. \\
-\opt{elicit.auth.header} & --- & \chgmay & For a console behind a gatekeeper of the site's own (an
+\opt{survey.auth.header} & --- & \chgmay & For a console behind a gatekeeper of the site's own (an
 identity-aware proxy, htaccess, LDAP, an OIDC proxy): the header it sets to the signed-in
 username, such as \val{X-Forwarded-User}. Set, OIDC is not used, the header is believed only from
 \opt{SURVEY_TRUSTED_PROXIES}, which must then name the gatekeeper alone, and roles come from
@@ -3309,7 +3309,7 @@ offer it. \\
 \end{settings}
 
 \begin{settings}{tab:admin-token}{Admin: Survey and the service token}
-\opt{elicit.survey.url} & \val{http://survey:8080} & \chgset & Where Survey is, for the
+\opt{survey.url} & \val{http://survey:8080} & \chgset & Where Survey is, for the
 reporting-schema rebuild after a definition is applied and for the respondent reports Admin
 prints. The default is the compose service
 name. Admin sends the service token to this address. Environment: \opt{SURVEY_URL}. \\

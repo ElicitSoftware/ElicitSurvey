@@ -35,7 +35,7 @@
 > `/api/reports/respondent-summary` (`ReportService.BUILT_IN_RESPONDENT_PATH` in Author, seeded into
 > every new survey and every AI draft); Survey's report page dispatches a path in process
 > (Survey UC-005 BR-015, UC-014 BR-001, research question 9 answered: never HTTP to itself), Admin's
-> print resolves it under `elicit.survey.url` (Admin UC-005 BR-023). **D-3 settled** as omit, with no
+> print resolves it under `survey.url` (Admin UC-005 BR-023). **D-3 settled** as omit, with no
 > per-survey setting yet; **D-14** as proposed. Marks order by `report_type` as a string, so
 > `ADMINISTRATOR` sorts before `RESPONDENT` everywhere.
 >
@@ -408,7 +408,7 @@ default. The consequences:
   hand (`DeploymentScript.md:269-273`). A row seeded in Author knows nothing about the site that
   will apply it, and the default service lives in Survey itself. How the row expresses that is
   D-12; the leaning is a relative path that each caller resolves against Survey's base URL. Admin
-  has that already as `elicit.survey.url` (`application.properties:44`, used by
+  has that already as `survey.url` (`application.properties:44`, used by
   `ReportingSchemaRebuildClient.java:99-123` and probed by Connection Checks); Survey has no
   base-URL setting, and `ReportView.java:177-179` hands `rpt.url` to `new URI(...)` unchanged.
   Neither caller sets a connect or read timeout (research question 9).
@@ -613,7 +613,7 @@ track `db/migration-v3`, or the upgrade path fails on the pending migration.
 | Send `language` in Admin's `ReportRequest` | Admin | G-13 | Per D-14. `ReportRequest.java:56` has `id` only; Survey's has had `language` since V019 |
 | Correct Author's "exported with zero records" wording (`requirements.md:209-212`, `entity_model.md:386`) and `AUTHORING_FROM_AI.md:206` ("omit the last five tables") | Author | G-2 | Falls out of modeling the tables |
 | Remove a `reports` row on update when its `report_key` has left the file | Admin | G-12 | Delete or retire per D-13. Today's update never deletes (`SurveyDefinitionUpdateService.java:74-75`) |
-| Resolve a relative report URL against Survey's base URL in both callers | Survey, Admin | — | Needed by D-12 if the relative-path option is chosen; Admin has `elicit.survey.url` already, Survey needs its own base URL |
+| Resolve a relative report URL against Survey's base URL in both callers | Survey, Admin | — | Needed by D-12 if the relative-path option is chosen; Admin has `survey.url` already, Survey needs its own base URL |
 
 ## 6. Research questions
 
@@ -715,7 +715,7 @@ These need an answer from the code or a prototype before requirements are writte
 | D-9 | Drill-down from a count to respondents | v1 / later | later, with NFR-005 logging |
 | D-10 | Small-cell threshold | fixed 5 / configurable | configurable, default 5 |
 | D-11 | User-facing name for star-schema tags, and whether "reporting schema" follows | keep "reporting tags" / "analysis tags" / "data tags"; and (a) rename the tags only or (b) also call the schema the "analysis schema" in Admin's console, Survey UC-008/010/011, the manuals and `DeploymentScript.md` | "analysis tags", and (a): "reporting schema" names a database object (`report_<slug>`) operators see literally, and Author's tag strings already say "the survey's reporting schema" (section 2.3) |
-| D-12 | How the seeded row names the built-in service | absolute URL patched per site after apply (as FHHS, `DeploymentScript.md:269-273`) / a relative path such as `/api/reports/respondent-summary` that `ReportView` and `ReportingService` resolve against Survey's base URL / a `builtin:` scheme dispatched in-process | relative path: Admin has `elicit.survey.url`, Survey needs one base-URL setting, and custom rows keep working unchanged. `builtin:` avoids Survey calling itself over HTTP with no timeout (question 9); revisit if the prototype parks in dev mode |
+| D-12 | How the seeded row names the built-in service | absolute URL patched per site after apply (as FHHS, `DeploymentScript.md:269-273`) / a relative path such as `/api/reports/respondent-summary` that `ReportView` and `ReportingService` resolve against Survey's base URL / a `builtin:` scheme dispatched in-process | relative path: Admin has `survey.url`, Survey needs one base-URL setting, and custom rows keep working unchanged. `builtin:` avoids Survey calling itself over HTTP with no timeout (question 9); revisit if the prototype parks in dev mode |
 | D-13 | A `reports` row whose key has left the republished file | delete / retire with an `effective_to` / leave as today | delete: `reports` is a Type 1 table with no history, and leaving it running is G-12 |
 | D-14 | Which language Admin's print asks the respondent report for | the respondent's answering language (`answers.display_language`) / the administrator's UI language / the survey's base language | the respondent's: Admin sends it in `ReportRequest`, and the service falls back to `display_language` when the field is absent (G-13) |
 | D-15 | Name of the Admin view | "Survey Overview" / "Participation" / "Progress" | "Participation": Admin's FR-020 / UC-020 "View System Overview" already owns "overview" |

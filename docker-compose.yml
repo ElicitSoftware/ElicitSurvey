@@ -309,7 +309,7 @@ services:
       
       # DATABASE sources roles from survey.user_roles (managed via the Edit User
       # screen) instead of relying solely on OIDC/Keycloak. Default is OIDC.
-      # elicit.authorization.mode: DATABASE
+      # survey.authorization.mode: DATABASE
 
       # quarkus.mailer.auth-methods:
       # quarkus.mailer.username:
