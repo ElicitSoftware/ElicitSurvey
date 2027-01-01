@@ -1,6 +1,6 @@
 # Family History Survey — reporting layer reworked under the faceting guidelines
 
-`family-history-survey.elicit` here is a copy of `FHHS/family-history-survey.elicit`
+`family-history-survey.esurvey` here is a copy of `FHHS/family-history-survey.esurvey`
 (2026-09-27 export) with **only its reporting layer changed**: `dimensions`, `ontology`,
 `metadata`, and the `dimension_name` of steps and sections. No question, section, step, select
 item or rule is touched, so the instrument a respondent sees is identical. It is a research

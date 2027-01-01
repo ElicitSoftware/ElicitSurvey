@@ -189,7 +189,7 @@ path is a constant at `:25`.
 `docs/manual/capture/capture-screenshots.mjs` drives a real Chromium through Playwright against a
 freshly installed stack and writes `docs/manual/images/NN-name.png` at 1440×900 with
 `deviceScaleFactor: 2` (`:97-102`). It signs into Keycloak's master console and into Admin by raw
-DOM ids, applies `FHHS/family-history-survey.elicit`, walks the System pages, and finishes on
+DOM ids, applies `FHHS/family-history-survey.esurvey`, walks the System pages, and finishes on
 Survey's branded header and language selector. Admin's own harness is the same design at larger
 scale, with a `FIGURES` allow-list that refuses any name not in it. Output is parameterized by
 `MANUAL_IMAGES`; nothing else is.

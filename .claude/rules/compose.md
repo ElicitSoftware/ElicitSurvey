@@ -57,7 +57,7 @@ compose file. That config is a copy of `db-init/V0.0.4__CREATE_AUTHOR_DATABASE.s
 multi-site suites mount; CI fails when the two differ. An existing database needs the script
 run once by hand (see its header). Inside that database Author migrates one schema of its own,
 `author` (its users, locally assigned roles and survey grants; Author C-005, C-029), at every
-start as `elicit_owner`, which is why the `author` service carries `SURVEY_OWNER_DB_PASSWORD`;
+start as `survey_db_owner`, which is why the `author` service carries `SURVEY_OWNER_DB_PASSWORD`;
 the `survey` schema beside it is still `author-survey`'s. `SURVEY_AUTHORIZATION=DATABASE` gives
 Author the role fallback Admin has (Author UC-056). `docker-compose.yml` passes
 `${SURVEY_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two

@@ -10,7 +10,7 @@ import java.nio.file.Path;
  * SurveyEditorView (Author UC-007 validation, UC-008 export) -- the survey overview at
  * {@code /survey/{id}} with its validation panel and the Edit details / Export dialogs.
  *
- * <p>The exported {@code .elicit} file is delivered by a Vaadin download {@code Anchor} that the
+ * <p>The exported {@code .esurvey} file is delivered by a Vaadin download {@code Anchor} that the
  * Export dialog renders after a successful export (not a popup window, unlike the apps' PDF
  * flows), so {@link #export} captures it with Playwright's download event.</p>
  */

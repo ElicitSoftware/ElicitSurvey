@@ -5,7 +5,7 @@ import com.microsoft.playwright.Page;
 
 /**
  * AccessSurveysView (Author UC-054) -- Access &gt; Survey access at {@code /access/surveys}, open
- * to {@code elicit_author_admin} only.
+ * to {@code survey_author_admin} only.
  *
  * <p>The grid lists every survey with its name, title and authors; clicking a row opens a dialog
  * titled "Authors of &lt;name&gt;" holding one multi-select combo box of the users Author knows.

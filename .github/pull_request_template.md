@@ -27,7 +27,7 @@ Closes #
 - [ ] `docker compose config` and `status.sh` still work when `docker-compose.yml` or a script changed
 - [ ] `checkLanguages.sh` still passes when anything about languages changed
 - [ ] `checkBrand.sh` still passes when anything about the brand changed
-- [ ] A change to the census sample was made in its generator, appended at the end, with `samples/census-household-survey.template.elicit` regenerated and the twin in `e2e_multisite_multilingual/` refreshed
+- [ ] A change to the census sample was made in its generator, appended at the end, with `samples/census-household-survey.template.esurvey` regenerated and the twin in `e2e_multisite_multilingual/` refreshed
 - [ ] The end-to-end suites still compile, and pass when the change is in a journey they drive
 - [ ] Cross-module change: the tracking issue in `ElicitSoftware/ElicitSurvey` and the sibling PRs are linked above
 - [ ] No AI co-author trailer in any commit message

@@ -9,8 +9,8 @@
 #             through); the multi-arch build then reuses its layers. The arm64 half is built
 #             under QEMU and is not run.
 #   assets    attaches to the GitHub release the files an evaluation needs at that release
-#             (UC-007 BR-007): docker-compose.yml, FHHS's family-history-survey.elicit at the
-#             same tag, samples/census-household-survey.template.elicit and the installation
+#             (UC-007 BR-007): docker-compose.yml, FHHS's family-history-survey.esurvey at the
+#             same tag, samples/census-household-survey.template.esurvey and the installation
 #             manual, built from the tagged sources against the modules at the same tag. It
 #             refuses a compose file whose RELEASE_TAG default is not the release. The release is
 #             created from docs/release-notes/<version>.md when it does not exist yet (a
@@ -218,8 +218,8 @@ jobs:
         run: |
           mkdir dist
           cp docker-compose.yml \
-             FHHS/family-history-survey.elicit \
-             samples/census-household-survey.template.elicit \
+             FHHS/family-history-survey.esurvey \
+             samples/census-household-survey.template.esurvey \
              docs/manual/elicit-installation-manual.pdf dist/
           ls -l dist
 

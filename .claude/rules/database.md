@@ -9,7 +9,7 @@ paths:
 
 # Database, resets and upgrades
 
-3.0.0-rc.2 is the first release whose schema owner (`elicit_owner`) and owner group (`dbowner`)
+3.0.0-rc.2 is the first release whose schema owner (`survey_db_owner`) and owner group (`dbowner`)
 are not superusers (umbrella C-020). The image's source is the `ElicitSoftware/PostgreSQL`
 repository, cloned here as `elicit_db/` and tagged at every platform release, so its `v*` tag
 publishes `elicit_db` under the platform's version. A database initialized by version 1.0.0

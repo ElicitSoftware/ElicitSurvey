@@ -1,6 +1,6 @@
 # Findings from the Census Household Survey
 
-Issues surfaced by walking `census-household-survey.elicit` end to end on 2026-09-25,
+Issues surfaced by walking `census-household-survey.esurvey` end to end on 2026-09-25,
 against Survey built from `V3` plus migration `V018`. The sample exists to exercise every
 element and rule once, so these are the things that exercise turned up.
 

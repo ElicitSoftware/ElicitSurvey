@@ -53,7 +53,7 @@
     </li>
     <li><a href="https://github.com/ElicitSoftware/Author/">Author</a><br/>
       <ul>
-        <li>The authoring tool: survey authors design steps, sections, questions, rules, reports and translations, preview them, and export a survey definition file (<code>.elicit</code>).</li>
+        <li>The authoring tool: survey authors design steps, sections, questions, rules, reports and translations, preview them, and export a survey definition file (<code>.esurvey</code>).</li>
         <li>Sites that only deliver surveys do not need it; it has its own installation manual.</li>
       </ul>
     </li>
@@ -80,7 +80,7 @@
     </li>
     </ul>
     Surveys themselves are designed in Author, which exports a survey definition file
-    (<code>.elicit</code>) that the Admin application applies to a site. The Family Health History Survey is one such
+    (<code>.esurvey</code>) that the Admin application applies to a site. The Family Health History Survey is one such
     definition, ready to apply, and the template under <code>samples/</code> is one to open in Author and make your own.
   </p>
 
@@ -174,13 +174,13 @@ same file.
 
 <!-- USAGE EXAMPLES -->
 ## A Guided Tour
-A new site starts with no survey. A survey travels as a **survey definition file** (`.elicit`),
+A new site starts with no survey. A survey travels as a **survey definition file** (`.esurvey`),
 and two come with ElicitSurvey:
 
-- [`family-history-survey.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/family-history-survey.elicit):
+- [`family-history-survey.esurvey`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/family-history-survey.esurvey):
   the Family Health History Survey, with its custom reports and pedigree
   drawing. Ready to apply.
-- [`census-household-survey.template.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/census-household-survey.template.elicit):
+- [`census-household-survey.template.esurvey`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/census-household-survey.template.esurvey):
   a small demonstration survey that uses nearly every question type and every
   rule the engine supports. It is a template, with no keys of its own, so the survey you make of
   it is yours and related to nobody else's: open it in Author first (step 6) and apply what
@@ -202,7 +202,7 @@ beside the installation manual.
    Mailpit at http://localhost:8025; its link opens Survey with the code filled in.
 5. **Review the results** in Admin: survey progress for each subject and the final reports.
 6. **Design a survey** in Author at http://localhost:8084: build steps, sections, questions and
-   rules, preview them as a respondent would, and export a `.elicit` file for step 2. **Import
+   rules, preview them as a respondent would, and export a `.esurvey` file for step 2. **Import
    definition** opens the census template as a survey to start from.
 
 <!-- GOING FURTHER -->

@@ -69,7 +69,7 @@ Wait for each module to report ready on `/q/health/ready` before starting the ne
 4) Start Pedigree
    This is the module for generating a visual pedigree.
 5) Import the Family History Survey
-   Sign in to Admin as an administrator, create a department if asked, then open Apply Survey Definition and upload `FHHS/family-history-survey.elicit`. The apply rebuilds Survey's reporting schema, and FHHS becomes ready on its next health probe; nothing needs restarting. Do the same on every site that runs the Family History Survey.
+   Sign in to Admin as an administrator, create a department if asked, then open Apply Survey Definition and upload `FHHS/family-history-survey.esurvey`. The apply rebuilds Survey's reporting schema, and FHHS becomes ready on its next health probe; nothing needs restarting. Do the same on every site that runs the Family History Survey.
 
 ### Choosing which languages a site offers
 
@@ -192,11 +192,59 @@ start after an upgrade; the first start is already healthy, and nothing needs do
   the exact file list. Track this as a real follow-up once the rollout is confirmed
   complete — don't let it get pulled into builds forever out of inertia.
 
+### Upgrading to the survey_db_ account names (3.0.0-rc.6)
+
+From 3.0.0-rc.6 the PostgreSQL login accounts are named `survey_db_…`, so that none shares its
+name with an application role (see "Upgrading to the survey_ application roles"). The group roles `dbowner`
+and `dbuser` keep their names.
+
+| Was | Is | Who connects with it |
+| --- | --- | --- |
+| `elicit_owner` | `survey_db_owner` | every module's migrating connection (`quarkus.datasource.owner.username`) |
+| `survey_user` | `survey_db_user` | Survey, FHHS and Author (`quarkus.datasource.username`) |
+| `surveyadmin_user` | `survey_db_admin` | Admin (`quarkus.datasource.username`) |
+| `surveyreport_user` | `survey_db_report` | report readers (BI tools, extracts) |
+
+Roles are created once, when a cluster is prepared, so an existing cluster keeps the old names
+until they are renamed. Do it once, with the modules stopped, as a superuser of the cluster, and
+before the next section's statements, which use the new names:
+
+1. Note which accounts have a password stored as MD5. PostgreSQL clears such a password when
+   it renames the role (a SCRAM password survives):
+
+   ```sql
+   select rolname from pg_authid
+    where rolname in ('elicit_owner', 'survey_user', 'surveyadmin_user', 'surveyreport_user')
+      and rolpassword like 'md5%';
+   ```
+
+2. Rename them. Every grant, default privilege and object the account owns follows it:
+
+   ```sql
+   ALTER ROLE elicit_owner RENAME TO survey_db_owner;
+   ALTER ROLE survey_user RENAME TO survey_db_user;
+   ALTER ROLE surveyadmin_user RENAME TO survey_db_admin;
+   ALTER ROLE surveyreport_user RENAME TO survey_db_report;
+   ```
+
+3. Set the password again (`ALTER ROLE survey_db_user PASSWORD '…'`) for each account step 1
+   listed, and update `pg_hba.conf` where it names an account.
+
+4. Change the user names the modules connect with: `quarkus.datasource.username` and
+   `quarkus.datasource.owner.username` on Survey, Admin, FHHS and Author, and the connections of
+   any report tool. A module that still names an old account fails at start with
+   `password authentication failed`.
+
+Flyway's placeholder keys keep their names (`${survey_user}`, `${surveyadmin_user}`,
+`${surveyreport_user}`), so the applied migrations are unchanged; a site that sets
+`quarkus.flyway.owner.placeholders.survey_user` and the others itself sets them to the new
+account names. `resetDatabase.sh V2` applies steps 2 and 3 to the `PGDATA_v2` test copy.
+
 ### Upgrading to a schema owner that is not a superuser
 
 From 3.0.0 no database role ElicitSurvey prescribes is a superuser. The role script in the installation
 manual and `elicitsoftware/elicit_db:3.0.0-rc.6` create the schema owner
-(`elicit_owner`) and the owner group (`dbowner`) without the attribute, and make `elicit_owner` a
+(`survey_db_owner`) and the owner group (`dbowner`) without the attribute, and make `survey_db_owner` a
 member of `dbowner`, which holds `CREATE` on the database for the per-survey reporting schemas.
 
 Roles are created once, when a cluster is prepared, so a cluster that an earlier script or version 1.0.0
@@ -204,14 +252,14 @@ of the image prepared still has both as superusers. A newer image does not chang
 script runs only against an empty data directory. Narrow them once, with the modules stopped, as a
 superuser of the cluster:
 
-1. See where the cluster stands. `elicit_owner` and `dbowner` are listed if they are superusers:
+1. See where the cluster stands. `survey_db_owner` and `dbowner` are listed if they are superusers:
 
    ```sql
-   select rolname from pg_roles where rolsuper and rolname in ('elicit_owner', 'dbowner');
+   select rolname from pg_roles where rolsuper and rolname in ('survey_db_owner', 'dbowner');
    ```
 
-2. Confirm that `elicit_owner` owns everything in the ElicitSurvey schemas. Run this in the `survey`
-   database (and in `author`, where Author is installed); every row should name `elicit_owner`:
+2. Confirm that `survey_db_owner` owns everything in the ElicitSurvey schemas. Run this in the `survey`
+   database (and in `author`, where Author is installed); every row should name `survey_db_owner`:
 
    ```sql
    select n.nspname, pg_get_userbyid(c.relowner) as owner, count(*)
@@ -221,15 +269,15 @@ superuser of the cluster:
    ```
 
    A row with another owner is an object created by hand or by another account. Give it to the
-   schema owner before going on (`ALTER TABLE ... OWNER TO elicit_owner`, and the same for a
+   schema owner before going on (`ALTER TABLE ... OWNER TO survey_db_owner`, and the same for a
    sequence, view or function), or the next migration that alters it fails with `must be owner`.
 
 3. Narrow the roles. The grant comes first: without it the schema owner loses the right to create
    a reporting schema together with the attribute.
 
    ```sql
-   GRANT dbowner TO elicit_owner;
-   ALTER ROLE elicit_owner NOSUPERUSER;
+   GRANT dbowner TO survey_db_owner;
+   ALTER ROLE survey_db_owner NOSUPERUSER;
    ALTER ROLE dbowner NOSUPERUSER;
    ```
 
@@ -238,8 +286,8 @@ superuser of the cluster:
 
 The statements can be run before the modules of 3.0.0 first start or at any time after. A
 database upgraded from V2 was checked with the roles narrowed first: everything in its schemas is
-owned by `elicit_owner`, and its migrations to 3.0.0 run as the narrowed role. `resetDatabase.sh V2` applies step 3 to the
-`PGDATA_v2` test copy.
+owned by `survey_db_owner`, and its migrations to 3.0.0 run as the narrowed role. `resetDatabase.sh V2` renames the accounts
+and then applies step 3 to the `PGDATA_v2` test copy.
 
 ### Upgrading to one reporting schema per survey (Survey V021)
 
@@ -468,6 +516,39 @@ too; one left under its old name is not read:
 
 The compose file's image tag variable is `RELEASE_TAG` (was
 `ELICIT_TAG`).
+
+### Upgrading to the survey_ application roles (3.0.0-rc.6)
+
+From 3.0.0-rc.6 Admin and Author check roles named `survey_…`. A token that carries only an old
+name is treated as carrying no role: the person is refused, and an import client's calls are
+answered 403.
+
+| Was | Is | Checked by |
+| --- | --- | --- |
+| `elicit_admin` | `survey_admin` | Admin |
+| `elicit_user` | `survey_user` | Admin |
+| `elicit_importer` | `survey_importer` | Admin (import clients only) |
+| `elicit_author` | `survey_author` | Author |
+| `elicit_author_admin` | `survey_author_admin` | Author |
+
+1. In the identity provider, rename each role (in Keycloak: Realm roles, or the client's roles,
+   then the role's name), keeping its assignments. Where the provider cannot rename, create the
+   new role, assign it to everyone who holds the old one, import clients' service accounts
+   included, and delete the old one after the upgrade.
+2. Where a site maps roles from groups or claims (an LDAP group mapper, a claim rule), change the
+   role name the mapping produces.
+3. Start the new images. Admin's `V0.0.29` and Author's `V0.0.2` rename the roles stored for the
+   database role fallback (`survey.user_roles`, `author.user_roles`); nothing is needed there.
+
+Sign in to Admin and Author afterwards as an administrator and as a standard user; the OIDC page
+under System lists the roles the provider sent.
+
+### Upgrading to the .esurvey file extension (3.0.0-rc.6)
+
+From 3.0.0-rc.6 survey definitions and respondent exports are `.esurvey` files (were `.elicit`).
+Admin and Author write the new extension and accept no other. The contents did not change: rename
+any `.elicit` file a site keeps (a definition from Author, a respondent moved between sites)
+to `.esurvey` before uploading it, for example `for f in *.elicit; do mv "$f" "${f%.elicit}.esurvey"; done`.
 
 ### Check the deployment from the Admin console
 Once Admin is up, sign in as an administrator and open **System** in the navigation. Its

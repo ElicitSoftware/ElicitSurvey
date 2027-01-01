@@ -54,9 +54,9 @@
         <author.password>author</author.password>
         <!-- The definition the master imports (UC-005): the sample with one deliberately broken
              rule, for phase 1 to find in the editor and fix in the designer (see the file's note). -->
-        <census.definition>${project.basedir}/census-household-survey.elicit</census.definition>
+        <census.definition>${project.basedir}/census-household-survey.esurvey</census.definition>
         <!-- The second survey, applied at Mexico in phase 17: FHHS's own definition in the umbrella checkout. -->
-        <fhhs.definition>${project.basedir}/../FHHS/family-history-survey.elicit</fhhs.definition>
+        <fhhs.definition>${project.basedir}/../FHHS/family-history-survey.esurvey</fhhs.definition>
         <!-- -De2e.headless=false to watch the browser. -->
         <e2e.headless>true</e2e.headless>
     </properties>

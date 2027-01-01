@@ -21,7 +21,7 @@ supplies its own value (`openssl rand -hex 32`).
 The token is sent only to an address the module is configured with (`survey.url`,
 `pedigree.url`, `author.preview.survey.url`), to a **site service** it maps, or to an origin in
 `SURVEY_SERVICE_TRUSTED_ORIGINS` (`survey.service.trusted-origins`); a full address from a
-`.elicit` file never gets it for being in the file. A report or post-survey action address may
+`.esurvey` file never gets it for being in the file. A report or post-survey action address may
 begin `{service:<name>}` instead of a scheme and host (umbrella FR-045, UC-020 BR-010, #273):
 each module that calls it maps the name with `survey.services.<name>.url`
 (`SURVEY_SERVICES_<NAME>_URL`), the call goes to the mapped address plus the rest, and it carries

@@ -29,7 +29,7 @@ const KC_PASS = process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin';
 const OUT = process.env.MANUAL_IMAGES || path.resolve(import.meta.dirname, '../images');
 const DEFINITION =
   process.env.MANUAL_DEFINITION ||
-  path.resolve(import.meta.dirname, '../../../FHHS/family-history-survey.elicit');
+  path.resolve(import.meta.dirname, '../../../FHHS/family-history-survey.esurvey');
 
 /** The department the manual's figures show being created. */
 const DEPARTMENT = {

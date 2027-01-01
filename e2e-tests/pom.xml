@@ -43,7 +43,7 @@
              the suite installs it itself before the first test (E2ETestBase) from the definition
              FHHS ships; the path is relative to this module. -->
         <seeded.survey.name>Family History Survey</seeded.survey.name>
-        <seeded.survey.file>../FHHS/family-history-survey.elicit</seeded.survey.file>
+        <seeded.survey.file>../FHHS/family-history-survey.esurvey</seeded.survey.file>
         <!-- Override with -De2e.headless=false to watch the browser locally. -->
         <e2e.headless>true</e2e.headless>
     </properties>

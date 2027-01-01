@@ -82,7 +82,7 @@ Adding a language to the curated set is a step for ElicitSoftware:
 2. Put the returned files in `elicit-i18n/survey/`, `elicit-i18n/admin/` and `elicit-i18n/author/`.
 3. Run `checkLanguages.sh`. It fails the build if the three sub-directories hold different languages.
 
-Managing languages from the Admin console (`elicit_admin`) is specified but not built (Admin UC-027).
+Managing languages from the Admin console (`survey_admin`) is specified but not built (Admin UC-027).
 
 Keys are `<view>.<element>[.<qualifier>]` (`mainView.btnLogin`, `searchView.grid.firstName`)
 with shared keys under `common.*`. Values are Java `MessageFormat` patterns only when

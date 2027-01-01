@@ -13,9 +13,9 @@
 #
 # One pass, no restarts: Survey creates the schema, Admin migrates on top of it, and FHHS starts
 # after Admin is healthy. No survey is seeded. Sign in to Admin, create a department, then apply
-# a survey definition under Apply Survey Definition: family-history-survey.elicit from the FHHS
+# a survey definition under Apply Survey Definition: family-history-survey.esurvey from the FHHS
 # repository, or a file exported from Author, where Import definition opens
-# samples/census-household-survey.template.elicit from the ElicitSurvey repository. FHHS reports not
+# samples/census-household-survey.template.esurvey from the ElicitSurvey repository. FHHS reports not
 # ready until the Family History survey is applied. The installation manual's "Evaluating with
 # Docker Compose" chapter (docs/manual) describes every service, port and volume below.
 #
@@ -83,7 +83,7 @@ services:
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       # i18n.file.system.path: /opt/i18n
-      # Survey's connection is survey_user and its migrating connection elicit_owner; both
+      # Survey's connection is survey_db_user and its migrating connection survey_db_owner; both
       # passwords are SURVEYPW in the database image's role script.
       SURVEY_DB_PASSWORD: SURVEYPW
       SURVEY_OWNER_DB_PASSWORD: SURVEYPW
@@ -142,7 +142,7 @@ services:
       SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       pedigree.url: http://pedigree:8080/svg
-      # FHHS connects as survey_user and migrates as elicit_owner, like Survey.
+      # FHHS connects as survey_db_user and migrates as survey_db_owner, like Survey.
       SURVEY_DB_PASSWORD: SURVEYPW
       SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       family.history.sftp.enabled: false
@@ -385,7 +385,7 @@ services:
       # deleting a survey, so a schema never outlives its survey once the ETL is on.
       survey.etl.enabled: "false"
       survey.etl.drop.enabled: "true"
-      # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
+      # The preview connects as survey_db_user and migrates as survey_db_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
       SURVEY_DB_PASSWORD: SURVEYPW
       SURVEY_OWNER_DB_PASSWORD: SURVEYPW
@@ -471,7 +471,7 @@ services:
       author.preview.survey.url: http://author-survey:8080
       # The preview as an author's browser opens it, for Reports > Preview in Survey… (Author UC-048 BR-007).
       author.preview.survey.public-url: http://localhost:8085
-      # Author connects as survey_user (Survey's grants cover every definition table)
+      # Author connects as survey_db_user (Survey's grants cover every definition table)
       # to the `author` database; the schema there is created by author-survey.
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
       SURVEY_DB_PASSWORD: SURVEYPW
@@ -712,15 +712,15 @@ configs:
       GRANT USAGE, CREATE ON SCHEMA public TO dbowner;
       GRANT USAGE ON SCHEMA public TO dbuser;
 
-      CREATE SCHEMA survey AUTHORIZATION elicit_owner;
-      GRANT USAGE ON SCHEMA survey TO survey_user;
-      GRANT USAGE ON SCHEMA survey TO surveyadmin_user;
-      GRANT USAGE ON SCHEMA survey TO surveyreport_user;
+      CREATE SCHEMA survey AUTHORIZATION survey_db_owner;
+      GRANT USAGE ON SCHEMA survey TO survey_db_user;
+      GRANT USAGE ON SCHEMA survey TO survey_db_admin;
+      GRANT USAGE ON SCHEMA survey TO survey_db_report;
 
-      CREATE SCHEMA surveyreport AUTHORIZATION elicit_owner;
-      GRANT USAGE ON SCHEMA surveyreport TO surveyreport_user;
-      GRANT USAGE ON SCHEMA surveyreport TO surveyadmin_user;
-      GRANT USAGE ON SCHEMA surveyreport TO survey_user;
+      CREATE SCHEMA surveyreport AUTHORIZATION survey_db_owner;
+      GRANT USAGE ON SCHEMA surveyreport TO survey_db_report;
+      GRANT USAGE ON SCHEMA surveyreport TO survey_db_admin;
+      GRANT USAGE ON SCHEMA surveyreport TO survey_db_user;
 
       GRANT USAGE, CREATE ON SCHEMA surveyreport TO dbowner;
       GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA surveyreport TO dbowner;

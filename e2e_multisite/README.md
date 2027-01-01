@@ -34,7 +34,7 @@ phase marks the rest skipped so the report shows where the theory broke. Every p
 0. Each site starts with no department (Admin UC-028). The first admin visit to each site
    follows the blocking dialog's remedy and creates the site's department, which Admin assigns
    to its creator.
-1. Site 1's author creates the **Household Survey** in Author and exports `household-v1.elicit`.
+1. Site 1's author creates the **Household Survey** in Author and exports `household-v1.esurvey`.
    Step 1 "The house" asks how many people live in the house and repeats "Name of person {Q#}"
    once per person (REPEAT rule); each name SHOWs Step 2 "Household member" once, carrying the
    name as token `NAME` into the section title "About {NAME|this person}" and the questions
@@ -92,7 +92,7 @@ mvn -DskipTests=false test               # the journey (add -De2e.headless=false
 The journey installs the one **Household Survey**: one survey key across both revisions and
 both sites, so the star schema keeps the same dimensions through the update. That is why the
 databases are cleared between runs; phase 1 refuses to start if the survey already exists in
-Author. Exported `.elicit` files land in `target/exports/<timestamp>/`; a failing phase writes
+Author. Exported `.esurvey` files land in `target/exports/<timestamp>/`; a failing phase writes
 `target/failure-<time>.png`.
 
 Base URLs can be overridden with `-Dsite1.survey.baseUrl=…`, `-Dsite1.admin.baseUrl`,
@@ -120,7 +120,7 @@ Base URLs can be overridden with `-Dsite1.survey.baseUrl=…`, `-Dsite1.admin.ba
 - `dim_step.value` and `dim_section.value` are unique within one survey's reporting schema, so
   two surveys may share a step or section dimension name. Revisions of one survey are fine,
   since dimension rows are keyed by the durable step/section id.
-- Both sites must share the same `.elicit` lineage: element keys and versions are what the
+- Both sites must share the same `.esurvey` lineage: element keys and versions are what the
   respondent import resolves; a survey authored separately on each site cannot be merged.
 - The respondent import still parses `answers.step` / `answers.section` as integers; a survey
   with decimal display orders (midpoint insertion) is not covered by this test.

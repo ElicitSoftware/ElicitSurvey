@@ -8,7 +8,7 @@
 > History Survey uses for children and siblings). What was never implemented is narrower: the
 > **REPEAT action on a step**. Survey's handler for it is an empty stub, and Author refuses to
 > save such a rule. Closing the gap needs no change to the key format, the schema, the reporting
-> star schema, FHHS, Admin or the `.elicit` format, and no data migration. The work is in the
+> star schema, FHHS, Admin or the `.esurvey` format, and no data migration. The work is in the
 > Survey runtime (section 4) and in Author (section 5). Nothing here is implemented, and the
 > decisions in section 7 are open.
 >
@@ -119,7 +119,7 @@ A test pins the stub: `QuestionManagerBranchCoverageTest.java:202`,
   specification written (`Author/docs/use_cases.puml:36,190`).
 
 Neither Author's export validation nor Admin's importer checks a REPEAT rule's target, so a
-hand-written `.elicit` file with a step REPEAT imports today and then does nothing.
+hand-written `.esurvey` file with a step REPEAT imports today and then does nothing.
 
 ### 2.6 The documents disagree
 
@@ -212,7 +212,7 @@ is idempotent by key.
   UC-019 and narrow FR-017.
 - **Tests.** `RuleServiceTest.java:132-135` asserts the refusal and flips.
 
-The `.elicit` format does not change: a step REPEAT is `action_id = 2` with only
+The `.esurvey` format does not change: a step REPEAT is `action_id = 2` with only
 `downstream_step_id` set, which the format and Admin's importer already carry.
 
 ## 6. What does not change

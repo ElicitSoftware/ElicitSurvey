@@ -41,7 +41,7 @@ services:
       # INFO so a test run's rule evaluation and save errors show in `docker compose logs survey`.
       LOG_LEVEL: INFO
       brand.file.system.path: /opt/brand
-      # Survey's connection is survey_user and its migrating connection elicit_owner; both
+      # Survey's connection is survey_db_user and its migrating connection survey_db_owner; both
       # passwords are SURVEYPW in the database image's role script.
       SURVEY_DB_PASSWORD: SURVEYPW
       SURVEY_OWNER_DB_PASSWORD: SURVEYPW
@@ -130,7 +130,7 @@ services:
       survey.etl.enabled: "false"
       survey.etl.drop.enabled: "true"
       brand.file.system.path: /opt/brand
-      # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
+      # The preview connects as survey_db_user and migrates as survey_db_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
       SURVEY_DB_PASSWORD: SURVEYPW
       SURVEY_OWNER_DB_PASSWORD: SURVEYPW

@@ -135,7 +135,7 @@ one of the three first-run screens is what changed.
 The script then does the install itself, in order: it creates the department
 (which is what dismisses the modal dialog — until it does, every later click is
 intercepted and nothing else is capturable), applies
-`FHHS/family-history-survey.elicit`, and walks the System pages, the branded
+`FHHS/family-history-survey.esurvey`, and walks the System pages, the branded
 Survey header and the language selector.
 
 A step that cannot find its screen warns and carries on, so one changed selector

@@ -45,7 +45,7 @@ services:
       # INFO so a test run's rule evaluation and save errors show in `docker compose logs survey`.
       LOG_LEVEL: INFO
       brand.file.system.path: /opt/brand
-      # Survey's connection is survey_user and its migrating connection elicit_owner; both
+      # Survey's connection is survey_db_user and its migrating connection survey_db_owner; both
       # passwords are SURVEYPW in the database image's role script.
       SURVEY_DB_PASSWORD: SURVEYPW
       SURVEY_OWNER_DB_PASSWORD: SURVEYPW

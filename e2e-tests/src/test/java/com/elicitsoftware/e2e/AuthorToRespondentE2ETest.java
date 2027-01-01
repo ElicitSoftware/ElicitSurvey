@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The full authoring-to-respondent story across all three apps: an author designs a brand-new
- * survey in Author and exports it as a {@code .elicit} file; an administrator applies that file
+ * survey in Author and exports it as a {@code .esurvey} file; an administrator applies that file
  * in Admin and registers a respondent against the new survey; the respondent enters Survey with
  * the generated access code, answers and finishes; and Admin shows them as Finished.
  *
@@ -59,7 +59,7 @@ class AuthorToRespondentE2ETest extends E2ETestBase {
         String surveyTitle = "E2E Survey";
 
         // --- Author -------------------------------------------------------------------------
-        // 1. Author UC-001: sign in through Keycloak as the author user (client role elicit_author).
+        // 1. Author UC-001: sign in through Keycloak as the author user (client role survey_author).
         openAuthor("/");
         new KeycloakLoginHelper(page).login(AUTHOR_USERNAME, AUTHOR_PASSWORD);
         SurveysPage surveysPage = new SurveysPage(page);
@@ -140,12 +140,12 @@ class AuthorToRespondentE2ETest extends E2ETestBase {
         assertFalse(reportsPage.listsTheBuiltInReport(), "UC-048 A3: the built-in report goes like any other");
 
         // 5. Author UC-008: back on the editor (the Reports page is its own route), export the
-        //    definition and keep the downloaded .elicit file.
+        //    definition and keep the downloaded .esurvey file.
         openAuthor("/survey/" + authorSurveyId);
         editor.waitUntilReadyToExport();
         Path downloadDir = Files.createTempDirectory("elicit-e2e-export");
         Path elicitFile = editor.export("E2E initial publication", downloadDir);
-        assertTrue(elicitFile.getFileName().toString().endsWith(".elicit"), elicitFile.toString());
+        assertTrue(elicitFile.getFileName().toString().endsWith(".esurvey"), elicitFile.toString());
         String definition = Files.readString(elicitFile, StandardCharsets.UTF_8);
         assertTrue(definition.startsWith("# ELICIT_SURVEY_EXPORT_V1"), "unexpected export header");
         assertTrue(definition.contains("# survey_name: " + surveyName), "export should carry the survey name");

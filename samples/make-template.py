@@ -9,7 +9,7 @@ new ones and the survey that results is related to nothing.
 The template is marked ELICIT_SURVEY_DRAFT_V1 (Author C-022): Admin does not apply it, so it
 reaches a site only as an export from the Author that minted its keys.
 
-    samples/make-template.py <definition.elicit> <template.elicit>
+    samples/make-template.py <definition.esurvey> <template.esurvey>
 """
 import sys, re
 

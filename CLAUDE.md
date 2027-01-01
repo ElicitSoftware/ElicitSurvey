@@ -17,7 +17,7 @@ here will never show module changes.
 | Directory     | Repo                         | What it is                                      |
 | ------------- | ---------------------------- | ----------------------------------------------- |
 | `Survey/`     | `ElicitSoftware/Survey`      | Subject-facing survey app (Quarkus + Vaadin)     |
-| `Author/`     | `ElicitSoftware/Author`      | Authoring tool; exports `.elicit` definitions    |
+| `Author/`     | `ElicitSoftware/Author`      | Authoring tool; exports `.esurvey` definitions    |
 | `Admin/`      | `ElicitSoftware/Admin`       | Administrator app (Quarkus + Vaadin)             |
 | `FHHS/`       | `ElicitSoftware/FHHS`        | Family Health History Survey; headless REST      |
 | `Pedigree/`   | `ElicitSoftware/Pedigree`    | R/Pedixplorer pedigree-drawing service (plumber) |

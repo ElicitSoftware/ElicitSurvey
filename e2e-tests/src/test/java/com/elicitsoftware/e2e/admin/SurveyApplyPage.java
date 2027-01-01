@@ -9,7 +9,7 @@ import java.nio.file.Path;
 
 /**
  * SurveyDefinitionApplyView (Admin UC-018, route {@code /survey-apply}): uploads a
- * {@code .elicit} survey definition exported by Author. The outcome is reported in a modal
+ * {@code .esurvey} survey definition exported by Author. The outcome is reported in a modal
  * dialog titled "New Survey Installed", "Survey Updated" or "Apply Failed" -- there is no
  * notification and no redirect -- so {@link #apply} returns the dialog's full text (title
  * included; read from the open {@code vaadin-dialog} host, whose light DOM holds the content)

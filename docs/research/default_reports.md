@@ -22,7 +22,7 @@
 > new survey, and the author can keep, remove, reorder or supplement them with custom services. The
 > administrator report is not such a row, because the report contract is per-respondent.
 >
-> **Constraint (2026-10-03):** the `.elicit` export keeps its `reports:` lines, one per
+> **Constraint (2026-10-03):** the `.esurvey` export keeps its `reports:` lines, one per
 > `survey.reports` row, whatever Author does to model them (section 2.4).
 >
 > **Required (2026-10-03):** a survey with no `survey.reports` rows shows no "Generate PDF" button
@@ -47,7 +47,7 @@
 > finished respondents only, **D-7** tables only, **D-8** live queries, **D-9** no drill-down,
 > **D-10** configurable (`survey.participation.small-cell`, default 5; zero is shown, and
 > suppression is per cell, with no complementary suppression yet). Admin #115 also grants
-> `survey.report_items` and `survey.question_types` to `surveyadmin_user`, which phase 3's apply
+> `survey.report_items` and `survey.question_types` to `survey_db_admin`, which phase 3's apply
 > and the page's cards needed on a real database; Elicit #47 documents the setting in the
 > installation manual.
 >
@@ -123,7 +123,7 @@ or Admin wiring, and an author can list it, reorder it or remove it alongside a 
 
 How the rows are managed today:
 - **No module has a screen for them.** Nothing in Survey, Admin or Author lists, edits, reorders or
-  deletes a `survey.reports` row. Rows arrive only by `.elicit` import (Admin
+  deletes a `survey.reports` row. Rows arrive only by `.esurvey` import (Admin
   `SurveyDefinitionImportService.insertReport`, `:914-930`) or by SQL. The only documented edit is
   the manual `UPDATE survey.reports SET url = …` that fixes the host after a deployment
   (`DeploymentScript.md:269-273`).
@@ -262,7 +262,7 @@ describes the tags as building "the report", section 2.3 proposes renaming them.
 
 ### 2.1 Proposed model
 
-The mark is one new table, which travels in the `.elicit` file like `metadata` does:
+The mark is one new table, which travels in the `.esurvey` file like `metadata` does:
 
 ```
 survey.report_items
@@ -358,7 +358,7 @@ The rename is limited to what people see:
 | The strings above and their `es-419` and `ar` translations, which means regenerating the translation request | `survey.dimensions` / `ontology` / `metadata` |
 | The Author guide and the Author manual's chapter on tags | the schema names: `surveyreport` (shared `dim_date`/`dim_status`), the `report_` prefix of each survey's own schema and `surveys.report_schema`; deployed databases, grants and FHHS's queries name them |
 | Author FR-023..026 and UC-021..024 titles and prose | `ReportingNames` and other class names that authors never see |
-| The `survey/:id/reporting` route, renamed to `survey/:id/analysis` | the `.elicit` table names |
+| The `survey/:id/reporting` route, renamed to `survey/:id/analysis` | the `.esurvey` table names |
 | Whether "reporting schema" follows is decision D-11. It is now a user-facing term in three modules: Admin's console (`translations.properties:198,202,536-554`, since f19652a), Admin FR-027 / FR-037 / UC-030, Survey UC-008 / 010 / 011, the installation manual and `DeploymentScript.md:113-154`. Admin's `reporting.error.*` strings are about report services, which is already the right meaning | Survey's `etl` package, `/api/etl/build` and `/api/etl/schema` |
 
 The rename belongs in phase 3 (section 8), before or together with the Reports page. That way the
@@ -372,7 +372,7 @@ contract, ordered by the same `display_order`, named by the same translated `nam
 Admin through the same loop. Nothing in `ReportView` or `ReportingService` knows that a row is a
 default. The consequences:
 
-- **The `reports:` lines stay in the `.elicit`.** The export keeps carrying one `reports:` line per
+- **The `reports:` lines stay in the `.esurvey`.** The export keeps carrying one `reports:` line per
   `survey.reports` row, with the six fields `id, report_key, name, description, url, display_order`
   that Author writes (`ElicitFormat.java:94`) and Admin's `insertReport` reads (`:914-930`): the
   FHHS file's three, a new survey's seeded default, and any custom service. Modeling the table in
@@ -383,7 +383,7 @@ default. The consequences:
   table, not a change to `reports`.
 - **Seeding.** Author's Reports page (section 2.2) pre-populates the standard row(s) when a survey
   is created. Today that is one row, the respondent report of section 3; a future standard
-  per-respondent report would be a second seeded row. The rows travel in the `.elicit` like every
+  per-respondent report would be a second seeded row. The rows travel in the `.esurvey` like every
   other authored table and are inserted by Admin's apply.
 - **The author decides.** The seeded rows are a starting point, not a fixture. An author can keep
   them, delete them, move them above or below custom rows, or add rows of their own. *Replacing*
@@ -395,7 +395,7 @@ default. The consequences:
   button and, when the URL is set, a Next button.
 - **Author is the only editor.** The rows are authored content, so there is no Admin page for them.
   A site changes a report by republishing the survey. This keeps one source of truth, and the
-  `.elicit` already carries the rows. (An Admin editing page was considered and rejected: it would
+  `.esurvey` already carries the rows. (An Admin editing page was considered and rejected: it would
   make the rows site-local and force a merge rule on every re-apply.)
 - **The file wins on re-apply.** Admin's update already upserts by `report_key` (section 1.1), so
   a republished survey restores the authored name, URL and order. This is the intended behavior,
@@ -607,8 +607,8 @@ track `db/migration-v3`, or the upgrade path fails on the pending migration.
 | ~~Store an explicit `false` for CHECKBOX~~ Derive No from `presented_dt` set and `text_value` NULL | Survey | G-5 | D-17. Storing `false` would change rules, the review page and the Family History Survey's star schema (question 3) |
 | A withdrawn/expired state that does not set `finalized_dt` | Survey + Admin | G-8 | Only needed when a withdraw feature is built. Record the constraint now |
 | Keep deleted rows (or log the event) instead of purging on Finish | Survey | G-6 | Optional; storage cost versus the "answer changed" metric |
-| Model `reports` and `report_items` in Author and the `.elicit` format; the Reports page seeds the default row into every new survey | Author, Survey (migration), Admin (apply) | G-1, G-2 | The `reports:` lines keep their six fields and every row is exported (section 2.4). Format stays `ELICIT_SURVEY_EXPORT_V1` (`SurveyDefinitionFileFields.java:48` says additions never bump it). `report_items` exports like `metadata` (section 2.1) and goes into `ElicitFormat.TABLES` after `metadata`, before `translations` |
-| Teach the three `.elicit` parsers the `report_items` table | Admin (import and update), Author (import) | question 7 | None of them skips an unknown table (section 6); a file carrying `report_items` fails on an older build. No shim: V3 has never been released |
+| Model `reports` and `report_items` in Author and the `.esurvey` format; the Reports page seeds the default row into every new survey | Author, Survey (migration), Admin (apply) | G-1, G-2 | The `reports:` lines keep their six fields and every row is exported (section 2.4). Format stays `ELICIT_SURVEY_EXPORT_V1` (`SurveyDefinitionFileFields.java:48` says additions never bump it). `report_items` exports like `metadata` (section 2.1) and goes into `ElicitFormat.TABLES` after `metadata`, before `translations` |
+| Teach the three `.esurvey` parsers the `report_items` table | Admin (import and update), Author (import) | question 7 | None of them skips an unknown table (section 6); a file carrying `report_items` fails on an older build. No shim: V3 has never been released |
 | Widen `translations_element_type_ck` for `report_items` labels | Survey | question 8 | Both tracks. The closing text can be a new `field` on the existing `reports` type with no migration |
 | Send `language` in Admin's `ReportRequest` | Admin | G-13 | Per D-14. `ReportRequest.java:56` has `id` only; Survey's has had `language` since V019 |
 | Correct Author's "exported with zero records" wording (`requirements.md:209-212`, `entity_model.md:386`) and `AUTHORING_FROM_AI.md:206` ("omit the last five tables") | Author | G-2 | Falls out of modeling the tables |
@@ -684,7 +684,7 @@ These need an answer from the code or a prototype before requirements are writte
    server-side SVG (Admin `SvgCharts`, UC-031 BR-129). Vaadin's own documentation for 25.3 says a
    commercial component needs a license for development and to build a production application;
    the PDF service already drew SVG through Batik, and gained an inline mode for charts.
-7. **The `.elicit` format.** *Answered 2026-10-03: no parser skips an unknown table.* Admin's
+7. **The `.esurvey` format.** *Answered 2026-10-03: no parser skips an unknown table.* Admin's
    import and update each dispatch on a hard-coded `switch (tableName)` whose `default` records
    `definition.unknownTable` and fails the apply (`SurveyDefinitionImportService.java:442-443,459-460`,
    `SurveyDefinitionUpdateService.java:424-425,447-448`); Author's importer fails with
@@ -733,7 +733,7 @@ spec in the module it touches.
 | 0 | Answer the research questions in section 6; settle the D-table. Questions 1-3 answered 2026-10-16; 4 and 5 gate phase 5, 6 gates phase 6 | — | this document updated |
 | 1 ✓ | Done 2026-10-16 (Survey #140, FR-030). No `survey.reports` rows: hide "Generate PDF", send Finish and re-login straight to `post_survey_url`, completion notice when there is none (G-14, D-16); amend UC-004 and UC-005 first | Survey | the census sample (no reports) finishes on its post-survey URL; the Family History Survey (three rows) still shows its cards and PDF; a survey with neither shows the notice |
 | 2 ✓ | Done 2026-10-16 (Survey #141: UC-012, FR-031..033, V022; Admin #109). Data capture: `presented_dt` stamped in `getAnswersBySection` (question 1), `last_activity_dt`, `saved_dt` only on change (D-18), no stored `false` (D-17), in both migration tracks; Admin's respondent export and import carry the two new columns (section 5). `last_activity_dt` is stamped in a transaction that joins the caller's, not inside the render's REQUIRES_NEW one: session restore logs in and renders inside one transaction that has flushed the respondent's row, and a nested update waited on it until the transaction timed out (UC-012 BR-004) | Survey, Admin | greenfield and brownfield (`resetDatabase.sh V2`) runs; `report_family_history_survey` unchanged for the Family History Survey |
-| 3 ✓ | Rename reporting tags to analysis tags in Author's UI, guide, manual and docs (section 2.3, D-11); model `survey.reports` and `report_items` in Author, with the Reports page seeding the default row (section 2.4); teach the three parsers the table and widen the translations constraint (section 5); `.elicit` round-trip; Admin apply deletes unlisted `reports` rows (D-13); report URL resolution (D-12); Admin sends the language (D-14) | Author, Survey (migration), Admin | export, apply and re-export give identical files; a file without `report_items` still applies; a survey republished without the default row no longer lists it after apply; Author's three-way build check |
+| 3 ✓ | Rename reporting tags to analysis tags in Author's UI, guide, manual and docs (section 2.3, D-11); model `survey.reports` and `report_items` in Author, with the Reports page seeding the default row (section 2.4); teach the three parsers the table and widen the translations constraint (section 5); `.esurvey` round-trip; Admin apply deletes unlisted `reports` rows (D-13); report URL resolution (D-12); Admin sends the language (D-14) | Author, Survey (migration), Admin | export, apply and re-export give identical files; a file without `report_items` still applies; a survey republished without the default row no longer lists it after apply; Author's three-way build check |
 | 4 ✓ | Respondent report service in Survey (Survey UC-014); Author's Reports page links to the preview Survey (section 2.2) | Survey, Author | The census sample (`samples/generate-census-household-survey.py`; every type, every rule, a count repeat and a per-item repeat) with marks added through its generator, in en, es-419 and ar (RTL); PDF and card match; TC-001's `CensusMultilingualE2ETest` extended to open the report |
 | 5 ✓ | Administrator report v1: participation view (D-15), marked questions, tables, PDF/CSV, suppression | Admin | counts reconcile with direct SQL on a seeded survey; department scoping; k-suppression |
 | 6 ✓ | v2: charts, drop-off by step, stalled respondents, time per step | Admin | the same seeded survey with In Progress respondents at known steps |

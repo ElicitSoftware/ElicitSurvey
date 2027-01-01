@@ -122,7 +122,7 @@ The console's printout is assembled from each answer's `pdf`. An answer with no 
 
 ### BR-005: Read the reporting schema, resolved per request
 
-A report service reads the survey's own reporting schema, whose name is on `survey.surveys.report_schema` for the survey's key. The name is chosen by the site and can be renamed at any time (UC-010), so a service resolves it on every request and never hard-codes it. One respondent's answers are the rows of `<schema>.fact_sections_view` whose `respondent_id` is the requested id. The reporting role, `surveyreport_user`, may read every reporting schema and, column by column, `survey.surveys.survey_key` and `report_schema`, which Survey grants (Survey UC-008 BR-014); a service connecting as a role of its own is granted the same columns by the site.
+A report service reads the survey's own reporting schema, whose name is on `survey.surveys.report_schema` for the survey's key. The name is chosen by the site and can be renamed at any time (UC-010), so a service resolves it on every request and never hard-codes it. One respondent's answers are the rows of `<schema>.fact_sections_view` whose `respondent_id` is the requested id. The reporting role, `survey_db_report`, may read every reporting schema and, column by column, `survey.surveys.survey_key` and `report_schema`, which Survey grants (Survey UC-008 BR-014); a service connecting as a role of its own is granted the same columns by the site.
 
 ### BR-006: Report services are registered in the definition
 
