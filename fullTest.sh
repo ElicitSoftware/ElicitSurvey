@@ -14,7 +14,7 @@
 # their own on the same ports, so this script stops the umbrella stack first.
 set -uo pipefail
 # The compose file defaults to the published release; this run tests the images just built.
-export ELICIT_TAG="${ELICIT_TAG:-latest}"
+export RELEASE_TAG="${RELEASE_TAG:-latest}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 LOGS="$ROOT/test-logs"

@@ -5,7 +5,7 @@ description: Run, initialize, reset or diagnose the local ElicitSurvey compose s
 
 # Running the local stack
 
-Ports are in `CLAUDE.md`. Local builds need `ELICIT_TAG=latest` in `.env`; build `elicit_db` and
+Ports are in `CLAUDE.md`. Local builds need `RELEASE_TAG=latest` in `.env`; build `elicit_db` and
 `Keycloak` (`./buildDockerImages.sh elicit_db Keycloak`) before the first start at `latest`.
 
 ## First run: nothing is seeded

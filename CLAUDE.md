@@ -73,8 +73,8 @@ OIDC/Bearer token. Never call the respondent credential a token.
 - **One file for evaluation and development**, needing nothing beside it: no bind mount, data in
   named volumes, `name: elicit`. Keep it that way. It is for development, evaluation and the e2e
   suites, never a production installation (umbrella C-018).
-- Every image runs at `${ELICIT_TAG:-<release>}`: **the default is the published release, never
-  `latest`.** Local builds are tagged `latest`, so a developer keeps `ELICIT_TAG=latest` in `.env`;
+- Every image runs at `${RELEASE_TAG:-<release>}`: **the default is the published release, never
+  `latest`.** Local builds are tagged `latest`, so a developer keeps `RELEASE_TAG=latest` in `.env`;
   without it `docker compose up -d` runs the published images, not yours.
 - Nothing is seeded but the accounts `admin` and `user`; the Family History Survey arrives by
   import through Admin, and FHHS is not ready until then.

@@ -27,8 +27,8 @@ UC-028, so a code typed there is refused). Supporting services:
 `db` (PostgreSQL), `keycloak` (OIDC), `mailpit` (SMTP), `sftpServer` (not published on the
 host), and `jaeger` (OpenTelemetry). The compose file pulls every application image,
 `elicitsoftware/elicit_db` and `elicitsoftware/elicit_keycloak` (Keycloak with
-`keycloak/esurvey-realm.json` built in) at one tag, `${ELICIT_TAG:-<release>}`: **the default is the published release the file comes with,
-never `latest`.** The local builds are tagged `latest`, so a developer keeps `ELICIT_TAG=latest`
+`keycloak/esurvey-realm.json` built in) at one tag, `${RELEASE_TAG:-<release>}`: **the default is the published release the file comes with,
+never `latest`.** The local builds are tagged `latest`, so a developer keeps `RELEASE_TAG=latest`
 in a `.env` beside the file (ignored by git) and `fullTest.sh` sets it itself; without it
 `docker compose up -d` runs the published images, not yours. `./buildDockerImages.sh Keycloak`
 builds `elicit_keycloak:latest`, which is how a realm change reaches the local stack, and
@@ -43,7 +43,7 @@ keeps nothing: accounts added in its console last until the container is recreat
 English only. Uncomment them locally to work on a brand or a language; do not commit that. The
 multi-site suites' compose files mount both themselves.
 
-The multi-site suites' compose files put the same images on `ELICIT_TAG` but default to
+The multi-site suites' compose files put the same images on `RELEASE_TAG` but default to
 `latest`: a suite tests the local builds, and its stacks do not read the umbrella's `.env`.
 
 Healthchecks target the **container-internal** port `8080`, not the published
@@ -70,7 +70,7 @@ Every application gets the development service token
 `elicit-dev-service-token-not-for-a-real-site`, and `survey`, `admin` and `fhhs` map
 `ELICIT_SERVICES_FHHS_URL=http://fhhs:8080`; see the `elicit-service-token` skill.
 
-Bumping the `ELICIT_TAG` default means bumping the README's download links in the same pull
+Bumping the `RELEASE_TAG` default means bumping the README's download links in the same pull
 request (CI checks they name the same release).
 
 `PREMM5` is commented out in the compose file and is not cloned by

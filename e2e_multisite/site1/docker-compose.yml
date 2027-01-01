@@ -10,14 +10,14 @@
 #   - no fhhs and no sftpServer: FHHS serves only the Family History Survey and this journey runs
 #     the Household Survey, so it would never become ready (FHHS UC-005); nothing else used SFTP
 # Keycloak and Mailpit here are shared with site 2 (see ../site2/docker-compose.yml).
-# Every ElicitSurvey image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
+# Every ElicitSurvey image runs at one tag, RELEASE_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
-# what was just built. ELICIT_TAG=<release> runs it against a published release instead.
+# what was just built. RELEASE_TAG=<release> runs it against a published release instead.
 name: elicit-site1
 
 services:
   survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-latest}
+    image: elicitsoftware/survey:${RELEASE_TAG:-latest}
     ports:
       - 8080:8080
     environment:
@@ -61,7 +61,7 @@ services:
       db:
         condition: service_healthy
   pedigree:
-    image: elicitsoftware/pedigree:${ELICIT_TAG:-latest}
+    image: elicitsoftware/pedigree:${RELEASE_TAG:-latest}
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
@@ -69,7 +69,7 @@ services:
     ports:
       - 8083:8080
   admin:
-    image: elicitsoftware/admin:${ELICIT_TAG:-latest}
+    image: elicitsoftware/admin:${RELEASE_TAG:-latest}
     ports:
       - 8081:8080
     healthcheck:
@@ -123,7 +123,7 @@ services:
   # Author stack: the `author` database is created by ../../db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql
   # on first initialization; author-survey creates the schema there and serves the preview.
   author-survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-latest}
+    image: elicitsoftware/survey:${RELEASE_TAG:-latest}
     ports:
       - 8085:8080
     environment:
@@ -169,7 +169,7 @@ services:
       db:
         condition: service_healthy
   author:
-    image: elicitsoftware/author:${ELICIT_TAG:-latest}
+    image: elicitsoftware/author:${RELEASE_TAG:-latest}
     ports:
       - 8084:8080
     healthcheck:
@@ -222,7 +222,7 @@ services:
       author-survey:
         condition: service_healthy
   db:
-    image: elicitsoftware/elicit_db:${ELICIT_TAG:-latest}
+    image: elicitsoftware/elicit_db:${RELEASE_TAG:-latest}
     volumes:
       - ../data/site1/PGDATA:/var/lib/postgresql/data
       - ../../db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql:/docker-entrypoint-initdb.d/V0.0.4__CREATE_AUTHOR_DATABASE.sql:ro

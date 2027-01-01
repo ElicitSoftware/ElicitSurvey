@@ -921,7 +921,7 @@ Six application services and five supporting services:
 \end{itemize}
 
 Every ElicitSurvey image is \file{elicitsoftware/<name>} at one tag,
-\val{${ELICIT_TAG:-<release>}}, so the applications, the database (\file{elicitsoftware/elicit_db}) and the bundled identity
+\val{${RELEASE_TAG:-<release>}}, so the applications, the database (\file{elicitsoftware/elicit_db}) and the bundled identity
 provider (\file{elicitsoftware/elicit_keycloak}, Keycloak with the example realm built in)
 always run as a matched set from one release. The tag defaults to the release the file came with, never to
 \val{latest}; you run another release by naming its version (Section~\ref{sec:compose-up}).
@@ -1009,17 +1009,17 @@ docker compose up -d
 docker compose ps
 \end{elicitcmd}
 
-The file runs the release it came with. To run another, name it in \val{ELICIT_TAG}, either
-on the command line (\val{ELICIT_TAG=3.0.0-rc.6 docker compose up -d}) or once, in a
+The file runs the release it came with. To run another, name it in \val{RELEASE_TAG}, either
+on the command line (\val{RELEASE_TAG=3.0.0-rc.6 docker compose up -d}) or once, in a
 \file{.env} file beside the compose file:
 
 \begin{elicitcmd}
-ELICIT_TAG=3.0.0-rc.6
+RELEASE_TAG=3.0.0-rc.6
 \end{elicitcmd}
 
 A pre-release (\val{3.0.0-rc.6}) is published under its exact version
 only; \val{latest} and the \val{3.0} tag move only when a final version ships. A developer
-sets \val{ELICIT_TAG=latest} there, which is what a local build produces. The same file is where an
+sets \val{RELEASE_TAG=latest} there, which is what a local build produces. The same file is where an
 evaluation sets \opt{ELICIT_SERVICE_TOKEN}, to run the stack with a service token of its own
 rather than the documented one (Chapter~\ref{sec:service-token}).
 

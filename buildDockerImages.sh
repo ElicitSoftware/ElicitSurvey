@@ -65,7 +65,7 @@
 #
 # elicit_db is the database image: elicit_db/ is the clone of ElicitSoftware/PostgreSQL, and its
 # buildDockerImage.sh builds elicitsoftware/elicit_db:latest from the role and schema scripts.
-# docker-compose.yml runs it with ELICIT_TAG=latest, like the module builds. The `latest` on
+# docker-compose.yml runs it with RELEASE_TAG=latest, like the module builds. The `latest` on
 # Docker Hub predates 1.0.0, so this build must exist before the stack first starts at that tag.
 #
 # PREMM5 is not cloned by cloneAllProjects.sh and is commented out of

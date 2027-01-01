@@ -161,7 +161,7 @@ command again.
 **What you are running.** The file starts every part of the platform at the release it comes
 with: the applications, the database and the identity provider, all under one version number.
 It shows the default ElicitSurvey brand in English; comments in the file say how to mount a brand or
-translations of your own, and how to run another release (`ELICIT_TAG`).
+translations of your own, and how to run another release (`RELEASE_TAG`).
 
 This stack is for evaluation and development only, not a production installation. Its
 passwords are published, its ports are open, and it should never hold real respondent data. A
@@ -216,7 +216,7 @@ beside the installation manual.
 - **Building from source** (contributors only): clone this repository with git;
   `cloneAllProjects.sh` then clones the module
   repositories and `buildDockerImages.sh` builds the images, after which
-  `ELICIT_TAG=latest docker compose up -d` runs your own builds with the same
+  `RELEASE_TAG=latest docker compose up -d` runs your own builds with the same
   `docker-compose.yml`. See
   [`docs/manual/README.md`](docs/manual/README.md) for building the manual.
 

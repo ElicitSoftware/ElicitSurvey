@@ -63,7 +63,7 @@ Access codes are read from the Admin search grid, as in `../e2e-tests`.
 
 - Docker Desktop; the Survey/Admin/Pedigree/Author and `elicit_db` images built from the
   umbrella root (`../buildDockerImages.sh`). The stacks run every ElicitSurvey image at
-  `ELICIT_TAG`, which defaults to `latest`, the local builds.
+  `RELEASE_TAG`, which defaults to `latest`, the local builds.
   FHHS and Pedigree are not needed by this journey (FHHS is not in these stacks at all).
   Admin needs the portable respondent export/import (`ELICIT_EXPORT_V2`) and Author the rule
   dialog that stores a token on any action and same-section question rules question-only.

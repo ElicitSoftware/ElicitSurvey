@@ -26,9 +26,9 @@
 # site offers en,es-419 of it (i18n.offered.locales).
 # English and Latin American Spanish.
 #
-# Every ElicitSurvey image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
+# Every ElicitSurvey image runs at one tag, RELEASE_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
-# what was just built. ELICIT_TAG=<release> runs it against a published release instead.
+# what was just built. RELEASE_TAG=<release> runs it against a published release instead.
 name: elicit-ml-mexico
 
 networks:
@@ -38,7 +38,7 @@ networks:
 
 services:
   survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-latest}
+    image: elicitsoftware/survey:${RELEASE_TAG:-latest}
     networks:
       default:
         aliases:
@@ -89,7 +89,7 @@ services:
       db:
         condition: service_healthy
   admin:
-    image: elicitsoftware/admin:${ELICIT_TAG:-latest}
+    image: elicitsoftware/admin:${RELEASE_TAG:-latest}
     ports:
       - 8031:8080
     networks:
@@ -145,7 +145,7 @@ services:
   # The second survey's report service (FHHS UC-001..005). Reaches this site's db and survey by
   # the plain service names: it joins only this site's network, so they are unambiguous here.
   fhhs:
-    image: elicitsoftware/fhhs:${ELICIT_TAG:-latest}
+    image: elicitsoftware/fhhs:${RELEASE_TAG:-latest}
     ports:
       - 8082:8080
     healthcheck:
@@ -181,7 +181,7 @@ services:
       admin:
         condition: service_healthy
   pedigree:
-    image: elicitsoftware/pedigree:${ELICIT_TAG:-latest}
+    image: elicitsoftware/pedigree:${RELEASE_TAG:-latest}
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
@@ -189,7 +189,7 @@ services:
     ports:
       - 8033:8080
   db:
-    image: elicitsoftware/elicit_db:${ELICIT_TAG:-latest}
+    image: elicitsoftware/elicit_db:${RELEASE_TAG:-latest}
     networks:
       default:
         aliases:
