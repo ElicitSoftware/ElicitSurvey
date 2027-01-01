@@ -20,8 +20,8 @@ Refer to the Quarkus.io documentation for explanations of properties (https://qu
 
 Four settings have no usable default from 3.0.0 and must be set by every deployment:
 
-- **Database passwords.** Survey and FHHS ship without them. Set `ELICIT_DB_PASSWORD` and
-  `ELICIT_OWNER_DB_PASSWORD` (or `quarkus.datasource.password` and
+- **Database passwords.** Survey and FHHS ship without them. Set `SURVEY_DB_PASSWORD` and
+  `SURVEY_OWNER_DB_PASSWORD` (or `quarkus.datasource.password` and
   `quarkus.datasource.owner.password`). A module started without them logs
   `no password was provided`, retries for about eight minutes and exits.
 - **Survey's address for Admin.** Admin calls Survey to build reporting schemas and print the
@@ -31,22 +31,22 @@ Four settings have no usable default from 3.0.0 and must be set by every deploym
   `/api/pdf/download`.
 - **The service token.** Survey, Admin, FHHS and Pedigree authenticate their calls to each other
   with one secret, the same value on every module of a deployment. Generate it once
-  (`openssl rand -hex 32`) and set `ELICIT_SERVICE_TOKEN` on all four (`elicit.service.token` in
+  (`openssl rand -hex 32`) and set `SURVEY_SERVICE_TOKEN` on all four (`elicit.service.token` in
   the Java modules; Pedigree reads the environment variable only). Author and its preview Survey
   need a token too, the same value on the two of them; an Author installed apart from a site has
   a token of its own, not the site's. It must be at least 32
   characters, and a module refuses to start with a shorter one. A module started without it
   starts, reports not ready on `/q/health/ready` (check `service-token`, reason
-  "ELICIT_SERVICE_TOKEN is not set") and answers 503 on the paths it serves for other modules:
+  "SURVEY_SERVICE_TOKEN is not set") and answers 503 on the paths it serves for other modules:
   Survey's `/api` paths other than `/api/pdf/download`, everything outside `/q` on FHHS, and
   everything but `/healthz` on Pedigree. A call without the token, or with a wrong one, is
   answered 401.
   A site that runs FHHS also maps the site service `fhhs` on Survey, Admin and FHHS:
-  `ELICIT_SERVICES_FHHS_URL`, the address at which each reaches FHHS, for example
+  `SURVEY_SERVICES_FHHS_URL`, the address at which each reaches FHHS, for example
   `http://fhhs.internal:8080`. The 3.0.0 Family History definition names its reports and its
   post-survey action as `{service:fhhs}/...`, and a call to a mapped service carries the token
   (umbrella UC-020 BR-010). A full address in a definition is sent the token only when its origin
-  is listed in `ELICIT_SERVICE_TRUSTED_ORIGINS`; steps 4 and 5 below replace the V2 survey's full
+  is listed in `SURVEY_SERVICE_TRUSTED_ORIGINS`; steps 4 and 5 below replace the V2 survey's full
   addresses with the site service, so a site running only FHHS lists none. The value in `docker-compose.yml`,
   `elicit-dev-service-token-not-for-a-real-site`, is published and is for development and
   evaluation only. The installation manual's chapter "The service token" has the detail,
@@ -409,6 +409,38 @@ external ID that V2 had last. A row with no phone may end at the email.
 A V2 file uploaded to V3 registers no one. Its department ID is read as the survey and its first
 name as the department, so the upload refuses every row with "Invalid department ID format".
 
+### Upgrading to the SURVEY_ environment variables (3.0.0-rc.6)
+
+From 3.0.0-rc.6 the modules read their settings from environment variables named `SURVEY_…`,
+where earlier releases read `ELICIT_…`. Rename each one wherever it is set (the compose or
+orchestration file, an env file, a secrets store) before starting the new images. A variable
+left under its old name is not read, so the module starts with the built-in default, or, for a
+password or the service token, without it.
+
+| Earlier name | From 3.0.0-rc.6 | Read by |
+| --- | --- | --- |
+| `ELICIT_DB_PASSWORD` | `SURVEY_DB_PASSWORD` | Survey, Admin, FHHS, Author |
+| `ELICIT_OWNER_DB_PASSWORD` | `SURVEY_OWNER_DB_PASSWORD` | Survey, Admin, FHHS, Author |
+| `ELICIT_SERVICE_TOKEN` | `SURVEY_SERVICE_TOKEN` | Survey, Admin, FHHS, Author, Pedigree |
+| `ELICIT_SERVICE_TRUSTED_ORIGINS` | `SURVEY_SERVICE_TRUSTED_ORIGINS` | Survey, Admin, FHHS |
+| `ELICIT_SERVICES_<NAME>_URL` | `SURVEY_SERVICES_<NAME>_URL` | Survey, Admin, FHHS |
+| `ELICIT_TRUSTED_PROXIES` | `SURVEY_TRUSTED_PROXIES` | Survey, Admin, Author |
+| `ELICIT_AUTHORIZATION` | `SURVEY_AUTHORIZATION` | Admin, Author |
+| `ELICIT_AUTH_HEADER` | `SURVEY_AUTH_HEADER` | Admin, Author |
+| `ELICIT_AUTH_LOGOUT_URL` | `SURVEY_AUTH_LOGOUT_URL` | Admin, Author |
+| `ELICIT_LOG_LEVEL` | `SURVEY_LOG_LEVEL` | Admin, Author, FHHS |
+| `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` | `SURVEY_AUTHOR_BOOTSTRAP_ADMIN` | Author |
+| `ELICIT_SURVEY_URL` | `SURVEY_URL` | Admin |
+| `ELICIT_SURVEY_ETL_BUILD_ENABLED` | `SURVEY_ETL_BUILD_ENABLED` | Admin |
+| `ELICIT_PARTICIPATION_SMALL_CELL` | `SURVEY_PARTICIPATION_SMALL_CELL` | Admin |
+| `ELICIT_PARTICIPATION_STALLED_DAYS` | `SURVEY_PARTICIPATION_STALLED_DAYS` | Admin |
+
+A site service's address is now the property `survey.services.<name>.url` (was
+`elicit.services.<name>.url`), which is what `SURVEY_SERVICES_<NAME>_URL` sets; a site that sets
+the property rather than the variable renames it too. The other configuration properties
+(`elicit.service.token`, `elicit.authorization.mode` and the rest) keep their names. The compose file's image tag variable is `RELEASE_TAG` (was
+`ELICIT_TAG`).
+
 ### Check the deployment from the Admin console
 Once Admin is up, sign in as an administrator and open **System** in the navigation. Its
 pages show what the service is running, whether both database connections and each module's
@@ -469,7 +501,7 @@ After starting a new ElicitSurvey system you will need to alter some of the temp
     If you wish to disable this remove the line in the post_survey_actions table. 
     DELETE FROM survey.post_survey_actions WHERE id = 1;
     Or if you would like to use it then the action's address names the site service `fhhs`, which
-    Survey maps to FHHS on your own network with `ELICIT_SERVICES_FHHS_URL` (see "The service token"
+    Survey maps to FHHS on your own network with `SURVEY_SERVICES_FHHS_URL` (see "The service token"
     above).
     - On a site installed with 3.0.0, the shipped definition already names `{service:fhhs}`: map it and
       change nothing else. The address carries no host, so the next apply leaves it as it is.
@@ -496,7 +528,7 @@ After starting a new ElicitSurvey system you will need to alter some of the temp
 5) Update Report URLs
    The reporting system also uses URLs to communicate, and the three report addresses follow the
    same rule as the action's address in step 4: they name the site service `fhhs`, which Survey,
-   Admin and FHHS map with `ELICIT_SERVICES_FHHS_URL`, never `host.docker.internal`.
+   Admin and FHHS map with `SURVEY_SERVICES_FHHS_URL`, never `host.docker.internal`.
    On a site installed with 3.0.0 the shipped definition already names it. On a database upgraded
    from V2, set them in the reports table:
 

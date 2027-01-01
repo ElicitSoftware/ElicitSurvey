@@ -23,7 +23,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
       TZ: America/Detroit
       accessCode.autoRegister: true
       # INFO so a test run's rule evaluation and save errors show in `docker compose logs survey`.
@@ -31,8 +31,8 @@ services:
       brand.file.system.path: /opt/brand
       # Survey's connection is survey_user and its migrating connection elicit_owner; both
       # passwords are SURVEYPW in the database image's role script.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       i18n.file.system.path: /opt/i18n
@@ -65,7 +65,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
     ports:
       - 8083:8080
   admin:
@@ -81,7 +81,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
       TZ: America/Detroit
       quarkus.mailer.from: elicit@localhost
       quarkus.mailer.host: mailpit
@@ -91,8 +91,8 @@ services:
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       i18n.file.system.path: /opt/i18n
-      ELICIT_DB_PASSWORD: SAOWNERPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SAOWNERPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak
@@ -129,7 +129,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
       TZ: America/Detroit
       # No accessCode.autoRegister: Author issues each preview (Author UC-028).
       elicit.etl.enabled: "false"
@@ -137,8 +137,8 @@ services:
       brand.file.system.path: /opt/brand
       # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       i18n.file.system.path: /opt/i18n
@@ -181,7 +181,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
       # The preview Survey, which drops a survey's reporting schema before Author deletes it (UC-047).
       author.preview.survey.url: http://author-survey:8080
       # The preview as an author's browser opens it, for Reports > Preview in Survey… (Author UC-048 BR-007).
@@ -192,10 +192,10 @@ services:
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       i18n.file.system.path: /opt/i18n
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
-      ELICIT_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
       # The schema owner, for Author's own migrations: they create the `author` schema (its
       # users and locally assigned roles) in this database and touch nothing in `survey`.
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak

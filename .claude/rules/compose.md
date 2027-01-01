@@ -57,10 +57,10 @@ compose file. That config is a copy of `db-init/V0.0.4__CREATE_AUTHOR_DATABASE.s
 multi-site suites mount; CI fails when the two differ. An existing database needs the script
 run once by hand (see its header). Inside that database Author migrates one schema of its own,
 `author` (its users, locally assigned roles and survey grants; Author C-005, C-029), at every
-start as `elicit_owner`, which is why the `author` service carries `ELICIT_OWNER_DB_PASSWORD`;
-the `survey` schema beside it is still `author-survey`'s. `ELICIT_AUTHORIZATION=DATABASE` gives
+start as `elicit_owner`, which is why the `author` service carries `SURVEY_OWNER_DB_PASSWORD`;
+the `survey` schema beside it is still `author-survey`'s. `SURVEY_AUTHORIZATION=DATABASE` gives
 Author the role fallback Admin has (Author UC-056). `docker-compose.yml` passes
-`${ELICIT_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two
+`${SURVEY_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two
 together; the multi-site suites leave both at `OIDC`.
 
 The `auth-proxy` service (profile `header-auth`) is the one bind mount in the file
@@ -68,7 +68,7 @@ The `auth-proxy` service (profile `header-auth`) is the one bind mount in the fi
 
 Every application gets the development service token
 `elicit-dev-service-token-not-for-a-real-site`, and `survey`, `admin` and `fhhs` map
-`ELICIT_SERVICES_FHHS_URL=http://fhhs:8080`; see the `elicit-service-token` skill.
+`SURVEY_SERVICES_FHHS_URL=http://fhhs:8080`; see the `elicit-service-token` skill.
 
 Bumping the `RELEASE_TAG` default means bumping the README's download links in the same pull
 request (CI checks they name the same release).

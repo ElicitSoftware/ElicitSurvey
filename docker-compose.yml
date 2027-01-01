@@ -45,7 +45,7 @@
 # Docker pulls an image it does not have, and the `latest` of elicit_db on Docker Hub predates
 # 1.0.0, while elicit_keycloak has no `latest` there at all.
 #
-# The same `.env` file may set ELICIT_SERVICE_TOKEN, the token the modules authenticate each
+# The same `.env` file may set SURVEY_SERVICE_TOKEN, the token the modules authenticate each
 # other with. Unset, every service gets the development value written below, which is
 # published and not for a real site; a value of your own (openssl rand -hex 32, at least 32
 # characters) replaces it for every service at once.
@@ -67,11 +67,11 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
-      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
+      SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       # AutoRegister allows for users to type in any access code for testing.
       # The Admin tool is used to create access codes and manage respondents.
@@ -85,8 +85,8 @@ services:
       # i18n.file.system.path: /opt/i18n
       # Survey's connection is survey_user and its migrating connection elicit_owner; both
       # passwords are SURVEYPW in the database image's role script.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # OpenTelemetry configuration
       quarkus.application.name: survey
       quarkus.otel.enabled: true
@@ -135,16 +135,16 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
-      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
+      SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       pedigree.url: http://pedigree:8080/svg
       # FHHS connects as survey_user and migrates as elicit_owner, like Survey.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       family.history.sftp.enabled: false
       # family.history.sftp.enabled: true
       # family.history.sftp.host: sftpServer
@@ -251,7 +251,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
     # Open this port for local testing. It is not needed for inter container communication:
     # FHHS reaches Pedigree at pedigree:8080. Every path but /healthz requires the service token.
     ports:
@@ -269,26 +269,26 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       # Where the console's roles may come from: OIDC (the identity provider only) or DATABASE
       # (survey.user_roles, assigned on Edit User, for a user the provider gave no ElicitSurvey role; a
-      # provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and Author together.
-      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
+      # provider role still wins). Set SURVEY_AUTHORIZATION in .env to switch Admin and Author together.
+      SURVEY_AUTHORIZATION: ${SURVEY_AUTHORIZATION:-OIDC}
       # Behind a gatekeeper that signs people in and passes the username on (Admin UC-033): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
-      ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      SURVEY_AUTH_HEADER: ${SURVEY_AUTH_HEADER:-}
       # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
       # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
       # browser signed out and shows a page with Sign in again.
-      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
+      SURVEY_AUTH_LOGOUT_URL: ${SURVEY_AUTH_LOGOUT_URL:-}
       # Who the forwarding headers and that header are believed from (NFR-026). The default repeats the
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
-      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      SURVEY_TRUSTED_PROXIES: ${SURVEY_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
-      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
+      SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       quarkus.mailer.from: elicit@localhost
       quarkus.mailer.host: mailpit
@@ -300,8 +300,8 @@ services:
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       # i18n.file.system.path: /opt/i18n
-      ELICIT_DB_PASSWORD: SAOWNERPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SAOWNERPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak; the browser is sent to http://localhost:8180
       # (KC_HOSTNAME on the keycloak service).
@@ -372,7 +372,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       TZ: America/Detroit
       # The preview registers no access code that is typed into it (accessCode.autoRegister is
       # left at its default, false): Author issues each preview, registering the respondent
@@ -387,8 +387,8 @@ services:
       elicit.etl.drop.enabled: "true"
       # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # Brand and translations: off, so the application shows its embedded default brand in
       # English. To mount them, uncomment the two settings here and the `volumes` below.
       # brand.file.system.path: /opt/brand
@@ -441,25 +441,25 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
       # Where Author's roles may come from: OIDC (the identity provider only) or DATABASE
       # (author.user_roles, assigned under Access > Users, for a user the provider gave no Author
-      # role; a provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and
+      # role; a provider role still wins). Set SURVEY_AUTHORIZATION in .env to switch Admin and
       # Author together.
-      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
+      SURVEY_AUTHORIZATION: ${SURVEY_AUTHORIZATION:-OIDC}
       # Behind a gatekeeper that signs people in and passes the username on (Author UC-058): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
-      ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      SURVEY_AUTH_HEADER: ${SURVEY_AUTH_HEADER:-}
       # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
       # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
       # browser signed out and shows a page with Sign in again.
-      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
+      SURVEY_AUTH_LOGOUT_URL: ${SURVEY_AUTH_LOGOUT_URL:-}
       # Who the forwarding headers and that header are believed from (NFR-029). The default repeats the
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
-      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      SURVEY_TRUSTED_PROXIES: ${SURVEY_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The first author administrator in DATABASE mode (Author UC-056), e.g. admin.
-      ELICIT_AUTHOR_BOOTSTRAP_ADMIN: ${ELICIT_AUTHOR_BOOTSTRAP_ADMIN:-}
+      SURVEY_AUTHOR_BOOTSTRAP_ADMIN: ${SURVEY_AUTHOR_BOOTSTRAP_ADMIN:-}
       TZ: America/Detroit
       # Brand and translations: off, so the application shows its embedded default brand in
       # English. To mount them, uncomment the two settings here and the `volumes` below.
@@ -474,10 +474,10 @@ services:
       # Author connects as survey_user (Survey's grants cover every definition table)
       # to the `author` database; the schema there is created by author-survey.
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
-      ELICIT_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
       # The schema owner, for Author's own migrations: they create the `author` schema (its
       # users and locally assigned roles) in this database and touch nothing in `survey`.
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak service),
@@ -616,16 +616,16 @@ services:
   #
   #   users.htpasswd   admin:{PLAIN}admin           one line per person, no roles
   #                    author:{PLAIN}author
-  #   .env             ELICIT_AUTH_HEADER=X-Forwarded-User
-  #                    ELICIT_AUTHORIZATION=DATABASE
-  #                    ELICIT_TRUSTED_PROXIES=auth-proxy    believe the header from this proxy only
-  #                    ELICIT_AUTHOR_BOOTSTRAP_ADMIN=admin
+  #   .env             SURVEY_AUTH_HEADER=X-Forwarded-User
+  #                    SURVEY_AUTHORIZATION=DATABASE
+  #                    SURVEY_TRUSTED_PROXIES=auth-proxy    believe the header from this proxy only
+  #                    SURVEY_AUTHOR_BOOTSTRAP_ADMIN=admin
   #   docker compose --profile header-auth up -d
   #
   # Then open Admin at http://localhost:9081 and Author at http://localhost:9084; the roles come
   # from each application's database. Logout shows a signed-out page with Sign in again; the
   # browser keeps the basic-auth password until it is closed. The applications' own ports stay open; without
-  # ELICIT_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
+  # SURVEY_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
   auth-proxy:
     profiles: ["header-auth"]
     image: nginx:1.30.9-alpine

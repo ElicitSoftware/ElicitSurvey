@@ -39,7 +39,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site2
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site2
       TZ: America/Detroit
       accessCode.autoRegister: true
       # INFO so a test run's rule evaluation and save errors show in `docker compose logs survey`.
@@ -47,8 +47,8 @@ services:
       brand.file.system.path: /opt/brand
       # Survey's connection is survey_user and its migrating connection elicit_owner; both
       # passwords are SURVEYPW in the database image's role script.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       i18n.file.system.path: /opt/i18n
@@ -82,7 +82,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site2
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site2
     ports:
       - 8033:8080
   admin:
@@ -101,7 +101,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site2
+      SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site2
       TZ: America/Detroit
       quarkus.mailer.from: elicit-site2@localhost
       quarkus.mailer.host: mailpit
@@ -113,11 +113,11 @@ services:
       i18n.file.system.path: /opt/i18n
       # Site 2's own Survey (reporting schema rebuild after an apply) and database, by their
       # unambiguous aliases (see the note at the top).
-      ELICIT_SURVEY_URL: http://site2-survey:8080
+      SURVEY_URL: http://site2-survey:8080
       quarkus.datasource.jdbc.url: jdbc:postgresql://site2-db:5432/survey?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
       quarkus.datasource.owner.jdbc.url: jdbc:postgresql://site2-db:5432/survey?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
-      ELICIT_DB_PASSWORD: SAOWNERPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SAOWNERPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on site 1's keycloak
