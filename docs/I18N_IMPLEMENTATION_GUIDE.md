@@ -117,7 +117,7 @@ chrome (`Survey UC-009 BR-009`).
 Precedence: a `?lang=<tag>` query parameter on any route (Survey invitation links carry one),
 then the language remembered in the browser session, then the browser's `Accept-Language`
 negotiated by Vaadin against the provided locales, then English. An unknown tag is ignored. The
-choice lives in the Vaadin session attribute `elicit.locale` only; nothing is stored with the
+choice lives in the Vaadin session attribute `survey.locale` only; nothing is stored with the
 respondent or user. Every page shows a `LanguageSwitcher` (`Select`, id `language-switcher`)
 listing the provided locales in their own language; picking one remembers it and reloads the
 page so every view is rebuilt in the new language.

@@ -538,7 +538,7 @@ from `headers.getAcceptableLanguages()`.
 ### 6.3 Session locale or `Accept-Language` (not decided)
 
 These disagree, and the disagreement is visible. The chosen language lives only in the Vaadin
-session — `LocaleSelection` writes it to the `elicit.locale` session attribute and its javadoc says
+session — `LocaleSelection` writes it to the `survey.locale` session attribute and its javadoc says
 "The choice lives only in the Vaadin session; nothing about it is stored with the respondent" —
 while `/api/manual` is opened in a **new browser tab** (`setTarget(AnchorTarget.BLANK)` at
 `MainLayout.java:267`, `setOpenInNewBrowserTab(true)` at `:288`). A request from that tab carries
