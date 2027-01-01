@@ -383,8 +383,8 @@ services:
       # reports on preview answers yet. The reporting work turns it on when it needs the
       # preview to model what a site builds. The drop below is what UC-047 calls before
       # deleting a survey, so a schema never outlives its survey once the ETL is on.
-      elicit.etl.enabled: "false"
-      elicit.etl.drop.enabled: "true"
+      survey.etl.enabled: "false"
+      survey.etl.drop.enabled: "true"
       # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
       SURVEY_DB_PASSWORD: SURVEYPW

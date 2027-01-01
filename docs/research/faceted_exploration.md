@@ -311,7 +311,7 @@ Ordered by what each one removes from the guidelines.
 Today one `fact_sections` holds every survey's tag columns, `dim_<tag>` is one table per tag name
 site-wide, `survey.dimensions.name` is globally unique, `dim_step_un` / `dim_section_un` are
 unique on `value` across surveys (the reason `POST /api/etl/build` failed on the dev database, and
-why a Survey instance serving many draft surveys has to run with `elicit.etl.enabled=false`), and
+why a Survey instance serving many draft surveys has to run with `survey.etl.enabled=false`), and
 the `survey.respondents` triggers
 plus `Sql.INSERT_MISSING_FACT_SECTION_SQL` guard on `survey_id = 1` while
 `FIND_MISSING_FACT_SECTION_RESPONDENTS` has no survey filter at all.
@@ -471,7 +471,7 @@ done separately it would be a second rewrite of the same code.
   copying, or by carving a component jar out of BinaryFilter — section 6.1 — (which has no
   license file or headers; Admin's build stamps PolyForm Noncommercial on anything copied in).
 - Admin-side: a route and nav entry, a writable scratch directory (the first non-read-only mount
-  in `docker-compose.yml`; umbrella C-013), `elicit.explore.*` settings the installation manual's
+  in `docker-compose.yml`; umbrella C-013), `survey.explore.*` settings the installation manual's
   property gate will require, a build step after apply, per-schema read grants, and an amendment
   to `Admin/docs/vision.md`'s "cross-survey analytics dashboards → downstream reporting tools" —
   or the observation that, per survey, this is single-survey exploration.

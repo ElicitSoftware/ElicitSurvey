@@ -561,7 +561,7 @@ mounts a set without one, for a language that is not, would be.
   since dimension rows are keyed by the durable step/section id.
 - All three sites must share the same `.elicit` lineage: element keys and versions are what the
   respondent import resolves.
-- The three Survey containers run with `elicit.content.translations-ttl: PT5S`. A site holds a
+- The three Survey containers run with `survey.content.translations-ttl: PT5S`. A site holds a
   survey's translations for five minutes by default before reloading them, so an Admin apply
   "surfaces within this window without a restart" — which also means a respondent who logs in
   seconds after an apply reads the **base language** for every string whose translation changed in

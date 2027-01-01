@@ -9,7 +9,7 @@ CONTAINER_NAME="elicit-keycloak-1"
 # Set export directory and filename with date
 EXPORT_DIR="$(pwd)"
 H2_DIR="$(pwd)/db"
-REALM_NAME="elicit"
+REALM_NAME="esurvey"
 DATE_STR=$(date +"%m_%d_%Y")
 EXPORT_FILE="$EXPORT_DIR/${REALM_NAME}_${DATE_STR}.json"
 mkdir -p "$EXPORT_DIR"

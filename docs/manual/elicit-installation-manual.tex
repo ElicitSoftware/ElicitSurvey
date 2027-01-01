@@ -764,7 +764,7 @@ A module sends the token to three kinds of address and to no other.
         host. A module does not send the site's token to an address because a file named it: a
         mistaken definition, or a hostile one, would collect it. It sends the token to a full
         address only when its \term{origin} is one the site has listed in
-        \opt{elicit.service.trusted-origins}.
+        \opt{survey.service.trusted-origins}.
 \end{description}
 
 An origin is a scheme, a host and a port, such as \val{http://fhhs.internal:8080}; the port
@@ -1240,9 +1240,9 @@ serves its reports only for the survey with the key that file carries.
 \begin{elicitnote}[No Survey restart is needed]
 The rebuild happens during the apply: Admin calls Survey, at \opt{survey.url},
 presenting the service token (Chapter~\ref{sec:service-token}), unless
-\opt{elicit.survey.etl-build.enabled} turns the call off. The outcome is reported in the apply
+\opt{survey.etl-build.enabled} turns the call off. The outcome is reported in the apply
 result and never fails the apply. A site that restarts Survey after every apply, or runs it with
-\opt{elicit.etl.enabled}\val{=false}, can turn the call off; the reporting schema is then built
+\opt{survey.etl.enabled}\val{=false}, can turn the call off; the reporting schema is then built
 when Survey next starts.
 \end{elicitnote}
 
@@ -1994,7 +1994,7 @@ want a credential. The credential belongs to the site, so it is set in Survey's 
 keyed by the action's key, and never travels in a definition file:
 
 \begin{plaintable}{tab:psa-credentials}{Credentials for one post-survey action, on Survey}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth} >{\raggedright\arraybackslash}p{0.47\linewidth}@{}}{\thead{Setting} & \thead{What it sends}}
-\optlit{elicit.post-survey-action."<key>".bearer-token} & \val{Authorization: Bearer <token>}, the token as given. Supply it as an environment variable or a secret, never in a file under version control. \\
+\optlit{survey.post-survey-action."<key>".bearer-token} & \val{Authorization: Bearer <token>}, the token as given. Supply it as an environment variable or a secret, never in a file under version control. \\
 \end{plaintable}
 
 \val{<key>} is the action's key, the second field of its record in the definition file and the
@@ -2020,11 +2020,11 @@ address that needs an External ID the subject does not have, or a placeholder it
 Never retried, because a retry cannot change the outcome. \\
 \end{plaintable}
 
-Every \opt{elicit.post-survey-action.retry.interval} (15 minutes unless changed), Survey calls
+Every \opt{survey.post-survey-action.retry.interval} (15 minutes unless changed), Survey calls
 each \val{CALL_FAILED} delivery again, until it is delivered or has had
-\opt{elicit.post-survey-action.retry.max-attempts} attempts (24, the first included). Each
+\opt{survey.post-survey-action.retry.max-attempts} attempts (24, the first included). Each
 retried delivery is claimed first, so several Survey instances never call it twice, and
-\opt{elicit.post-survey-action.retry.enabled} turns the schedule off (Table~\ref{tab:survey}).
+\opt{survey.post-survey-action.retry.enabled} turns the schedule off (Table~\ref{tab:survey}).
 
 \begin{elicitcaution}[Survey retries the call, not the service's work]
 Once a call is answered, what the service does next is its own. If it records its own progress
@@ -2196,7 +2196,7 @@ Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
 \val{\{service:fhhs\}/\ldots} resolve when FHHS builds the document it files
 (Section~\ref{sec:site-services}). No value is shipped; the compose file sets
 \val{http://fhhs:8080}. Environment: \opt{SURVEY_SERVICES_FHHS_URL}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & Origins of full report addresses FHHS
+\opt{survey.service.trusted-origins} & --- & \chgmay & Origins of full report addresses FHHS
 may send the token to (Section~\ref{sec:service-token-origins}). The shipped definition names a
 site service and needs none. A comma-separated list. Environment:
 \opt{SURVEY_SERVICE_TRUSTED_ORIGINS}. \\
@@ -3078,37 +3078,37 @@ it, so your site is overriding a value rather than a blank when it changes one.
 characters rather than only one the console issued, creating a respondent with no subject
 (Section~\ref{sec:security-access-codes}). Set \val{true} for a survey anyone may take; the
 compose file sets it for evaluation. \\
-\opt{elicit.etl.enabled} & \val{true} & \chgmay & Whether this instance builds the reporting
+\opt{survey.etl.enabled} & \val{true} & \chgmay & Whether this instance builds the reporting
 star schema of every installed survey at startup and updates it when a respondent finalizes.
 Set \val{false} only on an instance that merely renders surveys and that nothing reports
 on. \\
-\opt{elicit.etl.drop.enabled} & \val{false} & \chgmay & Whether \val{DELETE
+\opt{survey.etl.drop.enabled} & \val{false} & \chgmay & Whether \val{DELETE
 /api/etl/schema/<key>} may drop a survey's reporting schema. Leave it \val{false} at a site:
 the next build would regenerate the schema with new surrogate ids, which breaks any extract
 keyed on them. Only a database that holds no reporting anyone depends on turns it on. \\
-\opt{elicit.content.translations-ttl} & \val{PT5M} & \chgmay & How long a survey's content
+\opt{survey.content.translations-ttl} & \val{PT5M} & \chgmay & How long a survey's content
 translations are held in memory before being reloaded, as an ISO-8601 duration. A translation
 published through \emph{Apply Survey Definition} reaches respondents within this window without
 a restart. See Chapter~\ref{sec:i18n}. \\
-\opt{elicit.content.serve-stale-translations} & \val{false} & \chgmay & Whether to show a
+\opt{survey.content.serve-stale-translations} & \val{false} & \chgmay & Whether to show a
 translation whose base text has been edited since it was made. Left \val{false}, such a string
 falls back to the survey's base language, so every language asks the same question; set
 \val{true} only where continuity matters more than that. \\
-\opt{elicit.post-survey-action.retry.enabled} & \val{true} & \chgmay & Whether a post-survey
+\opt{survey.post-survey-action.retry.enabled} & \val{true} & \chgmay & Whether a post-survey
 action whose call failed is called again on a schedule. See Section~\ref{sec:psa}. \\
-\opt{elicit.post-survey-action.retry.interval} & \val{15m} & \chgmay & How often the retry
+\opt{survey.post-survey-action.retry.interval} & \val{15m} & \chgmay & How often the retry
 runs, as a duration (\val{15m}, \val{1h}). \\
-\opt{elicit.post-survey-action.retry.max-attempts} & \val{24} & \chgmay & How many attempts a
+\opt{survey.post-survey-action.retry.max-attempts} & \val{24} & \chgmay & How many attempts a
 delivery gets, the first call included, before Survey stops retrying it. \\
-\opt{elicit.diagnostics.startup.enabled} & \val{true} & \chgmay & Whether the startup
+\opt{survey.diagnostics.startup.enabled} & \val{true} & \chgmay & Whether the startup
 diagnostics report is written to the log. \\
-\opt{elicit.diagnostics.startup.delay} & \val{10s} & \chgmay & How long after startup that
+\opt{survey.diagnostics.startup.delay} & \val{10s} & \chgmay & How long after startup that
 report is written. \\
 \opt{build.timestamp} & build & \chgkeep & Stamped into the image by the build. \\
 \end{settings}
 
 A post-survey action's credential is set per action, under a name that holds the action's key:
-\optlit{elicit.post-survey-action."<key>".bearer-token} (Section~\ref{sec:psa}). It is a
+\optlit{survey.post-survey-action."<key>".bearer-token} (Section~\ref{sec:psa}). It is a
 secret and has no default.
 
 A site service a definition names is mapped per name, \optlit{survey.services.<name>.url}
@@ -3121,7 +3121,7 @@ compose file maps \val{fhhs} to \val{http://fhhs:8080}.
 presents when it calls another, and that Survey requires on \opt{/api}
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
 Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report and
+\opt{survey.service.trusted-origins} & --- & \chgmay & The origins of full report and
 post-survey action addresses Survey may send the service token to: a comma-separated list such
 as \val{http://reports.internal:8080}. A site service the site maps needs no entry
 (Section~\ref{sec:site-services}). Unset, Survey sends the token to mapped site services only
@@ -3285,19 +3285,19 @@ username, such as \val{X-Forwarded-User}. Set, OIDC is not used, the header is b
 \opt{SURVEY_TRUSTED_PROXIES}, which must then name the gatekeeper alone, and roles come from
 \val{survey.user_roles} with \opt{SURVEY_AUTHORIZATION} at \val{DATABASE}. Import clients cannot
 authenticate while it is set. Environment: \opt{SURVEY_AUTH_HEADER}. \\
-\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address
+\opt{survey.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address
 (\val{/oauth2/sign_out} for oauth2-proxy), which \ui{Logout} sends the browser to. Unset, \ui{Logout}
 marks the browser signed out and the console ignores the header there until the person chooses
 \ui{Sign in again}; a basic-authentication gatekeeper's own sign-in is not ended either way.
 Environment: \opt{SURVEY_AUTH_LOGOUT_URL}. \\
-\opt{elicit.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
+\opt{survey.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
 CSV and PDF, a count from 1 to one below this value is shown as ``< \textit{k}'' (\textit{k} being this value) and the rates built on it
 are withheld, so that a narrow filter cannot single out a respondent. \val{1} turns suppression
 off. Environment: \opt{SURVEY_PARTICIPATION_SMALL_CELL}. \\
-\opt{elicit.participation.stalled-days} & \val{14} & \chgmay & On the Participation page and in its
+\opt{survey.participation.stalled-days} & \val{14} & \chgmay & On the Participation page and in its
 exports, a respondent in progress who has not opened a page or saved an answer for this many days
 is counted as stalled. Environment: \opt{SURVEY_PARTICIPATION_STALLED_DAYS}. \\
-\opt{elicit.debug.reveal-tokens} & \val{false} & \chgkeep & Shows OIDC and bearer tokens
+\opt{survey.debug.reveal-tokens} & \val{false} & \chgkeep & Shows OIDC and bearer tokens
 unmasked on the diagnostics screen, in development mode only: a released image ignores it, and
 \ui{System} says so when it is set. This concerns identity tokens, not respondent access
 codes. \\
@@ -3313,12 +3313,12 @@ offer it. \\
 reporting-schema rebuild after a definition is applied and for the respondent reports Admin
 prints. The default is the compose service
 name. Admin sends the service token to this address. Environment: \opt{SURVEY_URL}. \\
-\opt{elicit.survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
+\opt{survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
 rebuild at all. Environment: \opt{SURVEY_ETL_BUILD_ENABLED}. \\
 \opt{survey.service.token} & --- & \chgset & The site's service token, which Admin presents to
 Survey and to report services it maps or trusts (Chapter~\ref{sec:service-token}). At least
 32 characters; no value is shipped. A secret. Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report addresses
+\opt{survey.service.trusted-origins} & --- & \chgmay & The origins of full report addresses
 Admin may send the service token to, besides Survey's: a comma-separated list such as
 \val{http://reports.internal:8080}. A site service the site maps needs no entry
 (Section~\ref{sec:site-services}). Unset, Admin sends the token to Survey and to mapped site
@@ -3374,7 +3374,7 @@ network the site does not control; invitations carry access codes
 (Section~\ref{sec:security-transport}). \val{false} suits the bundled mail catcher. \\
 \opt{quarkus.mailer.username} & --- & \chgmay & With
 \opt{quarkus.mailer.password} if your relay authenticates. \\
-\opt{elicit.mailer.send-timeout-seconds} & \val{30} & \chgmay & How long a single message
+\opt{survey.mailer.send-timeout-seconds} & \val{30} & \chgmay & How long a single message
 send may take before it is abandoned. \\
 \opt{quarkus.mailer.mock} & --- & \chgkeep & When true, messages are logged instead of sent.
 Set by Quarkus itself in the development and test profiles; never set it on a site. \\

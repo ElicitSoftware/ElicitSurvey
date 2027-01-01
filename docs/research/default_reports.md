@@ -45,7 +45,7 @@
 > `ADMINISTRATOR` mark among finished respondents, and a CSV and a PDF of the same tables. Settled as
 > leaned: **D-4** per instance as the primary figure with distinct respondents beside it, **D-5**
 > finished respondents only, **D-7** tables only, **D-8** live queries, **D-9** no drill-down,
-> **D-10** configurable (`elicit.participation.small-cell`, default 5; zero is shown, and
+> **D-10** configurable (`survey.participation.small-cell`, default 5; zero is shown, and
 > suppression is per cell, with no complementary suppression yet). Admin #115 also grants
 > `survey.report_items` and `survey.question_types` to `surveyadmin_user`, which phase 3's apply
 > and the page's cards needed on a real database; Elicit #47 documents the setting in the
@@ -56,7 +56,7 @@
 > a bar per option on each choice card, and drop-off by step), drawn by Admin as server-side SVG
 > that the page shows and the PDF embeds unchanged; where respondents in progress stopped (the step
 > of their last presented row, "Not recorded" before Survey V022); stalled respondents (no activity
-> for `elicit.participation.stalled-days`, default 14, counted and never named); and time per step
+> for `survey.participation.stalled-days`, default 14, counted and never named); and time per step
 > for finished respondents, with the whole survey from first access to finish (D-6). **Research
 > question 6 answered** and **D-7 settled**: server-side SVG, because Vaadin Charts needs a
 > commercial subscription to develop with and to build a production image, which would bind every
@@ -244,7 +244,7 @@ describes the tags as building "the report", section 2.3 proposes renaming them.
 |---|---|---|
 | G-1 | No report mark on any question | Nothing to echo back or to monitor |
 | G-2 | Author exports `reports` with zero rows | An Author-built survey cannot list any report, default or custom. The Reports page that closes this (section 2.2) is also where the default row is seeded (section 2.4) |
-| G-3 | `fact_respondents` triggers and ETL filtered on `survey_id = 1` | **Fixed in Survey on 2026-10-02** (Survey #136, UC-008, FR-029): every survey has its own schema, `report_<slug of the survey name>` (`etl/ReportSchemaNames.java:38`), recorded on `surveys.report_schema` (`V021:22-33`), built by `POST /api/etl/build?survey=<key>`, renamed by `POST /api/etl/schema/<key>/rename` and dropped by `DELETE /api/etl/schema/<key>` (behind `elicit.etl.drop.enabled`). No `survey_id = 1` literal remains; `fact_respondents` is a view (`Sql.java:829`); `fact_sections` gained `question_key`/`item_key` (`:154-160`) for per-item repeats |
+| G-3 | `fact_respondents` triggers and ETL filtered on `survey_id = 1` | **Fixed in Survey on 2026-10-02** (Survey #136, UC-008, FR-029): every survey has its own schema, `report_<slug of the survey name>` (`etl/ReportSchemaNames.java:38`), recorded on `surveys.report_schema` (`V021:22-33`), built by `POST /api/etl/build?survey=<key>`, renamed by `POST /api/etl/schema/<key>/rename` and dropped by `DELETE /api/etl/schema/<key>` (behind `survey.etl.drop.enabled`). No `survey_id = 1` literal remains; `fact_respondents` is a view (`Sql.java:829`); `fact_sections` gained `question_key`/`item_key` (`:154-160`) for per-item repeats |
 | G-4 | Eager answer rows | "Presented" is only sound for finished respondents |
 | G-5 | Defaulted questions get `saved_dt`; a false checkbox is NULL and also gets `saved_dt` | "Answered" is wrong for both types, and no column at all distinguishes an unchecked box from an untouched one. **Resolved 2026-10-16 by D-17 and D-18:** `saved_dt` becomes a change stamp, and a presented checkbox with a NULL value reads as No; no explicit `false` is stored |
 | G-6 | Deleted rows purged on Finish | Cannot report "shown, then hidden by a changed answer" |

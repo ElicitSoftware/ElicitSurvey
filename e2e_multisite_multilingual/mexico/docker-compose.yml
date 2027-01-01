@@ -66,13 +66,13 @@ services:
       i18n.file.system.path: /opt/i18n
       i18n.offered.locales: en,es-419
       CORS_ORIGINS: http://localhost:8030
-      # A site holds a survey's translations for elicit.content.translations-ttl (5 minutes by
+      # A site holds a survey's translations for survey.content.translations-ttl (5 minutes by
       # default) before reloading them, so an Admin apply surfaces "within this window without
       # a restart" -- which means a respondent who logs in just after an apply reads the base
       # language for every string whose translation changed in it. The journey applies a
       # revision and sends a respondent in seconds later, so it turns the window down rather
       # than sleeping through it. A real deployment keeps the default.
-      elicit.content.translations-ttl: PT5S
+      survey.content.translations-ttl: PT5S
       quarkus.application.name: survey
       # quarkus.otel.enabled is a build-time property: the runtime switch is this one.
       quarkus.otel.sdk.disabled: "true"

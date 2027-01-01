@@ -130,7 +130,7 @@ A shorter value stops the module at startup. An unset value does not (BR-003).
 
 ### BR-005: The token goes only where configuration says
 
-A module sends the token to the origin of an address its own configuration names, the address of a site service it maps (`survey.services.<name>.url`, UC-020 BR-010) among them, and to an origin listed in `elicit.service.trusted-origins`. Origins are compared exactly — scheme, host and port — with no wildcard and no prefix or suffix matching. An address that arrives in a definition file is not trusted for arriving there. A call that carries the token follows no redirect.
+A module sends the token to the origin of an address its own configuration names, the address of a site service it maps (`survey.services.<name>.url`, UC-020 BR-010) among them, and to an origin listed in `survey.service.trusted-origins`. Origins are compared exactly — scheme, host and port — with no wildcard and no prefix or suffix matching. An address that arrives in a definition file is not trusted for arriving there. A call that carries the token follows no redirect.
 
 ### BR-006: A post-survey action's own credential comes first
 

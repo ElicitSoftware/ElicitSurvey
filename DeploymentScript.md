@@ -283,7 +283,7 @@ What to expect and to tell the people who use the reporting schema:
 - **Order.** As for the Kimball upgrade above, Survey must finish starting before FHHS and
   Admin on the shared database. FHHS's greenfield `V0.0.6` no longer creates indexes on
   `surveyreport.fact_sections`; the fact-table indexes are created per survey schema by Survey.
-- **Preview instances.** An instance running with `elicit.etl.enabled=false` (Author's
+- **Preview instances.** An instance running with `survey.etl.enabled=false` (Author's
   preview) builds nothing and holds no schema; leave it so.
 - **Rollback**: none. Recovery is the pre-upgrade backup.
 
@@ -435,19 +435,38 @@ password or the service token, without it.
 | `ELICIT_PARTICIPATION_SMALL_CELL` | `SURVEY_PARTICIPATION_SMALL_CELL` | Admin |
 | `ELICIT_PARTICIPATION_STALLED_DAYS` | `SURVEY_PARTICIPATION_STALLED_DAYS` | Admin |
 
-Five configuration properties are renamed as well. A site that sets one of them as a property
-(in an `application.properties` it mounts, or with `-D`) rather than through its variable
-renames it too:
+Every ElicitSurvey configuration property is renamed as well, from `elicit.…` to `survey.…`
+(`elicit.survey.…` to `survey.…`). A site that sets one as a property (in an
+`application.properties` it mounts, or with `-D`) rather than through its variable renames it
+too; one left under its old name is not read:
 
 | Earlier property | From 3.0.0-rc.6 | Read by |
 | --- | --- | --- |
 | `elicit.service.token` | `survey.service.token` | Survey, Admin, FHHS, Author |
+| `elicit.service.trusted-origins` | `survey.service.trusted-origins` | Survey, Admin, FHHS |
 | `elicit.services.<name>.url` | `survey.services.<name>.url` | Survey, Admin, FHHS |
+| `elicit.post-survey-action."<key>".bearer-token` | `survey.post-survey-action."<key>".bearer-token` | Survey |
+| `elicit.post-survey-action.retry.enabled` | `survey.post-survey-action.retry.enabled` | Survey |
+| `elicit.post-survey-action.retry.interval` | `survey.post-survey-action.retry.interval` | Survey |
+| `elicit.post-survey-action.retry.max-attempts` | `survey.post-survey-action.retry.max-attempts` | Survey |
+| `elicit.content.serve-stale-translations` | `survey.content.serve-stale-translations` | Survey |
+| `elicit.content.translations-ttl` | `survey.content.translations-ttl` | Survey |
+| `elicit.diagnostics.startup.enabled` | `survey.diagnostics.startup.enabled` | Survey |
+| `elicit.diagnostics.startup.delay` | `survey.diagnostics.startup.delay` | Survey |
+| `elicit.etl.enabled` | `survey.etl.enabled` | Survey, Admin |
+| `elicit.etl.drop.enabled` | `survey.etl.drop.enabled` | Survey |
 | `elicit.authorization.mode` | `survey.authorization.mode` | Admin, Author |
 | `elicit.auth.header` | `survey.auth.header` | Admin, Author |
+| `elicit.auth.logout-url` | `survey.auth.logout-url` | Admin, Author |
+| `elicit.debug.reveal-tokens` | `survey.debug.reveal-tokens` | Admin, Author |
+| `elicit.author.bootstrap-admin` | `survey.author.bootstrap-admin` | Author |
 | `elicit.survey.url` | `survey.url` | Admin |
+| `elicit.survey.etl-build.enabled` | `survey.etl-build.enabled` | Admin |
+| `elicit.mailer.send-timeout-seconds` | `survey.mailer.send-timeout-seconds` | Admin |
+| `elicit.participation.small-cell` | `survey.participation.small-cell` | Admin |
+| `elicit.participation.stalled-days` | `survey.participation.stalled-days` | Admin |
 
-The other configuration properties keep their names. The compose file's image tag variable is `RELEASE_TAG` (was
+The compose file's image tag variable is `RELEASE_TAG` (was
 `ELICIT_TAG`).
 
 ### Check the deployment from the Admin console

@@ -132,8 +132,8 @@ services:
       SURVEY_SERVICE_TOKEN: elicit-e2e-service-token-multisite-site1
       TZ: America/Detroit
       # No accessCode.autoRegister: Author issues each preview (Author UC-028).
-      elicit.etl.enabled: "false"
-      elicit.etl.drop.enabled: "true"
+      survey.etl.enabled: "false"
+      survey.etl.drop.enabled: "true"
       brand.file.system.path: /opt/brand
       # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
