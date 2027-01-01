@@ -716,7 +716,7 @@ Every module the site runs gets the same value.
 
 \begin{plaintable}{tab:service-token-modules}{How each module is given the service token}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}{\thead{Module} & \thead{Reads it from}}
 Survey, Admin, FHHS & The environment variable \opt{SURVEY_SERVICE_TOKEN}, which supplies the
-setting \opt{elicit.service.token} (Tables~\ref{tab:survey-token}, \ref{tab:admin-token}
+setting \opt{survey.service.token} (Tables~\ref{tab:survey-token}, \ref{tab:admin-token}
 and~\ref{tab:fhhs}). \\
 \addlinespace
 Pedigree & The environment variable \opt{SURVEY_SERVICE_TOKEN}. It is the only setting Pedigree
@@ -2187,7 +2187,7 @@ passwords (Appendix~\ref{sec:config}). Its own are these.
 \opt{pedigree.url} & --- & \chgset & Pedigree's drawing endpoint, for example
 \val{http://pedigree:8080/svg}. No value is shipped; the compose file sets it.
 Environment: \opt{PEDIGREE_URL}. \\
-\opt{elicit.service.token} & --- & \chgset & The site's service token, which FHHS requires on
+\opt{survey.service.token} & --- & \chgset & The site's service token, which FHHS requires on
 every path outside \opt{/q} and presents to Pedigree and to its own report addresses
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
 Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
@@ -3117,7 +3117,7 @@ its reports and post-survey actions and on Admin for its reports. It has no defa
 compose file maps \val{fhhs} to \val{http://fhhs:8080}.
 
 \begin{settings}{tab:survey-token}{Survey: the service token}
-\opt{elicit.service.token} & --- & \chgset & The site's service token: the secret every module
+\opt{survey.service.token} & --- & \chgset & The site's service token: the secret every module
 presents when it calls another, and that Survey requires on \opt{/api}
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
 Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
@@ -3315,7 +3315,7 @@ prints. The default is the compose service
 name. Admin sends the service token to this address. Environment: \opt{SURVEY_URL}. \\
 \opt{elicit.survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
 rebuild at all. Environment: \opt{SURVEY_ETL_BUILD_ENABLED}. \\
-\opt{elicit.service.token} & --- & \chgset & The site's service token, which Admin presents to
+\opt{survey.service.token} & --- & \chgset & The site's service token, which Admin presents to
 Survey and to report services it maps or trusts (Chapter~\ref{sec:service-token}). At least
 32 characters; no value is shipped. A secret. Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
 \opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report addresses

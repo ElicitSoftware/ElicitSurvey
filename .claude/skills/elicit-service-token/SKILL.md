@@ -1,12 +1,12 @@
 ---
 name: elicit-service-token
-description: Reference for the shared bearer token the ElicitSurvey modules use to call each other (SURVEY_SERVICE_TOKEN, elicit.service.token), which paths require it, readiness without it, trusted origins, and {service:<name>} report and post-survey-action addresses (SURVEY_SERVICES_<NAME>_URL). Use when a module-to-module call answers 401 or 503, or when changing how modules address each other.
+description: Reference for the shared bearer token the ElicitSurvey modules use to call each other (SURVEY_SERVICE_TOKEN, survey.service.token), which paths require it, readiness without it, trusted origins, and {service:<name>} report and post-survey-action addresses (SURVEY_SERVICES_<NAME>_URL). Use when a module-to-module call answers 401 or 503, or when changing how modules address each other.
 ---
 
 # Service token and site services
 
 The modules authenticate their calls to each other with one shared bearer token (umbrella
-C-019, UC-023): `SURVEY_SERVICE_TOKEN`, which is `elicit.service.token` in the Java modules;
+C-019, UC-023): `SURVEY_SERVICE_TOKEN`, which is `survey.service.token` in the Java modules;
 Pedigree reads the environment variable directly. Survey requires it on `/api` except
 `/api/pdf/download`, FHHS on everything outside `/q`, Pedigree on everything but `/healthz`;
 a missing or wrong token answers 401. **Health stays open**, so `status.sh`, the compose

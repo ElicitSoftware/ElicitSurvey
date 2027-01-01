@@ -31,7 +31,7 @@ Four settings have no usable default from 3.0.0 and must be set by every deploym
   `/api/pdf/download`.
 - **The service token.** Survey, Admin, FHHS and Pedigree authenticate their calls to each other
   with one secret, the same value on every module of a deployment. Generate it once
-  (`openssl rand -hex 32`) and set `SURVEY_SERVICE_TOKEN` on all four (`elicit.service.token` in
+  (`openssl rand -hex 32`) and set `SURVEY_SERVICE_TOKEN` on all four (`survey.service.token` in
   the Java modules; Pedigree reads the environment variable only). Author and its preview Survey
   need a token too, the same value on the two of them; an Author installed apart from a site has
   a token of its own, not the site's. It must be at least 32
@@ -435,10 +435,12 @@ password or the service token, without it.
 | `ELICIT_PARTICIPATION_SMALL_CELL` | `SURVEY_PARTICIPATION_SMALL_CELL` | Admin |
 | `ELICIT_PARTICIPATION_STALLED_DAYS` | `SURVEY_PARTICIPATION_STALLED_DAYS` | Admin |
 
-A site service's address is now the property `survey.services.<name>.url` (was
-`elicit.services.<name>.url`), which is what `SURVEY_SERVICES_<NAME>_URL` sets; a site that sets
-the property rather than the variable renames it too. The other configuration properties
-(`elicit.service.token`, `elicit.authorization.mode` and the rest) keep their names. The compose file's image tag variable is `RELEASE_TAG` (was
+Two configuration properties are renamed with their variables: the service token is
+`survey.service.token` (was `elicit.service.token`), and a site service's address is
+`survey.services.<name>.url` (was `elicit.services.<name>.url`), which is what
+`SURVEY_SERVICES_<NAME>_URL` sets. A site that sets either property rather than its variable
+renames it too. The other configuration properties (`elicit.authorization.mode` and the rest)
+keep their names. The compose file's image tag variable is `RELEASE_TAG` (was
 `ELICIT_TAG`).
 
 ### Check the deployment from the Admin console
