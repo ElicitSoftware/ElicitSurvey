@@ -20,10 +20,10 @@
 1. The operator reads the service token section, which states what the token is: one value per deployment, which a module presents as a bearer credential when it calls another module and checks on the paths it serves for other modules.
 2. The system states which paths each module protects — on the survey application every `/api` path except the PDF download, on the Family History report service everything outside `/q`, on the pedigree service everything but its health endpoint — and that the health endpoints stay open.
 3. The operator generates a value with the command the manual gives, which produces 64 hexadecimal characters.
-4. The operator supplies the value to every module the site runs — the survey application, the console, and the report service and the pedigree service where the site runs them — as the environment variable `ELICIT_SERVICE_TOKEN`, from the place the site keeps its secrets.
+4. The operator supplies the value to every module the site runs — the survey application, the console, and the report service and the pedigree service where the site runs them — as the environment variable `SURVEY_SERVICE_TOKEN`, from the place the site keeps its secrets.
 5. The system states which addresses a module sends the token to without being told: the address of each module it is configured with, and the address each site service is mapped to. The console's address for the survey application, the report service's address for the pedigree service, and the address `fhhs` is mapped to for the Family History reports (UC-020 BR-010, UC-021) are of this kind.
 6. The system states that a full address a survey definition carries is never sent the token unless the operator has listed its origin — scheme, host and port — as trusted, and that a definition naming a site service needs no such entry.
-7. The operator sets trusted origins, as `ELICIT_SERVICE_TRUSTED_ORIGINS`, only for a full address of a service the site trusts as it trusts Survey; a site running only the shipped services sets none.
+7. The operator sets trusted origins, as `SURVEY_SERVICE_TRUSTED_ORIGINS`, only for a full address of a service the site trusts as it trusts Survey; a site running only the shipped services sets none.
 8. The operator starts the modules. Each reports ready, and the readiness check named `service-token` passes.
 9. The operator confirms the token is enforced with the requests the verification chapter gives: without the token a protected path answers `401`, with it the request is served, and health answers either way (UC-018).
 10. The operator records where the token is kept and who may read it, as for every other secret of the site (UC-022).
@@ -35,7 +35,7 @@
 **Trigger:** A module's configuration does not carry the variable, or carries it empty (step 8)  
 **Flow:**
 
-1. The module starts, logs one warning naming the variable, and reports not ready: its `service-token` check fails with the reason "ELICIT_SERVICE_TOKEN is not set". The status script prints that reason.
+1. The module starts, logs one warning naming the variable, and reports not ready: its `service-token` check fails with the reason "SURVEY_SERVICE_TOKEN is not set". The status script prints that reason.
 2. The module answers `503` on the paths it protects and makes no call to another module; the pages it serves to people are unaffected. The pedigree service has no readiness reason to give: its health endpoint answers, and its drawing endpoint answers `503`.
 3. The operator supplies the value and restarts the module.
 4. Use case continues at step 8.
@@ -130,7 +130,7 @@ A shorter value stops the module at startup. An unset value does not (BR-003).
 
 ### BR-005: The token goes only where configuration says
 
-A module sends the token to the origin of an address its own configuration names, the address of a site service it maps (`elicit.services.<name>.url`, UC-020 BR-010) among them, and to an origin listed in `elicit.service.trusted-origins`. Origins are compared exactly — scheme, host and port — with no wildcard and no prefix or suffix matching. An address that arrives in a definition file is not trusted for arriving there. A call that carries the token follows no redirect.
+A module sends the token to the origin of an address its own configuration names, the address of a site service it maps (`survey.services.<name>.url`, UC-020 BR-010) among them, and to an origin listed in `survey.service.trusted-origins`. Origins are compared exactly — scheme, host and port — with no wildcard and no prefix or suffix matching. An address that arrives in a definition file is not trusted for arriving there. A call that carries the token follows no redirect.
 
 ### BR-006: A post-survey action's own credential comes first
 

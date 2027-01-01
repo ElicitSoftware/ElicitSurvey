@@ -1,15 +1,15 @@
 #!/bin/bash
-# Export the 'elicit' realm from Keycloak 26.8.3 using the H2 database files from the running container
+# Export the 'esurvey' realm from Keycloak 26.8.3 using the H2 database files from the running container
 # This script copies the H2 files from the running container, prompts to stop the container, and then exports the realm.
 
 set -e
 
-CONTAINER_NAME="elicit-keycloak-1"
+CONTAINER_NAME="esurvey-keycloak-1"
 
 # Set export directory and filename with date
 EXPORT_DIR="$(pwd)"
 H2_DIR="$(pwd)/db"
-REALM_NAME="elicit"
+REALM_NAME="esurvey"
 DATE_STR=$(date +"%m_%d_%Y")
 EXPORT_FILE="$EXPORT_DIR/${REALM_NAME}_${DATE_STR}.json"
 mkdir -p "$EXPORT_DIR"

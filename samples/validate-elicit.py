@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the .elicit import + export validations against a definition file."""
+"""Replay the .esurvey import + export validations against a definition file."""
 import sys, re, collections
 
 COUNTS = {"surveys":10,"select_groups":10,"select_items":11,"steps":11,"sections":11,

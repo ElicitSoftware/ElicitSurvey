@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The census sample ({@code census-household-survey.elicit} in this directory) as this journey drives it: where every question
+ * The census sample ({@code census-household-survey.esurvey} in this directory) as this journey drives it: where every question
  * sits, how a respondent answers it, and what a respondent should read in each language.
  *
  * <p>Structure (six steps, eleven sections, twenty-six questions, thirteen rules -- see
@@ -54,7 +54,7 @@ final class CensusHouseholdSurvey {
     static final int PEOPLE = 2;
 
     // ---- the rule this suite's copy of the definition breaks on purpose ------------------------
-    // See census-household-survey.elicit in this directory: relationship 3, the SHOW rule that
+    // See census-household-survey.esurvey in this directory: relationship 3, the SHOW rule that
     // reveals the Rent details section, arrives pointing at the About you section of step 2
     // instead, so phase 1 has something real to find and fix in the designer (Author UC-033).
 

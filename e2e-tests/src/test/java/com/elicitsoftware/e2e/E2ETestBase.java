@@ -48,7 +48,7 @@ public abstract class E2ETestBase {
      * directory), so the default reaches the copy FHHS ships in the umbrella checkout.
      */
     protected static final String SEEDED_SURVEY_FILE =
-            System.getProperty("seeded.survey.file", "../FHHS/family-history-survey.elicit");
+            System.getProperty("seeded.survey.file", "../FHHS/family-history-survey.esurvey");
     /**
      * The department this suite works in. Nothing seeds one any more (Admin UC-028 C-016), so
      * the suite creates it on the first login that finds the blocking dialog. The name is the
@@ -99,7 +99,7 @@ public abstract class E2ETestBase {
      * a fresh one, so the test can sign in to a second app as a different Keycloak user. All
      * three apps share one Keycloak realm: without this, a browser that is still signed in as
      * {@code author} would be silently single-signed-on into Admin as {@code author} -- who has
-     * no {@code elicit_admin} role -- instead of being shown the login form.
+     * no {@code survey_admin} role -- instead of being shown the login form.
      */
     protected void resetBrowserContext() {
         context.close();

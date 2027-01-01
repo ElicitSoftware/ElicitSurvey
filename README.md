@@ -53,7 +53,7 @@
     </li>
     <li><a href="https://github.com/ElicitSoftware/Author/">Author</a><br/>
       <ul>
-        <li>The authoring tool: survey authors design steps, sections, questions, rules, reports and translations, preview them, and export a survey definition file (<code>.elicit</code>).</li>
+        <li>The authoring tool: survey authors design steps, sections, questions, rules, reports and translations, preview them, and export a survey definition file (<code>.esurvey</code>).</li>
         <li>Sites that only deliver surveys do not need it; it has its own installation manual.</li>
       </ul>
     </li>
@@ -80,7 +80,7 @@
     </li>
     </ul>
     Surveys themselves are designed in Author, which exports a survey definition file
-    (<code>.elicit</code>) that the Admin application applies to a site. The Family Health History Survey is one such
+    (<code>.esurvey</code>) that the Admin application applies to a site. The Family Health History Survey is one such
     definition, ready to apply, and the template under <code>samples/</code> is one to open in Author and make your own.
   </p>
 
@@ -112,8 +112,8 @@ repositories.
    and start it. Leave it running; ElicitSurvey runs inside it. (On Linux, Docker Engine with Compose
    v2.23 or later works too.)
 
-2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/docker-compose.yml)
-   to download it, and move it into a new, empty folder, for example `elicit` in your Documents.
+2. **Download the file.** Click [`docker-compose.yml`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/docker-compose.yml)
+   to download it, and move it into a new, empty folder, for example `ElicitSurvey` in your Documents.
    <!-- The release links in this file name the release docker-compose.yml defaults to, and CI
    fails when they differ (UC-007 BR-007): releases/download/v<version>/ for a pre-release,
    releases/latest/download/ once the default is a final release. -->
@@ -161,7 +161,7 @@ command again.
 **What you are running.** The file starts every part of the platform at the release it comes
 with: the applications, the database and the identity provider, all under one version number.
 It shows the default ElicitSurvey brand in English; comments in the file say how to mount a brand or
-translations of your own, and how to run another release (`ELICIT_TAG`).
+translations of your own, and how to run another release (`RELEASE_TAG`).
 
 This stack is for evaluation and development only, not a production installation. Its
 passwords are published, its ports are open, and it should never hold real respondent data. A
@@ -169,18 +169,18 @@ real site is installed against its own database, identity provider and network, 
 installation manual describes (see [Going further](#going-further)).
 
 If you prefer the command line, `curl -fLO
-https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/docker-compose.yml` downloads the
+https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/docker-compose.yml` downloads the
 same file.
 
 <!-- USAGE EXAMPLES -->
 ## A Guided Tour
-A new site starts with no survey. A survey travels as a **survey definition file** (`.elicit`),
+A new site starts with no survey. A survey travels as a **survey definition file** (`.esurvey`),
 and two come with ElicitSurvey:
 
-- [`family-history-survey.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/family-history-survey.elicit):
+- [`family-history-survey.esurvey`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/family-history-survey.esurvey):
   the Family Health History Survey, with its custom reports and pedigree
   drawing. Ready to apply.
-- [`census-household-survey.template.elicit`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.5/census-household-survey.template.elicit):
+- [`census-household-survey.template.esurvey`](https://github.com/ElicitSoftware/ElicitSurvey/releases/download/v3.0.0-rc.6/census-household-survey.template.esurvey):
   a small demonstration survey that uses nearly every question type and every
   rule the engine supports. It is a template, with no keys of its own, so the survey you make of
   it is yours and related to nobody else's: open it in Author first (step 6) and apply what
@@ -202,7 +202,7 @@ beside the installation manual.
    Mailpit at http://localhost:8025; its link opens Survey with the code filled in.
 5. **Review the results** in Admin: survey progress for each subject and the final reports.
 6. **Design a survey** in Author at http://localhost:8084: build steps, sections, questions and
-   rules, preview them as a respondent would, and export a `.elicit` file for step 2. **Import
+   rules, preview them as a respondent would, and export a `.esurvey` file for step 2. **Import
    definition** opens the census template as a survey to start from.
 
 <!-- GOING FURTHER -->
@@ -216,7 +216,7 @@ beside the installation manual.
 - **Building from source** (contributors only): clone this repository with git;
   `cloneAllProjects.sh` then clones the module
   repositories and `buildDockerImages.sh` builds the images, after which
-  `ELICIT_TAG=latest docker compose up -d` runs your own builds with the same
+  `RELEASE_TAG=latest docker compose up -d` runs your own builds with the same
   `docker-compose.yml`. See
   [`docs/manual/README.md`](docs/manual/README.md) for building the manual.
 

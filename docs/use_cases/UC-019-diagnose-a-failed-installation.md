@@ -39,10 +39,10 @@
 
 ### A7: A module is not ready, or will not start, over the service token
 
-**Trigger:** A module reports not ready with a check named `service-token`, or exits at startup naming `ELICIT_SERVICE_TOKEN` (step 3)  
+**Trigger:** A module reports not ready with a check named `service-token`, or exits at startup naming `SURVEY_SERVICE_TOKEN` (step 3)  
 **Flow:**
 
-1. The system states the two causes and how each shows. A module with no token starts, logs one warning naming the variable, reports not ready with the reason "ELICIT_SERVICE_TOKEN is not set", and answers `503` on the paths it serves for other modules. A module given a token shorter than 32 characters does not start; its log names the variable and the length required, and never the value.
+1. The system states the two causes and how each shows. A module with no token starts, logs one warning naming the variable, reports not ready with the reason "SURVEY_SERVICE_TOKEN is not set", and answers `503` on the paths it serves for other modules. A module given a token shorter than 32 characters does not start; its log names the variable and the length required, and never the value.
 2. The system gives the fix: supply a value generated as the service token section gives, to every module, and start the module again (UC-023 A1, A2).
 3. Use case continues at step 4.
 

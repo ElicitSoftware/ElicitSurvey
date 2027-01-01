@@ -167,7 +167,7 @@ What the hand-written SQL had to supply, because the tags do not say it:
 It also exposed schema and ETL facts recorded in section 5 (hard-coded survey, site-wide
 dimension names, a mis-attached `Race` tag, a missing `Generation` constant on *Child*).
 
-`faceted_exploration/family-history-survey.elicit` is a copy of the FHHS definition with its
+`faceted_exploration/family-history-survey.esurvey` is a copy of the FHHS definition with its
 reporting layer reworked under section 4's rules — constants relabeled, the missing and stray
 `Generation` constants fixed, `Race` re-attached, a `Cancer Status` and a `Filled By` tag added,
 tab labels harmonized, non-entity `dimension_name`s prefixed — and nothing else changed;
@@ -272,14 +272,14 @@ platform changes of section 5 (**P**).
 ### 4.6 Worked example: a new household survey under the guidelines
 
 The census sample (written by `samples/generate-census-household-survey.py`, kept as
-`samples/census-household-survey.template.elicit`)
+`samples/census-household-survey.template.esurvey`)
 is tagged to these rules and is the concrete reference: dimensions `age` and `gender`, each
 role-played by a respondent tag and a household-member tag (`Age` / `Member Age`,
 `Gender` / `Member Gender`); `Marital Status`, `Tenure`, `Subsidized`, `Vehicle Count`,
 `Household Size`, `Member Relationship` on their own tables; every tag at question scope reporting
 the answer; Race (CHECKBOX_GROUP) and Languages (MULTI_SELECT) deliberately untagged (G6); the
 per-member step's `dimension_name` set to `Household Member` and the others prefixed `Census`
-(G15). The same rules, applied by hand, tag the smaller `Admin/docs/manual/capture/fixtures/household-survey.elicit`.
+(G15). The same rules, applied by hand, tag the smaller `Admin/docs/manual/capture/fixtures/household-survey.esurvey`.
 The example below extends that survey with a repeating *Conditions* group to show E2.
 
 Entities: *Respondent*; *Household member* (repeating step *Member*, sections *About them* and
@@ -311,7 +311,7 @@ Ordered by what each one removes from the guidelines.
 Today one `fact_sections` holds every survey's tag columns, `dim_<tag>` is one table per tag name
 site-wide, `survey.dimensions.name` is globally unique, `dim_step_un` / `dim_section_un` are
 unique on `value` across surveys (the reason `POST /api/etl/build` failed on the dev database, and
-why a Survey instance serving many draft surveys has to run with `elicit.etl.enabled=false`), and
+why a Survey instance serving many draft surveys has to run with `survey.etl.enabled=false`), and
 the `survey.respondents` triggers
 plus `Sql.INSERT_MISSING_FACT_SECTION_SQL` guard on `survey_id = 1` while
 `FIND_MISSING_FACT_SECTION_RESPONDENTS` has no survey filter at all.
@@ -342,7 +342,7 @@ reporting-name derivation and impact preview (separate repository); Admin
 `ReportingSchemaRebuildClient` and
 the grants migration; umbrella `CLAUDE.md`, `DeploymentScript.md`, the installation manual.
 
-### 5.2 Reporting model extensions (authoring tool → `.elicit` → Survey ETL)
+### 5.2 Reporting model extensions (authoring tool → `.esurvey` → Survey ETL)
 
 | | Field | Removes | What the ETL and a recordset generator do with it |
 |---|---|---|---|
@@ -359,7 +359,7 @@ any survey: one recordset per entity, one per facet group and one for respondent
 authoring tool's reporting service already predicts the schema from `ontology` and `dimensions`
 and is the natural place for the fields and for a "predicted recordsets" preview beside the impact
 panel. Each field travels the route the existing three do: `survey` DDL → JPA entity → reporting
-validation → dialog → `.elicit` arity → the authoring tool's exporter/importer → Admin
+validation → dialog → `.esurvey` arity → the authoring tool's exporter/importer → Admin
 export/import/update/apply → `Sql.java` → the AI-authoring spec → `entity_model.md`.
 
 ### 5.3 ETL corrections that guidelines currently work around
@@ -443,7 +443,7 @@ What is lost is one element feeding *two* roles; FHHS uses that only for the
 select groups plus the built-ins, which is also what section 5.1's per-survey schema wants.
 
 **What stays the same.** The star schema on the other end — dimension tables, `<identifier>_key`
-columns, `fact_sections`, the views — and therefore the recordsets and the browser. The `.elicit`
+columns, `fact_sections`, the views — and therefore the recordsets and the browser. The `.esurvey`
 transport shrinks: three tables become one `report_roles` table plus one or two attributes on
 rows that already travel. Author's impact preview (UC-024) still derives the schema, from
 declared identifiers instead of mangled labels. The retroactivity rules (C-011/C-012) are
@@ -456,7 +456,7 @@ each `metadata` row becomes the attribute on its element; `survey.dimensions` ro
 shared vocabulary map to a select group where one exists (`gender`, `vital_status`) and to a
 built-in type otherwise (`age` → `integer`, `cancer` and `multiple_cancers` → `boolean`).
 
-**Cost.** Author's Reporting page and element dialogs, the `.elicit` format, Admin's
+**Cost.** Author's Reporting page and element dialogs, the `.esurvey` format, Admin's
 export/import/update/apply services, Survey's ETL and both migration tracks — all four repos.
 The ETL is rewritten for section 5.1 either way, so this belongs *with* that work, not after it;
 done separately it would be a second rewrite of the same code.
@@ -471,7 +471,7 @@ done separately it would be a second rewrite of the same code.
   copying, or by carving a component jar out of BinaryFilter — section 6.1 — (which has no
   license file or headers; Admin's build stamps PolyForm Noncommercial on anything copied in).
 - Admin-side: a route and nav entry, a writable scratch directory (the first non-read-only mount
-  in `docker-compose.yml`; umbrella C-013), `elicit.explore.*` settings the installation manual's
+  in `docker-compose.yml`; umbrella C-013), `survey.explore.*` settings the installation manual's
   property gate will require, a build step after apply, per-schema read grants, and an amendment
   to `Admin/docs/vision.md`'s "cross-survey analytics dashboards → downstream reporting tools" —
   or the observation that, per survey, this is single-survey exploration.
@@ -586,11 +586,11 @@ Files under `docs/research/faceted_exploration/`:
 | `synth-cleanup.sql` | Removes everything the generator created (fact rows first — no delete trigger) and reverts the dimension-name suffixes the run needed on any other survey sharing those step and section names (`survey_id <> 1`). |
 | `relatives.sql`, `diagnoses.sql`, `respondents.sql` | The three recordsets of section 3; tab columns first (10, 7, 6). |
 | `Check.java` | Opens the three `.bfilter` files through the engine API and prints the cascade counts. |
-| `family-history-survey.elicit`, `family-history-survey-rework.md` | The FHHS definition with its reporting layer reworked under section 4, and the change log. Apply it to a scratch site instead of `FHHS/family-history-survey.elicit` to see the relabeled facets; it renames `other_age_key` and relabels history. |
+| `family-history-survey.esurvey`, `family-history-survey-rework.md` | The FHHS definition with its reporting layer reworked under section 4, and the change log. Apply it to a scratch site instead of `FHHS/family-history-survey.esurvey` to see the relabeled facets; it renames `other_age_key` and relabels history. |
 
 ```sh
 # 1. data (dev stack up; db on localhost:5452, survey/admin)
-docker exec -i elicit-db-1 psql -U survey -d survey -v N=3000 -f - < synth-fhhs.sql
+docker exec -i esurvey-db-1 psql -U survey -d survey -v N=3000 -f - < synth-fhhs.sql
 # 2. star schema (synchronous; fails with dim_step_un if another survey shares a step name)
 curl -s -X POST http://localhost:8080/api/etl/build
 # 3. filter files — the jlinked bfilter carries no PostgreSQL driver by design, so run the producer jars
@@ -620,7 +620,7 @@ None scheduled; this is dependency order.
 2. **FHHS, Author, Admin — follow the namespace** (5.1 consumers).
 3. **Author — reporting model extensions** E1–E4 (+ E6), preferably in the declared-role form
    of section 5.5, on the Reporting page and in the
-   `.elicit` format; export-time refusals of 5.3 item 6; the guidelines into the manual and the AI
+   `.esurvey` format; export-time refusals of 5.3 item 6; the guidelines into the manual and the AI
    spec (5.4).
 4. **Survey ETL** — E1 typing and banding, label case, regenerate-on-change, column reclamation,
    identifier length guard.
@@ -634,6 +634,6 @@ None scheduled; this is dependency order.
 |---|---|
 | 1 | `Survey/src/main/java/com/elicitsoftware/etl/{Sql,ETLService,ETLRespondentService,ETLBuildResource}.java`; `Survey/src/main/resources/db/migration/V002__Create_Reporting_Schema.sql` and its `migration-v3` counterpart; `Survey/src/test/java/com/elicitsoftware/etl/*`, `scd/DimStepSectionRekeySpecTest.java`, `flyway/ManualSchemaMigrator*Test.java`; `Survey/docs/use_cases/UC-008-rebuild-reporting-schema.md`, `Survey/docs/entity_model.md` |
 | 2 | `FHHS/src/main/java/com/elicitsoftware/model/CancerHistoryRepository.java`, `FHHS/src/main/resources/db/migration/V0.0.6__Add_Performance_Indexes.sql`; the reporting-name and impact code of the authoring tool (separate repository); `Admin/src/main/java/com/elicitsoftware/service/ReportingSchemaRebuildClient.java`, a successor to `Admin/src/main/resources/db/migration/V0.0.2__ADMIN_GRANTS.sql` |
-| 3 | The authoring tool's reporting model, tag dialogs and `.elicit` exporter/importer, plus its manual, AI-authoring spec, requirements and use cases (separate repository); Admin's `SurveyDefinition{Export,Import,Update,Apply}Service` |
+| 3 | The authoring tool's reporting model, tag dialogs and `.esurvey` exporter/importer, plus its manual, AI-authoring spec, requirements and use cases (separate repository); Admin's `SurveyDefinition{Export,Import,Update,Apply}Service` |
 | 4–5 | Survey ETL value handling and view generation; the authoring tool's Reporting page preview (separate repository) |
 | docs | `CLAUDE.md`, `DeploymentScript.md`, `docs/manual/elicit-installation-manual.tex` (database chapter), `Admin/docs/vision.md` |

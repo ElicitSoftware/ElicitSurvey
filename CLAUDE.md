@@ -17,7 +17,7 @@ here will never show module changes.
 | Directory     | Repo                         | What it is                                      |
 | ------------- | ---------------------------- | ----------------------------------------------- |
 | `Survey/`     | `ElicitSoftware/Survey`      | Subject-facing survey app (Quarkus + Vaadin)     |
-| `Author/`     | `ElicitSoftware/Author`      | Authoring tool; exports `.elicit` definitions    |
+| `Author/`     | `ElicitSoftware/Author`      | Authoring tool; exports `.esurvey` definitions    |
 | `Admin/`      | `ElicitSoftware/Admin`       | Administrator app (Quarkus + Vaadin)             |
 | `FHHS/`       | `ElicitSoftware/FHHS`        | Family Health History Survey; headless REST      |
 | `Pedigree/`   | `ElicitSoftware/Pedigree`    | R/Pedixplorer pedigree-drawing service (plumber) |
@@ -26,7 +26,7 @@ here will never show module changes.
 | `postgresql/` | *not tracked, not a repo*    | Leftover of the old bind-mounted `PGDATA`; unused |
 
 Everything Author shares with the platform lives here once: the stack, the Keycloak realm (with
-the `elicit-author` client), the `author` database script (`db-init/`), the curated translations
+the `survey-author` client), the `author` database script (`db-init/`), the curated translations
 (`elicit-i18n/author/`) and the three end-to-end suites (`e2e-tests/`, `e2e_multisite/`,
 `e2e_multisite_multilingual/`). `PREMM5` is not cloned and is commented out of the compose file.
 
@@ -71,10 +71,10 @@ OIDC/Bearer token. Never call the respondent credential a token.
 ## Local Stack (`docker-compose.yml`)
 
 - **One file for evaluation and development**, needing nothing beside it: no bind mount, data in
-  named volumes, `name: elicit`. Keep it that way. It is for development, evaluation and the e2e
+  named volumes, `name: esurvey`. Keep it that way. It is for development, evaluation and the e2e
   suites, never a production installation (umbrella C-018).
-- Every image runs at `${ELICIT_TAG:-<release>}`: **the default is the published release, never
-  `latest`.** Local builds are tagged `latest`, so a developer keeps `ELICIT_TAG=latest` in `.env`;
+- Every image runs at `${RELEASE_TAG:-<release>}`: **the default is the published release, never
+  `latest`.** Local builds are tagged `latest`, so a developer keeps `RELEASE_TAG=latest` in `.env`;
   without it `docker compose up -d` runs the published images, not yours.
 - Nothing is seeded but the accounts `admin` and `user`; the Family History Survey arrives by
   import through Admin, and FHHS is not ready until then.
@@ -107,7 +107,7 @@ OIDC/Bearer token. Never call the respondent credential a token.
 - `main` is the integration branch of every repository and changes only through a pull request
   whose CI check passed (`V3` is frozen). A server ruleset and the `branch-guard.py` hook refuse
   commits and pushes to `main`, `master`, `V2` or `V3`, in module repos too. Never set the hook's
-  override `ELICIT_ALLOW_PROTECTED` yourself; if the guard stops you, make a branch.
+  override `SURVEY_ALLOW_PROTECTED` yourself; if the guard stops you, make a branch.
 - Every change starts from an issue in the repo that owns the code; a cross-cutting change
   gets a tracking issue here with one PR per module repo that references it. Branch from `main`
   as `<type>/<issue>-<slug>`, with `<type>` one of `feature`, `fix`, `docs`, `chore`.

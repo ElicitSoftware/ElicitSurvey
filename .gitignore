@@ -26,7 +26,7 @@ TEMP.sql
 .vscode
 /build-logs/
 /test-logs/
-# A site's local image tag pin (ELICIT_TAG=...), read by docker compose.
+# A site's local image tag pin (RELEASE_TAG=...), read by docker compose.
 .env
 
 # The installation manual's generated files (docs/manual/README.md).

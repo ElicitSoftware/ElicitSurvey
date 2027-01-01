@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Reset the stack's database volume for a greenfield or a brownfield run. The database lives
-# in the named volume `pgdata` of docker-compose.yml (elicit_pgdata to Docker).
+# in the named volume `pgdata` of docker-compose.yml (esurvey_pgdata to Docker).
 #
 #   ./resetDatabase.sh V3   Delete the volume. The next `docker compose up -d` initializes a
 #                           fresh database (greenfield path).
@@ -34,9 +34,11 @@
 # the collation repair, the V2 mode runs that script too, as the script's own header tells
 # an operator to do by hand on an existing cluster.
 #
-# PGDATA_v2 was, last, initialized by version 1.0.0 of the database image, whose schema owner
-# (elicit_owner) and owner group (dbowner) are superusers. No role ElicitSurvey prescribes is one
-# any longer (umbrella C-020), so the V2 mode narrows them with the three statements
+# PGDATA_v2 was, last, initialized by version 1.0.0 of the database image, whose login accounts
+# carry their old names (elicit_owner, survey_user, surveyadmin_user, surveyreport_user) and whose
+# schema owner and owner group (dbowner) are superusers. The V2 mode renames the accounts to
+# survey_db_owner, survey_db_user, survey_db_admin and survey_db_report first. No role
+# ElicitSurvey prescribes is a superuser any longer (umbrella C-020), so the V2 mode then narrows them with the three statements
 # DeploymentScript.md gives a site in the same position, and the brownfield run upgrades the
 # V2 database as a schema owner that is not a superuser.
 #
@@ -49,8 +51,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# The compose file names its project `elicit`, so this is the volume behind `pgdata`.
-PGDATA_VOLUME=elicit_pgdata
+# The compose file names its project `esurvey`, so this is the volume behind `pgdata`.
+PGDATA_VOLUME=esurvey_pgdata
 V2_SOURCE=PGDATA_v2
 
 # Directories that are empty in a healthy PG17 cluster and therefore dropped by git.
@@ -97,17 +99,35 @@ create_author_database() {
     docker compose exec -T db psql -U survey -d survey -v ON_ERROR_STOP=1 -X -q -f "$AUTHOR_DB_SCRIPT"
 }
 
+# Give the V2 cluster's login accounts their 3.0.0 names, as DeploymentScript.md ("Upgrading to
+# the survey_db_ account names") does on a site. Grants and ownership follow a renamed role;
+# PostgreSQL clears a password stored as MD5 on rename, so such a password is set again to the
+# one the compose file gives that account. Run against a started db.
+rename_accounts() {
+    local old new pw
+    for pair in elicit_owner:survey_db_owner:SURVEYPW survey_user:survey_db_user:SURVEYPW \
+                surveyadmin_user:survey_db_admin:SAOWNERPW surveyreport_user:survey_db_report:SRUSERPW; do
+        IFS=: read -r old new pw <<< "$pair"
+        [ -n "$(db_psql postgres "select 1 from pg_roles where rolname = '$old'")" ] || continue
+        db_psql postgres "ALTER ROLE $old RENAME TO $new"
+        if [ -z "$(db_psql postgres "select 1 from pg_authid where rolname = '$new' and rolpassword is not null")" ]; then
+            db_psql postgres "ALTER ROLE $new PASSWORD '$pw'"
+        fi
+    done
+    echo "  the login accounts are survey_db_owner, survey_db_user, survey_db_admin and survey_db_report"
+}
+
 # Make the schema owner a member of the owner group, which holds CREATE on the database, and
 # take the superuser attribute from both. Run against a started db.
 narrow_owner_roles() {
-    db_psql postgres "GRANT dbowner TO elicit_owner"
-    db_psql postgres "ALTER ROLE elicit_owner NOSUPERUSER"
+    db_psql postgres "GRANT dbowner TO survey_db_owner"
+    db_psql postgres "ALTER ROLE survey_db_owner NOSUPERUSER"
     db_psql postgres "ALTER ROLE dbowner NOSUPERUSER"
     local left
     left=$(db_psql postgres "select rolname from pg_roles
-        where rolsuper and rolname in ('elicit_owner', 'dbowner')")
+        where rolsuper and rolname in ('survey_db_owner', 'dbowner')")
     [ -z "$left" ] || { echo "  still a superuser: $left" >&2; exit 1; }
-    echo "  elicit_owner and dbowner are no longer superusers"
+    echo "  survey_db_owner and dbowner are no longer superusers"
 }
 
 # Point the V2 survey's report and post-survey action addresses at the site service fhhs, as
@@ -170,6 +190,8 @@ case "$MODE" in
         echo "Matching the copy's collation version to the database image"
         docker compose up -d --wait db
         refresh_collation_versions
+        echo "Renaming the login accounts, which the V2 cluster created with their old names"
+        rename_accounts
         echo "Adding Author's database, which the V2 cluster predates"
         create_author_database
         echo "Narrowing the schema owner, which the V2 cluster created as a superuser"

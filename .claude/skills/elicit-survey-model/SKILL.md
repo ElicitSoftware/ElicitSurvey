@@ -1,6 +1,6 @@
 ---
 name: elicit-survey-model
-description: Reference for how a survey lands and is addressed at a site - importing a .elicit definition through Admin, the per-survey reporting star schema (report_<slug>, survey.surveys.report_schema, the ETL build and rename endpoints), FHHS readiness, survey URL paths (url_path, reserved segments) and when fact tables fill. Use when importing a survey, checking a report schema, or working on survey paths and login addresses.
+description: Reference for how a survey lands and is addressed at a site - importing a .esurvey definition through Admin, the per-survey reporting star schema (report_<slug>, survey.surveys.report_schema, the ETL build and rename endpoints), FHHS readiness, survey URL paths (url_path, reserved segments) and when fact tables fill. Use when importing a survey, checking a report schema, or working on survey paths and login addresses.
 ---
 
 # Surveys at a site: import, report schema, path
@@ -8,7 +8,7 @@ description: Reference for how a survey lands and is addressed at a site - impor
 ## Import and the report schema
 
 The Family History Survey arrives by import: Admin > Apply Survey Definition with
-`FHHS/family-history-survey.elicit`. The apply asks Survey to build that survey's reporting
+`FHHS/family-history-survey.esurvey`. The apply asks Survey to build that survey's reporting
 star schema (`POST /api/etl/build?survey=<key>`), so **no Survey restart is needed**. Every
 survey gets a schema of its own (Survey UC-008): `surveyreport` holds only the shared
 `dim_date` and `dim_status`, and the survey's star — `dim_step`, `dim_section`,
@@ -24,7 +24,7 @@ docker compose exec db psql -U survey -d survey \
 ```
 
 `report_schema` must be set and the count non-zero (14 for the Family History Survey). The
-schema name is site-local (not in the `.elicit`) and can be changed afterwards with
+schema name is site-local (not in the `.esurvey`) and can be changed afterwards with
 `POST /api/etl/schema/<key>/rename?name=<new>` on Survey; nothing in ElicitSurvey hard-codes it.
 
 FHHS is specific to that survey (FHHS UC-005). Until it is imported **and built** (its
@@ -44,7 +44,7 @@ needed on a stack whose survey was seeded before this change.
 **Every survey has a path** (`survey.surveys.url_path`, Survey V027; umbrella #246): its login
 is `/<path>` and an invitation link is `/<path>/<access code>` (`family-history-survey` for
 the Family History Survey). The path is authored in Author, travels as the thirteenth field of
-the `.elicit` file's `surveys:` record and is written by Admin's import and update; a file
+the `.esurvey` file's `surveys:` record and is written by Admin's import and update; a file
 without it gets the slug of the survey name. Nothing lists the surveys: `/` and any unknown
 first segment (the old `/login` included) show a login that names no survey, which signs in to
 the only survey or, with several, looks the access code up across all of them and accepts it

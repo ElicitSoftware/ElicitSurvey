@@ -14,7 +14,7 @@ groups:
       
       # High Error Rate Alerts
       - alert: HighErrorRate
-        expr: elicit:error_rate > 0.05
+        expr: survey:error_rate > 0.05
         for: 5m
         labels:
           severity: warning
@@ -36,7 +36,7 @@ groups:
       
       # Memory Usage Alerts
       - alert: HighMemoryUsage
-        expr: elicit:jvm_heap_used_ratio > 0.85
+        expr: survey:jvm_heap_used_ratio > 0.85
         for: 5m
         labels:
           severity: warning
@@ -67,7 +67,7 @@ groups:
           description: "Application {{ $labels.job }} has {{ $value | humanizePercentage }} transaction failure rate"
 
       - alert: DatabaseSlowQueries
-        expr: elicit:sql_execution_time_avg > 1000
+        expr: survey:sql_execution_time_avg > 1000
         for: 3m
         labels:
           severity: warning
@@ -98,7 +98,7 @@ groups:
 
       # Excessive GC Time Alert
       - alert: HighGarbageCollectionTime
-        expr: elicit:jvm_gc_time_ratio > 0.10
+        expr: survey:jvm_gc_time_ratio > 0.10
         for: 5m
         labels:
           severity: warning

@@ -9,7 +9,7 @@ paths:
 
 # Database, resets and upgrades
 
-3.0.0-rc.2 is the first release whose schema owner (`elicit_owner`) and owner group (`dbowner`)
+3.0.0-rc.2 is the first release whose schema owner (`survey_db_owner`) and owner group (`dbowner`)
 are not superusers (umbrella C-020). The image's source is the `ElicitSoftware/PostgreSQL`
 repository, cloned here as `elicit_db/` and tagged at every platform release, so its `v*` tag
 publishes `elicit_db` under the platform's version. A database initialized by version 1.0.0
@@ -17,7 +17,7 @@ keeps its superuser roles until the three statements in `DeploymentScript.md` ar
 `resetDatabase.sh V2` runs them on the V2 copy, and `fullTest.sh` fails a run whose schema
 owner is a superuser.
 
-`resetDatabase.sh V3` stops the stack and deletes the database volume (`elicit_pgdata`) for a
+`resetDatabase.sh V3` stops the stack and deletes the database volume (`esurvey_pgdata`) for a
 greenfield run. `resetDatabase.sh V2` replaces its content with a copy of `PGDATA_v2`, the
 pre-Kimball V2 database, for a brownfield (upgrade) run. `PGDATA_v2` is tracked in
 git, which drops the empty directories PostgreSQL needs (`pg_notify`, `pg_tblspc`

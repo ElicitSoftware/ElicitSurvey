@@ -82,7 +82,7 @@ Adding a language to the curated set is a step for ElicitSoftware:
 2. Put the returned files in `elicit-i18n/survey/`, `elicit-i18n/admin/` and `elicit-i18n/author/`.
 3. Run `checkLanguages.sh`. It fails the build if the three sub-directories hold different languages.
 
-Managing languages from the Admin console (`elicit_admin`) is specified but not built (Admin UC-027).
+Managing languages from the Admin console (`survey_admin`) is specified but not built (Admin UC-027).
 
 Keys are `<view>.<element>[.<qualifier>]` (`mainView.btnLogin`, `searchView.grid.firstName`)
 with shared keys under `common.*`. Values are Java `MessageFormat` patterns only when
@@ -117,7 +117,7 @@ chrome (`Survey UC-009 BR-009`).
 Precedence: a `?lang=<tag>` query parameter on any route (Survey invitation links carry one),
 then the language remembered in the browser session, then the browser's `Accept-Language`
 negotiated by Vaadin against the provided locales, then English. An unknown tag is ignored. The
-choice lives in the Vaadin session attribute `elicit.locale` only; nothing is stored with the
+choice lives in the Vaadin session attribute `survey.locale` only; nothing is stored with the
 respondent or user. Every page shows a `LanguageSwitcher` (`Select`, id `language-switcher`)
 listing the provided locales in their own language; picking one remembers it and reloads the
 page so every view is rebuilt in the new language.

@@ -44,7 +44,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The multi-site theory, end to end: site 1 (master) authors the Household Survey and applies
- * it; site 2 applies the same {@code .elicit} file later; respondents on both sites start,
+ * it; site 2 applies the same {@code .esurvey} file later; respondents on both sites start,
  * pause and finish across a revision that site 1 applies before site 2 does; then site 2's
  * respondents are exported one by one and imported into site 1, where they must arrive with
  * their status, department and answers intact.

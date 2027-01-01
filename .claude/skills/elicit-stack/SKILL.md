@@ -5,7 +5,7 @@ description: Run, initialize, reset or diagnose the local ElicitSurvey compose s
 
 # Running the local stack
 
-Ports are in `CLAUDE.md`. Local builds need `ELICIT_TAG=latest` in `.env`; build `elicit_db` and
+Ports are in `CLAUDE.md`. Local builds need `RELEASE_TAG=latest` in `.env`; build `elicit_db` and
 `Keycloak` (`./buildDockerImages.sh elicit_db Keycloak`) before the first start at `latest`.
 
 ## First run: nothing is seeded
@@ -22,7 +22,7 @@ seeded "Testing Department"; the dialog is only seen on a database created after
 change.
 
 The Family History Survey arrives by import (Admin > Apply Survey Definition with
-`FHHS/family-history-survey.elicit`); until then FHHS is **not ready**. The import, the report
+`FHHS/family-history-survey.esurvey`); until then FHHS is **not ready**. The import, the report
 schema it builds and the verification query are in the `elicit-survey-model` skill.
 
 ## Scripts
@@ -36,7 +36,7 @@ schema it builds and the verification query are in the `elicit-survey-model` ski
 
 ## Resetting the database
 
-`resetDatabase.sh V3` stops the stack and deletes the database volume (`elicit_pgdata`) for a
+`resetDatabase.sh V3` stops the stack and deletes the database volume (`esurvey_pgdata`) for a
 greenfield run. `resetDatabase.sh V2` replaces its content with a copy of `PGDATA_v2`, the
 pre-Kimball V2 database, for a brownfield (upgrade) run. `PGDATA_v2` is tracked in
 git, which drops the empty directories PostgreSQL needs (`pg_notify`, `pg_tblspc`
@@ -58,17 +58,17 @@ compose file. That config is a copy of `db-init/V0.0.4__CREATE_AUTHOR_DATABASE.s
 multi-site suites mount; CI fails when the two differ. An existing database needs the script
 run once by hand (see its header). Inside that database Author migrates one schema of its own,
 `author` (its users, locally assigned roles and survey grants; Author C-005, C-029), at every
-start as `elicit_owner`, which is why the `author` service carries `ELICIT_OWNER_DB_PASSWORD`;
-the `survey` schema beside it is still `author-survey`'s. `ELICIT_AUTHORIZATION=DATABASE` gives
+start as `survey_db_owner`, which is why the `author` service carries `SURVEY_OWNER_DB_PASSWORD`;
+the `survey` schema beside it is still `author-survey`'s. `SURVEY_AUTHORIZATION=DATABASE` gives
 Author the role fallback Admin has (Author UC-056). `docker-compose.yml` passes
-`${ELICIT_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two
+`${SURVEY_AUTHORIZATION:-OIDC}` to both `admin` and `author`, so one line in `.env` switches the two
 together; the multi-site suites leave both at `OIDC`.
 
 ## Signing in without Keycloak (header auth)
 
-`ELICIT_AUTH_HEADER` (Admin UC-033, Author UC-058) replaces Keycloak with a gatekeeper of the site's
+`SURVEY_AUTH_HEADER` (Admin UC-033, Author UC-058) replaces Keycloak with a gatekeeper of the site's
 own (an identity-aware proxy, htaccess, LDAP, an OIDC proxy) that signs people in and passes the
-username on in a header, believed only from `ELICIT_TRUSTED_PROXIES`; roles then come from each
+username on in a header, believed only from `SURVEY_TRUSTED_PROXIES`; roles then come from each
 application's database. The compose file carries a **development-only** gatekeeper for it, the
 `auth-proxy` nginx service behind the `header-auth` profile (Admin on 9081, Author on 9084), which
 reads basic-auth passwords from a `users.htpasswd` beside the file (`admin:{PLAIN}admin`; git

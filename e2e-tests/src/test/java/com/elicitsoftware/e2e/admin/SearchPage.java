@@ -158,7 +158,7 @@ public class SearchPage extends PageObject {
         if (body.get() == null) {
             throw new IllegalStateException("The Export action never requested /api/secured/respondent/export");
         }
-        String filename = "respondent_" + accessCode + "_export.elicit";
+        String filename = "respondent_" + accessCode + "_export.esurvey";
         String cd = disposition.get();
         if (cd != null) {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("filename=\"?([^\";]+)").matcher(cd);

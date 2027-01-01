@@ -32,7 +32,7 @@ it builds anything: `checkLanguages.sh`, `checkBrand.sh`, `checkLicense.sh`, `ch
   `build-logs/`, with a summary and a non-zero exit if any build failed. The
   default targets `elicit_db` and `Keycloak` are not modules: `elicit_db/buildDockerImage.sh`
   builds `elicitsoftware/elicit_db:latest` from the role and schema scripts, which the stack
-  runs with `ELICIT_TAG=latest`, and `keycloak/buildDockerImage.sh` builds
+  runs with `RELEASE_TAG=latest`, and `keycloak/buildDockerImage.sh` builds
   `elicitsoftware/elicit_keycloak:latest` from the realm and smoke-tests it. The
   last default target, `Manual`, is not a module and builds no image: it runs
   `docs/manual/check-properties.sh` and then `docs/manual/build-manual.sh`, so
@@ -63,7 +63,7 @@ it builds anything: `checkLanguages.sh`, `checkBrand.sh`, `checkLicense.sh`, `ch
   (`resetDatabase.sh V2`, Survey restarted, then `e2e-tests`), and both multi-site suites.
   One log per stage under `test-logs/` (ignored by git), including the surveys, report
   schemas and `dim_step` count after each run. `SKIP_BUILD=1` reuses the images already
-  built. It runs the local builds (`ELICIT_TAG=latest` unless the caller names another tag). The greenfield start waits for every service but FHHS, which is not ready until
+  built. It runs the local builds (`RELEASE_TAG=latest` unless the caller names another tag). The greenfield start waits for every service but FHHS, which is not ready until
   the suite imports the survey. About 35 minutes.
 
 The e2e suites themselves are described in `.claude/rules/e2e.md`; the `platform-test-runner`

@@ -282,11 +282,11 @@ and has it through the group. \\
 \val{dbuser} & group & Holds the connect and usage privileges every application role
 inherits. \\
 \addlinespace
-\val{elicit_owner} & login & The \emph{schema owner}. Every module's Flyway migrations run as
+\val{survey_db_owner} & login & The \emph{schema owner}. Every module's Flyway migrations run as
 this role, and Survey builds each survey's reporting schema as it. \\
-\val{survey_user} & login & The application connection of Survey and of FHHS. \\
-\val{surveyadmin_user} & login & Admin's application connection. \\
-\val{surveyreport_user} & login & Reads the reporting schemas, for a report service of the
+\val{survey_db_user} & login & The application connection of Survey and of FHHS. \\
+\val{survey_db_admin} & login & Admin's application connection. \\
+\val{survey_db_report} & login & Reads the reporting schemas, for a report service of the
 site's own (Chapter~\ref{sec:reports}). \\
 \end{plaintable}
 
@@ -300,29 +300,29 @@ CREATE ROLE dbowner WITH NOLOGIN NOSUPERUSER INHERIT
 CREATE ROLE dbuser WITH NOLOGIN NOSUPERUSER INHERIT
   NOCREATEDB NOCREATEROLE NOREPLICATION;
 
-CREATE ROLE elicit_owner WITH LOGIN NOSUPERUSER INHERIT
+CREATE ROLE survey_db_owner WITH LOGIN NOSUPERUSER INHERIT
   NOCREATEDB NOCREATEROLE NOREPLICATION
   ENCRYPTED PASSWORD '<owner password>';
-GRANT dbowner TO elicit_owner;
+GRANT dbowner TO survey_db_owner;
 
-CREATE ROLE survey_user WITH LOGIN NOSUPERUSER INHERIT
+CREATE ROLE survey_db_user WITH LOGIN NOSUPERUSER INHERIT
   NOCREATEDB NOCREATEROLE NOREPLICATION
   ENCRYPTED PASSWORD '<survey password>';
-GRANT dbuser TO survey_user;
+GRANT dbuser TO survey_db_user;
 
-CREATE ROLE surveyadmin_user WITH LOGIN NOSUPERUSER INHERIT
+CREATE ROLE survey_db_admin WITH LOGIN NOSUPERUSER INHERIT
   NOCREATEDB NOCREATEROLE NOREPLICATION
   ENCRYPTED PASSWORD '<admin password>';
-GRANT dbuser TO surveyadmin_user;
+GRANT dbuser TO survey_db_admin;
 
-CREATE ROLE surveyreport_user WITH LOGIN NOSUPERUSER INHERIT
+CREATE ROLE survey_db_report WITH LOGIN NOSUPERUSER INHERIT
   NOCREATEDB NOCREATEROLE NOREPLICATION
   ENCRYPTED PASSWORD '<report password>';
-GRANT dbuser TO surveyreport_user;
+GRANT dbuser TO survey_db_report;
 \end{elicitsql}
 
 \begin{elicitnote}[What the schema owner can do]
-\val{elicit_owner} is not a superuser, and the modules' migrations are tested with it as the
+\val{survey_db_owner} is not a superuser, and the modules' migrations are tested with it as the
 script creates it. It can:
 \begin{itemize}
   \item create and alter objects in the \val{survey} and \val{surveyreport} schemas, which it
@@ -334,7 +334,7 @@ script creates it. It can:
 \end{itemize}
 It cannot create roles or databases, read another database of the cluster, or reach the
 server's files. A cluster whose roles were created by an earlier release's script, or by
-version 1.0.0 of the bundled database image, still has \val{elicit_owner} and \val{dbowner} as
+version 1.0.0 of the bundled database image, still has \val{survey_db_owner} and \val{dbowner} as
 superusers: \file{DeploymentScript.md} gives the three statements that narrow them.
 \end{elicitnote}
 
@@ -353,15 +353,15 @@ GRANT CONNECT ON DATABASE survey TO dbuser;
 GRANT USAGE, CREATE ON SCHEMA public TO dbowner;
 GRANT USAGE ON SCHEMA public TO dbuser;
 
-CREATE SCHEMA survey AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA survey TO survey_user;
-GRANT USAGE ON SCHEMA survey TO surveyadmin_user;
-GRANT USAGE ON SCHEMA survey TO surveyreport_user;
+CREATE SCHEMA survey AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA survey TO survey_db_user;
+GRANT USAGE ON SCHEMA survey TO survey_db_admin;
+GRANT USAGE ON SCHEMA survey TO survey_db_report;
 
-CREATE SCHEMA surveyreport AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA surveyreport TO survey_user;
-GRANT USAGE ON SCHEMA surveyreport TO surveyadmin_user;
-GRANT USAGE ON SCHEMA surveyreport TO surveyreport_user;
+CREATE SCHEMA surveyreport AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_user;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_admin;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_report;
 
 GRANT USAGE, CREATE ON SCHEMA surveyreport TO dbowner;
 ALTER DEFAULT PRIVILEGES IN SCHEMA surveyreport
@@ -413,7 +413,7 @@ other method means building Admin with an authentication mechanism for it.
 Create one client in the provider's realm for Admin. Survey needs none.
 
 \begin{plaintable}{tab:clients}{The OIDC client}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.52\linewidth}@{}}{\thead{Client} & \thead{Type} & \thead{Redirect}}
-\val{elicit-admin} & confidential & The console's address. On a real site that is its
+\val{survey-admin} & confidential & The console's address. On a real site that is its
 public \val{https} address and nothing wider, for example \val{https://console.example.org/*};
 the evaluation stack uses \val{http://localhost:8081/*}. \\
 \end{plaintable}
@@ -449,18 +449,18 @@ that value as its username.
 \subsection{The roles}
 
 \begin{plaintable}{tab:roles-oidc}{The roles the applications check}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.56\linewidth}@{}}{\thead{Role} & \thead{On client} & \thead{What it permits}}
-\val{elicit_admin} & \val{elicit-admin} & The console's administrative screens. \\
+\val{survey_admin} & \val{survey-admin} & The console's administrative screens. \\
 \addlinespace
-\val{elicit_user} & \val{elicit-admin} & The console's day-to-day screens, without the
+\val{survey_user} & \val{survey-admin} & The console's day-to-day screens, without the
 administrative ones. \\
 \addlinespace
-\val{elicit_importer} & \val{elicit-admin} & The subject-import endpoints of the
+\val{survey_importer} & \val{survey-admin} & The subject-import endpoints of the
 integration API, for a machine client presenting a bearer token, and nothing else: no
 person holds it and neither of the other two roles implies it. The role lets the client
 call; the departments it registers into come from its import client record in the console. \\
 \end{plaintable}
 
-At least one account must hold \val{elicit_admin} before the first sign-in
+At least one account must hold \val{survey_admin} before the first sign-in
 (Chapter~\ref{sec:firstsignin}), or nobody can create the first department.
 
 \screenshot{03-keycloak-roles}{The roles on the console's client. A site creates the same
@@ -480,7 +480,7 @@ administrator, in its \val{master} realm, is \val{admin}/\val{admin}.
 The integration client has no import client record in a new database, so the registration API
 answers it 403 until one is created under \ui{Admin} $>$ \ui{Import Clients}, named
 \val{service-account-import-service}, with a department. The account \val{etl} holds
-\val{elicit_importer} as a person would and is refused whatever is entered: the role is an
+\val{survey_importer} as a person would and is refused whatever is entered: the role is an
 import client's alone.
 
 A real site does not import this file or change its secrets one by one. It creates the client
@@ -491,7 +491,7 @@ and the roles above in its own identity provider, which issues secrets and keys 
 
 Authentication, proving who someone is, is always the identity provider's. Authorization,
 deciding which of the roles in Table~\ref{tab:roles-oidc} they hold, can come from either the
-provider or the console's own database, chosen by \opt{elicit.authorization.mode} on Admin.
+provider or the console's own database, chosen by \opt{survey.authorization.mode} on Admin.
 
 \begin{description}
   \item[\val{OIDC}, the default.] The roles arrive in the token, and the provider is the only
@@ -530,19 +530,19 @@ is running with a credential anyone can read.
 
 \begin{plaintable}{tab:secrets}{Development credentials that must be replaced}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.43\linewidth}@{}}{\thead{What} & \thead{Shipped value} & \thead{Where it comes from}}
 Schema owner password & \val{SURVEYPW} & The database image's role script;
-\opt{ELICIT_OWNER_DB_PASSWORD} in the compose file, for every module. \\
+\opt{SURVEY_OWNER_DB_PASSWORD} in the compose file, for every module. \\
 \addlinespace
 Survey's and FHHS's connection password & \val{SURVEYPW} & The database image's role script;
-\opt{ELICIT_DB_PASSWORD} on the \val{survey} and \val{fhhs} services in the compose file. \\
+\opt{SURVEY_DB_PASSWORD} on the \val{survey} and \val{fhhs} services in the compose file. \\
 \addlinespace
 Admin's connection password & \val{SAOWNERPW} & The database image's role script;
-\opt{ELICIT_DB_PASSWORD} in the compose file. \\
+\opt{SURVEY_DB_PASSWORD} in the compose file. \\
 \addlinespace
 Reporting password & \val{SRUSERPW} & The database image's role script. No shipped module
 presents it; a report service of the site's own does (Chapter~\ref{sec:reports}). \\
 \addlinespace
 OIDC client secret, the console & \val{secret} & \opt{OIDC_CLIENT_SECRET} in the compose
-file, and the \val{elicit-admin} client of the bundled Keycloak realm. \\
+file, and the \val{survey-admin} client of the bundled Keycloak realm. \\
 \addlinespace
 OIDC client secret, integration client & \val{importer} & The \val{import-service} client of
 the bundled Keycloak realm, used by a machine client presenting a bearer token. \\
@@ -557,12 +557,12 @@ Everything else in the bundled realm & as in the file & Author's client secret, 
 replaces none of them one by one: it uses its own provider and never imports the realm
 (Chapter~\ref{sec:oidc}). \\
 \addlinespace
-Author's connection password & \val{SURVEYPW} & \opt{ELICIT_DB_PASSWORD} on the \val{author}
-and \val{author-survey} services in the compose file. Author connects as \val{survey_user}, so
+Author's connection password & \val{SURVEYPW} & \opt{SURVEY_DB_PASSWORD} on the \val{author}
+and \val{author-survey} services in the compose file. Author connects as \val{survey_db_user}, so
 this is Survey's password again; the Author installation manual covers it. \\
 \addlinespace
-Service token & \val{elicit-dev-service-token-not-for-a-real-site} &
-\opt{ELICIT_SERVICE_TOKEN} on every application service in the compose file, unless the
+Service token & \val{survey-dev-service-token-not-for-a-real-site} &
+\opt{SURVEY_SERVICE_TOKEN} on every application service in the compose file, unless the
 variable is set in the environment or in \file{.env}. A module running with it warns about it
 in its log at every start. A site generates a value of its own
 (Chapter~\ref{sec:service-token}). \\
@@ -576,8 +576,8 @@ accepts its public half. A site generates a key pair of its own
 \end{plaintable}
 
 \begin{elicitcaution}[Every module needs both variables]
-Survey, Admin and FHHS read their database passwords from \opt{ELICIT_DB_PASSWORD} and
-\opt{ELICIT_OWNER_DB_PASSWORD}, and none of them ships a value, so no module ever connects with
+Survey, Admin and FHHS read their database passwords from \opt{SURVEY_DB_PASSWORD} and
+\opt{SURVEY_OWNER_DB_PASSWORD}, and none of them ships a value, so no module ever connects with
 a published password by default. A module started without them does not stop at once, though.
 The database refuses it, and the module logs \val{no password was provided}, reports itself
 not ready, and retries \opt{quarkus.flyway.owner.connect-retries} times with waits that double
@@ -591,10 +591,10 @@ earlier release must now set both variables on them, or \opt{quarkus.datasource.
 \end{elicitcaution}
 
 \begin{elicitnote}[The two Admin variables read backwards, and are correct]
-On the \val{admin} service the compose file sets \opt{ELICIT_DB_PASSWORD}\val{=SAOWNERPW} and
-\opt{ELICIT_OWNER_DB_PASSWORD}\val{=SURVEYPW}. That is right: Admin's application connection
-is \val{surveyadmin_user}, whose password is \val{SAOWNERPW}, and its migrating connection is
-\val{elicit_owner}, whose password is \val{SURVEYPW}. The names simply do not read that way.
+On the \val{admin} service the compose file sets \opt{SURVEY_DB_PASSWORD}\val{=SAOWNERPW} and
+\opt{SURVEY_OWNER_DB_PASSWORD}\val{=SURVEYPW}. That is right: Admin's application connection
+is \val{survey_db_admin}, whose password is \val{SAOWNERPW}, and its migrating connection is
+\val{survey_db_owner}, whose password is \val{SURVEYPW}. The names simply do not read that way.
 Do not swap them.
 \end{elicitnote}
 
@@ -611,25 +611,25 @@ own, change a role's password with a statement, as a role that may alter it. Giv
 different password, and write none of them into a file you keep under version control.
 
 \begin{elicitsql}
-ALTER ROLE elicit_owner      PASSWORD '<new owner password>';
-ALTER ROLE survey_user       PASSWORD '<new survey password>';
-ALTER ROLE surveyadmin_user  PASSWORD '<new admin password>';
-ALTER ROLE surveyreport_user PASSWORD '<new report password>';
+ALTER ROLE survey_db_owner      PASSWORD '<new owner password>';
+ALTER ROLE survey_db_user       PASSWORD '<new survey password>';
+ALTER ROLE survey_db_admin  PASSWORD '<new admin password>';
+ALTER ROLE survey_db_report PASSWORD '<new report password>';
 \end{elicitsql}
 
 Then give the new value to every module that presents it, and restart those modules: Survey
 first, then Admin, then FHHS.
 
 \begin{plaintable}{tab:secrets-present}{Which module presents each role's password}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}{\thead{Role} & \thead{Presented as}}
-\val{elicit_owner} & \opt{ELICIT_OWNER_DB_PASSWORD} on Survey, Admin and FHHS, and on Author's
+\val{survey_db_owner} & \opt{SURVEY_OWNER_DB_PASSWORD} on Survey, Admin and FHHS, and on Author's
 preview Survey where a site runs it. \\
 \addlinespace
-\val{survey_user} & \opt{ELICIT_DB_PASSWORD} on Survey and FHHS, and on Author and its preview
+\val{survey_db_user} & \opt{SURVEY_DB_PASSWORD} on Survey and FHHS, and on Author and its preview
 Survey where a site runs them. \\
 \addlinespace
-\val{surveyadmin_user} & \opt{ELICIT_DB_PASSWORD} on Admin. \\
+\val{survey_db_admin} & \opt{SURVEY_DB_PASSWORD} on Admin. \\
 \addlinespace
-\val{surveyreport_user} & Whatever a report service of the site's own reads it from
+\val{survey_db_report} & Whatever a report service of the site's own reads it from
 (Chapter~\ref{sec:reports}). \\
 \end{plaintable}
 
@@ -702,9 +702,9 @@ environment variable from your platform's secret store, never in a file under ve
 
 \begin{elicitnote}[The evaluation stack has one already]
 The shipped compose file gives every module the value
-\val{elicit-dev-service-token-not-for-a-real-site}, so that the stack starts in one command
+\val{survey-dev-service-token-not-for-a-real-site}, so that the stack starts in one command
 (Chapter~\ref{sec:compose}). The value is published (Table~\ref{tab:secrets}), and a module
-running with it logs a warning at every start. Setting \opt{ELICIT_SERVICE_TOKEN} in the
+running with it logs a warning at every start. Setting \opt{SURVEY_SERVICE_TOKEN} in the
 environment, or in the \file{.env} file beside the compose file, replaces it for every service
 at once.
 \end{elicitnote}
@@ -715,11 +715,11 @@ at once.
 Every module the site runs gets the same value.
 
 \begin{plaintable}{tab:service-token-modules}{How each module is given the service token}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth} >{\raggedright\arraybackslash}p{0.68\linewidth}@{}}{\thead{Module} & \thead{Reads it from}}
-Survey, Admin, FHHS & The environment variable \opt{ELICIT_SERVICE_TOKEN}, which supplies the
-setting \opt{elicit.service.token} (Tables~\ref{tab:survey-token}, \ref{tab:admin-token}
+Survey, Admin, FHHS & The environment variable \opt{SURVEY_SERVICE_TOKEN}, which supplies the
+setting \opt{survey.service.token} (Tables~\ref{tab:survey-token}, \ref{tab:admin-token}
 and~\ref{tab:fhhs}). \\
 \addlinespace
-Pedigree & The environment variable \opt{ELICIT_SERVICE_TOKEN}. It is the only setting Pedigree
+Pedigree & The environment variable \opt{SURVEY_SERVICE_TOKEN}. It is the only setting Pedigree
 has. \\
 \addlinespace
 Author and its preview Survey & The same variable. The Author installation manual covers
@@ -731,7 +731,7 @@ them. \\
 \begin{description}
   \item[Not set.] The module starts, logs one warning that names the variable, and reports
         itself \emph{not ready}: \opt{/q/health/ready} shows a check named \val{service-token}
-        as down, with the reason that \opt{ELICIT_SERVICE_TOKEN} is not set. Its protected
+        as down, with the reason that \opt{SURVEY_SERVICE_TOKEN} is not set. Its protected
         paths answer \val{503}, and it makes no call that needs the token. The pages it serves
         to people are not affected. Pedigree has no readiness check to fail: \opt{/healthz}
         still answers, and \opt{/svg} answers \val{503}.
@@ -751,25 +751,25 @@ its configuration, it says whether the token is set and nothing more.
 A module sends the token to three kinds of address and to no other.
 
 \begin{description}
-  \item[A module it is configured with.] Admin sends it to Survey at \opt{elicit.survey.url},
+  \item[A module it is configured with.] Admin sends it to Survey at \opt{survey.url},
         and FHHS to Pedigree at \opt{pedigree.url}. The site named those addresses in the
         module's own configuration, so there is nothing more to list.
   \item[A site service it maps.] The addresses of a survey's report services and post-survey
         actions arrive in its definition file (Chapter~\ref{sec:reports}). An address may name
         a \term{site service} in place of a host, \val{\{service:fhhs\}/proband/report}, and
         each module that calls it maps the name to an address in its own configuration,
-        \optlit{elicit.services.<name>.url} (Section~\ref{sec:site-services}). The address the
+        \optlit{survey.services.<name>.url} (Section~\ref{sec:site-services}). The address the
         call goes to is then the site's own, like a configured module's.
   \item[A trusted origin.] A definition may instead give a full address, with a scheme and a
         host. A module does not send the site's token to an address because a file named it: a
         mistaken definition, or a hostile one, would collect it. It sends the token to a full
         address only when its \term{origin} is one the site has listed in
-        \opt{elicit.service.trusted-origins}.
+        \opt{survey.service.trusted-origins}.
 \end{description}
 
 An origin is a scheme, a host and a port, such as \val{http://fhhs.internal:8080}; the port
 is \val{80} or \val{443} when none is written. The setting is a comma-separated list of them,
-given as the environment variable \opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. Origins are compared
+given as the environment variable \opt{SURVEY_SERVICE_TRUSTED_ORIGINS}. Origins are compared
 exactly. There are no wildcards and no partial matches, and another port, or another name for
 the same host, is another origin. An entry that carries a path, a query or a user name stops
 the module at startup, with a message that names the entry.
@@ -783,11 +783,11 @@ hyphens, beginning with a letter. Each module that calls the address maps the na
 address at which that module reaches the service:
 
 \begin{elicitcmd}
-ELICIT_SERVICES_FHHS_URL=http://fhhs.internal:8080
+SURVEY_SERVICES_FHHS_URL=http://fhhs.internal:8080
 \end{elicitcmd}
 
 The environment variable is the name upper-cased, with each hyphen written \val{_}, between
-\val{ELICIT_SERVICES_} and \val{_URL}. The value is an \val{http} or \val{https} address with a
+\val{SURVEY_SERVICES_} and \val{_URL}. The value is an \val{http} or \val{https} address with a
 host and, if the service sits under a path, that path; it has no user name, query or fragment.
 The module calls the mapped address followed by the rest of the definition's address. The
 definition never carries the site's host, so one file applies unchanged at every site, and
@@ -806,7 +806,7 @@ The Family History definition names FHHS's three reports and its post-survey act
 service \val{fhhs} (Chapter~\ref{sec:fhhs}). Three modules call those addresses: Survey, for the
 report page and the action; Admin, for \ui{Print reports}; and FHHS itself, which asks its own
 report addresses for the reports when it builds the document it files. So a site whose FHHS
-answers at \val{http://fhhs.internal:8080} sets \opt{ELICIT_SERVICES_FHHS_URL} to that address on
+answers at \val{http://fhhs.internal:8080} sets \opt{SURVEY_SERVICES_FHHS_URL} to that address on
 Survey, Admin and FHHS, and lists no trusted origin. The shipped compose file maps it to
 \val{http://fhhs:8080}, FHHS's name inside the stack.
 
@@ -921,7 +921,7 @@ Six application services and five supporting services:
 \end{itemize}
 
 Every ElicitSurvey image is \file{elicitsoftware/<name>} at one tag,
-\val{${ELICIT_TAG:-<release>}}, so the applications, the database (\file{elicitsoftware/elicit_db}) and the bundled identity
+\val{${RELEASE_TAG:-<release>}}, so the applications, the database (\file{elicitsoftware/elicit_db}) and the bundled identity
 provider (\file{elicitsoftware/elicit_keycloak}, Keycloak with the example realm built in)
 always run as a matched set from one release. The tag defaults to the release the file came with, never to
 \val{latest}; you run another release by naming its version (Section~\ref{sec:compose-up}).
@@ -1009,18 +1009,18 @@ docker compose up -d
 docker compose ps
 \end{elicitcmd}
 
-The file runs the release it came with. To run another, name it in \val{ELICIT_TAG}, either
-on the command line (\val{ELICIT_TAG=3.0.0-rc.5 docker compose up -d}) or once, in a
+The file runs the release it came with. To run another, name it in \val{RELEASE_TAG}, either
+on the command line (\val{RELEASE_TAG=3.0.0-rc.6 docker compose up -d}) or once, in a
 \file{.env} file beside the compose file:
 
 \begin{elicitcmd}
-ELICIT_TAG=3.0.0-rc.5
+RELEASE_TAG=3.0.0-rc.6
 \end{elicitcmd}
 
-A pre-release (\val{3.0.0-rc.5}) is published under its exact version
+A pre-release (\val{3.0.0-rc.6}) is published under its exact version
 only; \val{latest} and the \val{3.0} tag move only when a final version ships. A developer
-sets \val{ELICIT_TAG=latest} there, which is what a local build produces. The same file is where an
-evaluation sets \opt{ELICIT_SERVICE_TOKEN}, to run the stack with a service token of its own
+sets \val{RELEASE_TAG=latest} there, which is what a local build produces. The same file is where an
+evaluation sets \opt{SURVEY_SERVICE_TOKEN}, to run the stack with a service token of its own
 rather than the documented one (Chapter~\ref{sec:service-token}).
 
 That is the whole procedure. The database starts and becomes healthy, Survey creates and
@@ -1091,9 +1091,9 @@ this procedure. Start the images as below, once per module.
   \item Write its configuration (datasource, identity, mail, the brand path, and anything else
         your site changes) as environment variables, by the rules in
         Appendix~\ref{sec:config}, and mount the brand and translations directories read-only.
-  \item Give it the site's service token, \opt{ELICIT_SERVICE_TOKEN}: one value, generated
+  \item Give it the site's service token, \opt{SURVEY_SERVICE_TOKEN}: one value, generated
         once, the same for every module. A site with report services also maps the site
-        services its definitions name, \opt{ELICIT_SERVICES_FHHS_URL} for the Family History
+        services its definitions name, \opt{SURVEY_SERVICES_FHHS_URL} for the Family History
         reports, on Survey, Admin and FHHS (Chapter~\ref{sec:service-token}). A module started without the token reports itself
         not ready and says why.
   \item Run it under your container platform, publishing its container port \val{8080} to
@@ -1122,7 +1122,7 @@ languages depending on which one answered. Keep the proxy-forwarding settings on
 (Tables~\ref{tab:survey-http} and~\ref{tab:admin-http}), or sign-in redirects are built with the container's address
 instead of the site's. They are safe when only the proxy reaches the instances and the proxy
 replaces any forwarding header a client sent (Section~\ref{sec:security-exposure}). Survey
-and Admin honor them only from the addresses in \opt{ELICIT_TRUSTED_PROXIES}: when the load
+and Admin honor them only from the addresses in \opt{SURVEY_TRUSTED_PROXIES}: when the load
 balancer is not on a private address, list it there.
 
 %% ================================================================== 9
@@ -1142,12 +1142,12 @@ blocking dialog, the notice that no survey is installed, and the warning about t
 accounts. All three clear during this chapter and the next.}
 
 \begin{enumerate}
-  \item Sign in to Admin with an account holding \val{elicit_admin}.
+  \item Sign in to Admin with an account holding \val{survey_admin}.
   \item A dialog blocks the console until a department exists. Follow its link to
         \ui{Departments} and create one; it is assigned to you as its creator.
   \item Rename the two seeded accounts to real people. Until both are renamed, Admin logs a
         warning at every start and shows a banner on every console screen. Under
-        \opt{elicit.authorization.mode}\val{=DATABASE}, rename the matching identity-provider
+        \opt{survey.authorization.mode}\val{=DATABASE}, rename the matching identity-provider
         accounts to the same usernames.
   \item Write at least one message template, putting \val{<ACCESS_CODE>} wherever a subject's
         access code belongs, for example in the survey's link
@@ -1181,7 +1181,7 @@ template first, or correct this field once you have.}
 banners stay until a survey is applied and the seeded accounts are renamed.}
 
 \begin{elicitnote}[An account with no department can only log out]
-That is deliberate. A user holding \val{elicit_user} but belonging to no department has
+That is deliberate. A user holding \val{survey_user} but belonging to no department has
 nothing to do in the console until an administrator assigns them one.
 \end{elicitnote}
 
@@ -1199,8 +1199,8 @@ in Admin.
 
 \begin{enumerate}
   \item In Admin, open \ui{Apply Survey Definition}.
-  \item Upload a \file{.elicit} file. For the Family Health History Survey that is
-        \file{FHHS/family-history-survey.elicit}.
+  \item Upload a \file{.esurvey} file. For the Family Health History Survey that is
+        \file{FHHS/family-history-survey.esurvey}.
   \item The console installs the survey the first time and updates it in place afterwards,
         matching elements by their keys, so the site's respondents, subjects and reports stay
         attached to it. A file whose revision is older than the one already applied is refused:
@@ -1227,22 +1227,22 @@ same screen installs a survey and updates one.}
 that the reporting schema was rebuilt, which is why no Survey restart is needed.}
 
 \begin{elicitnote}[The files in \file{samples/} are templates, and Admin does not apply them]
-\file{samples/family-history-survey.template.elicit} and
-\file{samples/census-household-survey.template.elicit}, in the platform's repository, are the
+\file{samples/family-history-survey.template.esurvey} and
+\file{samples/census-household-survey.template.esurvey}, in the platform's repository, are the
 Family Health History Survey and a demonstration census survey with every key cleared. They are
 the starting point for a survey of your own: open one with \ui{Import definition} in Author,
 which gives it keys of its own, so the survey built on it is related to no other site's. Admin
 does not apply a template; export the survey from Author and apply that export. To install the
-Family Health History Survey as it is, apply \file{FHHS/family-history-survey.elicit}: FHHS
+Family Health History Survey as it is, apply \file{FHHS/family-history-survey.esurvey}: FHHS
 serves its reports only for the survey with the key that file carries.
 \end{elicitnote}
 
 \begin{elicitnote}[No Survey restart is needed]
-The rebuild happens during the apply: Admin calls Survey, at \opt{elicit.survey.url},
+The rebuild happens during the apply: Admin calls Survey, at \opt{survey.url},
 presenting the service token (Chapter~\ref{sec:service-token}), unless
-\opt{elicit.survey.etl-build.enabled} turns the call off. The outcome is reported in the apply
+\opt{survey.etl-build.enabled} turns the call off. The outcome is reported in the apply
 result and never fails the apply. A site that restarts Survey after every apply, or runs it with
-\opt{elicit.etl.enabled}\val{=false}, can turn the call off; the reporting schema is then built
+\opt{survey.etl.enabled}\val{=false}, can turn the call off; the reporting schema is then built
 when Survey next starts.
 \end{elicitnote}
 
@@ -1859,21 +1859,21 @@ not identity: a subject's name and contact details are not in it.
 
 \subsubsection*{Connect as the reporting role}
 
-The role script creates \val{surveyreport_user} (Chapter~\ref{sec:database}) for exactly this.
+The role script creates \val{survey_db_report} (Chapter~\ref{sec:database}) for exactly this.
 Survey grants it read access to every reporting schema it builds, and, so that it can find
 them, to the two columns of \val{survey.surveys} that name each survey's schema. That grant is
 this statement, which Survey's migrations run for you:
 
 \begin{elicitsql}
 GRANT SELECT (survey_key, report_schema) ON survey.surveys
-   TO surveyreport_user;
+   TO survey_db_report;
 \end{elicitsql}
 
 Run it yourself, as the schema owner, if your report service connects as a role of its own
-rather than \val{surveyreport_user}. It is granted column by column, so the role still reads
+rather than \val{survey_db_report}. It is granted column by column, so the role still reads
 nothing else of the transactional schema.
 
-FHHS connects as \val{survey_user} instead, because it also reads the subject's details for the
+FHHS connects as \val{survey_db_user} instead, because it also reads the subject's details for the
 document it files elsewhere (Chapter~\ref{sec:fhhs}). A report that only reports needs no more
 than the reporting role.
 
@@ -1890,7 +1890,7 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 SURVEY_KEY = os.environ["SURVEY_KEY"]  # the survey's key, the same at every site
-DB = os.environ["REPORT_DB"]  # postgresql://surveyreport_user:...@db/survey
+DB = os.environ["REPORT_DB"]  # postgresql://survey_db_report:...@db/survey
 
 @app.post("/report")
 def report():
@@ -1994,7 +1994,7 @@ want a credential. The credential belongs to the site, so it is set in Survey's 
 keyed by the action's key, and never travels in a definition file:
 
 \begin{plaintable}{tab:psa-credentials}{Credentials for one post-survey action, on Survey}{@{}>{\raggedright\arraybackslash}p{0.47\linewidth} >{\raggedright\arraybackslash}p{0.47\linewidth}@{}}{\thead{Setting} & \thead{What it sends}}
-\optlit{elicit.post-survey-action."<key>".bearer-token} & \val{Authorization: Bearer <token>}, the token as given. Supply it as an environment variable or a secret, never in a file under version control. \\
+\optlit{survey.post-survey-action."<key>".bearer-token} & \val{Authorization: Bearer <token>}, the token as given. Supply it as an environment variable or a secret, never in a file under version control. \\
 \end{plaintable}
 
 \val{<key>} is the action's key, the second field of its record in the definition file and the
@@ -2020,11 +2020,11 @@ address that needs an External ID the subject does not have, or a placeholder it
 Never retried, because a retry cannot change the outcome. \\
 \end{plaintable}
 
-Every \opt{elicit.post-survey-action.retry.interval} (15 minutes unless changed), Survey calls
+Every \opt{survey.post-survey-action.retry.interval} (15 minutes unless changed), Survey calls
 each \val{CALL_FAILED} delivery again, until it is delivered or has had
-\opt{elicit.post-survey-action.retry.max-attempts} attempts (24, the first included). Each
+\opt{survey.post-survey-action.retry.max-attempts} attempts (24, the first included). Each
 retried delivery is claimed first, so several Survey instances never call it twice, and
-\opt{elicit.post-survey-action.retry.enabled} turns the schedule off (Table~\ref{tab:survey}).
+\opt{survey.post-survey-action.retry.enabled} turns the schedule off (Table~\ref{tab:survey}).
 
 \begin{elicitcaution}[Survey retries the call, not the service's work]
 Once a call is answered, what the service does next is its own. If it records its own progress
@@ -2113,7 +2113,7 @@ Bring the stack up as in Chapter~\ref{sec:compose}, then:
         it refuses report requests with \val{503} and that message.
   \item Map the site service \val{fhhs} on Survey and Admin, to the address at which each
         reaches FHHS (see \emph{The report addresses} below).
-  \item Apply \file{FHHS/family-history-survey.elicit} in Admin
+  \item Apply \file{FHHS/family-history-survey.esurvey} in Admin
         (Chapter~\ref{sec:definition}).
   \item FHHS becomes ready on its next readiness probe. Nothing needs restarting.
   \item Add the survey to your department on \ui{Departments} (Chapter~\ref{sec:definition}),
@@ -2136,7 +2136,7 @@ On a site installed as Chapter~\ref{sec:nocompose} describes, start the two serv
 
 \begin{elicitcmd}[fontsize = \footnotesize]
 docker run -d --name pedigree \
-  -e ELICIT_SERVICE_TOKEN='<service token>' \
+  -e SURVEY_SERVICE_TOKEN='<service token>' \
   elicitsoftware/pedigree:<version>
 \end{elicitcmd}
 
@@ -2149,15 +2149,15 @@ docker run -d --name pedigree \
 docker run -d --name fhhs \
   -e QUARKUS_DATASOURCE_JDBC_URL='jdbc:postgresql://db.example.org:5432/survey' \
   -e QUARKUS_DATASOURCE_OWNER_JDBC_URL='jdbc:postgresql://db.example.org:5432/survey' \
-  -e ELICIT_DB_PASSWORD='<survey_user password>' \
-  -e ELICIT_OWNER_DB_PASSWORD='<elicit_owner password>' \
-  -e ELICIT_SERVICE_TOKEN='<service token>' \
-  -e ELICIT_SERVICES_FHHS_URL='http://fhhs.internal:8080' \
+  -e SURVEY_DB_PASSWORD='<survey_db_user password>' \
+  -e SURVEY_OWNER_DB_PASSWORD='<survey_db_owner password>' \
+  -e SURVEY_SERVICE_TOKEN='<service token>' \
+  -e SURVEY_SERVICES_FHHS_URL='http://fhhs.internal:8080' \
   -e PEDIGREE_URL='http://pedigree.internal:8080/svg' \
   elicitsoftware/fhhs:<version>
 \end{elicitcmd}
 
-The service token is the value Survey and Admin hold. \opt{ELICIT_SERVICES_FHHS_URL} maps the
+The service token is the value Survey and Admin hold. \opt{SURVEY_SERVICES_FHHS_URL} maps the
 site service \val{fhhs} to FHHS's own address, because FHHS asks its report addresses for the
 reports when it builds the document it files. Map it on Survey and Admin too, each to the
 address at which it reaches FHHS (Section~\ref{sec:site-services}).
@@ -2187,19 +2187,19 @@ passwords (Appendix~\ref{sec:config}). Its own are these.
 \opt{pedigree.url} & --- & \chgset & Pedigree's drawing endpoint, for example
 \val{http://pedigree:8080/svg}. No value is shipped; the compose file sets it.
 Environment: \opt{PEDIGREE_URL}. \\
-\opt{elicit.service.token} & --- & \chgset & The site's service token, which FHHS requires on
+\opt{survey.service.token} & --- & \chgset & The site's service token, which FHHS requires on
 every path outside \opt{/q} and presents to Pedigree and to its own report addresses
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
-Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\optlit{elicit.services.fhhs.url} & --- & \chgset & FHHS's own address, for example
+Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
+\optlit{survey.services.fhhs.url} & --- & \chgset & FHHS's own address, for example
 \val{http://fhhs.internal:8080}, to which the survey's report addresses
 \val{\{service:fhhs\}/\ldots} resolve when FHHS builds the document it files
 (Section~\ref{sec:site-services}). No value is shipped; the compose file sets
-\val{http://fhhs:8080}. Environment: \opt{ELICIT_SERVICES_FHHS_URL}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & Origins of full report addresses FHHS
+\val{http://fhhs:8080}. Environment: \opt{SURVEY_SERVICES_FHHS_URL}. \\
+\opt{survey.service.trusted-origins} & --- & \chgmay & Origins of full report addresses FHHS
 may send the token to (Section~\ref{sec:service-token-origins}). The shipped definition names a
 site service and needs none. A comma-separated list. Environment:
-\opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
+\opt{SURVEY_SERVICE_TRUSTED_ORIGINS}. \\
 \opt{family.history.survey.key} & \val{5e91c606-59a1-450a-a8d7-2f1530ff472b} & \chgkeep & The
 key of the survey FHHS serves. It is the key in the shipped definition file, the same at every
 site. \\
@@ -2278,7 +2278,7 @@ body over 1~MB is refused with \val{413}.
 \val{GET /healthz} answers \val{{"status":"ok"}} when the service is up.
 
 Every request but \opt{/healthz} must carry the site's service token, which Pedigree reads
-from the environment variable \opt{ELICIT_SERVICE_TOKEN}; it has no other setting. Started
+from the environment variable \opt{SURVEY_SERVICE_TOKEN}; it has no other setting. Started
 without the variable, Pedigree answers \val{503} to every drawing request
 (Chapter~\ref{sec:service-token}).
 
@@ -2349,7 +2349,7 @@ would have answered:
   \item[On Survey,] every path under \opt{/api} except \opt{/api/pdf/download}, which a
         respondent's browser uses for \ui{Generate PDF}. The rest is how Admin asks Survey to
         build, rename and drop reporting schemas and to print the respondent report. Admin
-        reaches Survey at \opt{elicit.survey.url}, on the private network, not through the
+        reaches Survey at \opt{survey.url}, on the private network, not through the
         proxy.
   \item[On Survey and Admin,] every path under \opt{/q}: health, readiness and metrics
         (Section~\ref{sec:security-observability}).
@@ -2368,7 +2368,7 @@ have the proxy replace any \val{Forwarded} and \val{X-Forwarded-*} header
 a client sent rather than pass it on.
 
 Survey and Admin also check where the headers come from: each honors them only from the
-addresses in \opt{ELICIT_TRUSTED_PROXIES}, which by default are loopback and the private
+addresses in \opt{SURVEY_TRUSTED_PROXIES}, which by default are loopback and the private
 ranges. Set it on both to your reverse proxy's address or network, so that another machine on
 the private network cannot choose the address Admin builds its sign-in redirects with, or the
 client address either application logs.
@@ -2452,30 +2452,30 @@ protected as the provider is.
         on the provider's own page, so the client needs no other way of obtaining a token: turn
         off the grant that exchanges a user name and password directly, and every other flow
         the provider offers on the client.
-  \item \textbf{Require a second factor} for every account that holds \val{elicit_admin}, by
+  \item \textbf{Require a second factor} for every account that holds \val{survey_admin}, by
         whatever means the provider offers.
   \item \textbf{Limit failed sign-ins and keep a record.} Have the provider lock an account
         out after repeated failures, and record sign-ins and administrative changes where the
         people who run the site can read them.
   \item \textbf{Grant roles narrowly} (Table~\ref{tab:roles-oidc}). Most people who use the
-        console need \val{elicit_user} and the departments they work in, and see only those
+        console need \val{survey_user} and the departments they work in, and see only those
         departments' subjects.
-  \item \textbf{Keep \val{elicit_importer} for machines.} A machine client that imports
+  \item \textbf{Keep \val{survey_importer} for machines.} A machine client that imports
         subjects is a client of its own in the provider, with its own secret and that one
-        role. No person holds it, and the console no longer grants it to one: \val{elicit_admin}
-        and \val{elicit_user} do not imply it, and the registration API accepts no other role.
+        role. No person holds it, and the console no longer grants it to one: \val{survey_admin}
+        and \val{survey_user} do not imply it, and the registration API accepts no other role.
         Enter the client in the console as well, under \ui{Admin} $>$ \ui{Import Clients},
         with the name its tokens carry (for a Keycloak service account,
         \val{service-account-} followed by the client ID), and assign it the departments it
         registers into. The registration API answers 403 to a client with the role and no
-        active import client record, and to a token that carries \val{elicit_admin} or
-        \val{elicit_user} beside it.
+        active import client record, and to a token that carries \val{survey_admin} or
+        \val{survey_user} beside it.
   \item \textbf{Rename the seeded accounts} \val{admin} and \val{user}
         (Chapter~\ref{sec:firstsignin}).
   \item \textbf{Remove a person at the provider first.} When someone leaves, disable their
         account in the identity provider, then remove their departments in \ui{Users}.
   \item \textbf{Prefer roles from the provider.} Under
-        \opt{elicit.authorization.mode}\val{=DATABASE} the console also reads roles from its own
+        \opt{survey.authorization.mode}\val{=DATABASE} the console also reads roles from its own
         table, so whoever can write to the database can grant them.
 \end{itemize}
 
@@ -2522,7 +2522,7 @@ details Admin holds for each subject.
   \item \textbf{No address outside the application hosts.} The database answers Survey, Admin,
         FHHS and the people who administer it.
   \item \textbf{Each application connects as its own role} (Table~\ref{tab:roles}). A report
-        service of the site's own connects as \val{surveyreport_user}, which reads the reporting
+        service of the site's own connects as \val{survey_db_report}, which reads the reporting
         schemas, and never as the schema owner.
   \item \textbf{The schema owner's password is the most sensitive secret of the site.} Every
         module holds it, because every module runs its own migrations, and whoever has it can
@@ -2530,7 +2530,7 @@ details Admin holds for each subject.
   \item \textbf{No ElicitSurvey role is a superuser.} The schema owner owns the ElicitSurvey schemas and
         can create a schema in the ElicitSurvey database; it can do nothing else in the cluster
         (Chapter~\ref{sec:database}). Check it on a cluster an earlier release prepared:
-        \val{rolsuper} is false for \val{elicit_owner} and \val{dbowner} in \val{pg_roles}.
+        \val{rolsuper} is false for \val{survey_db_owner} and \val{dbowner} in \val{pg_roles}.
   \item \textbf{Backups are protected as the database is:} encrypted, and readable by the same
         few people.
 \end{itemize}
@@ -2651,7 +2651,7 @@ something the site does not run does not apply.
         Survey and Admin (Section~\ref{sec:security-exposure}).
   \item Nothing but the proxy reaches an application's port, and the proxy replaces forwarding
         headers sent by a client (Section~\ref{sec:security-exposure}).
-  \item \opt{ELICIT_TRUSTED_PROXIES} on Survey and Admin names the reverse proxy's address or
+  \item \opt{SURVEY_TRUSTED_PROXIES} on Survey and Admin names the reverse proxy's address or
         network (Section~\ref{sec:security-exposure}).
   \item The proxy limits the rate of requests from one client address
         (Section~\ref{sec:security-exposure}).
@@ -2679,11 +2679,11 @@ something the site does not run does not apply.
         (Section~\ref{sec:security-identity}).
   \item The console's client allows the authorization code flow only
         (Section~\ref{sec:security-identity}).
-  \item Every \val{elicit_admin} account has a second factor
+  \item Every \val{survey_admin} account has a second factor
         (Section~\ref{sec:security-identity}).
   \item The provider locks an account out after repeated failed sign-ins, and records
         sign-ins and administrative changes (Section~\ref{sec:security-identity}).
-  \item \val{elicit_importer} is held by a machine client only and with no other ElicitSurvey
+  \item \val{survey_importer} is held by a machine client only and with no other ElicitSurvey
         role, and that client has an import client record with only the departments it
         registers into
         (Section~\ref{sec:security-identity}).
@@ -2711,9 +2711,9 @@ something the site does not run does not apply.
   \item Every module holds the same service token, generated for this site; no module's log
         warns of the development value; and the site services mapped and the trusted origins
         name only services the site runs (Chapter~\ref{sec:service-token}).
-  \item Neither \val{elicit_owner} nor \val{dbowner} is a superuser
+  \item Neither \val{survey_db_owner} nor \val{dbowner} is a superuser
         (Section~\ref{sec:security-database}).
-  \item A report service of the site's own connects as \val{surveyreport_user}
+  \item A report service of the site's own connects as \val{survey_db_report}
         (Section~\ref{sec:security-database}).
   \item Backups are encrypted and access to them is restricted
         (Section~\ref{sec:security-database}).
@@ -2837,27 +2837,27 @@ or apply it again to build the schema (Chapter~\ref{sec:definition}). FHHS goes 
 next probe; nothing needs restarting. \\
 \addlinespace
 A module is not ready, and its \val{service-token} check gives the reason that
-\opt{ELICIT_SERVICE_TOKEN} is not set. Its protected paths answer \val{503}. & The module was
+\opt{SURVEY_SERVICE_TOKEN} is not set. Its protected paths answer \val{503}. & The module was
 started without the service token. & Give it the site's token and restart it
 (Chapter~\ref{sec:service-token}). \\
 \addlinespace
-A module exits at startup, and its log says \opt{ELICIT_SERVICE_TOKEN} is too short. & The
+A module exits at startup, and its log says \opt{SURVEY_SERVICE_TOKEN} is too short. & The
 token has fewer than 32 characters. & Generate one with \val{openssl rand -hex 32} and give
 it to every module. \\
 \addlinespace
 A module exits at startup, and its log says an entry of
-\opt{ELICIT_SERVICE_TRUSTED_ORIGINS} is not an origin. & The entry carries a path, a query or
+\opt{SURVEY_SERVICE_TRUSTED_ORIGINS} is not an origin. & The entry carries a path, a query or
 a user name, or lacks a scheme or a host. & Write it as scheme, host and port, such as
 \val{http://fhhs.internal:8080}. \\
 \addlinespace
 A report shows an error card, and the module's log, the console's apply or \ui{Connections}
 says a site service is not mapped. &
 The definition names \val{\{service:<name>\}} and that module has no
-\optlit{elicit.services.<name>.url}. & Set \val{ELICIT_SERVICES_<NAME>_URL} on the module named,
+\optlit{survey.services.<name>.url}. & Set \val{SURVEY_SERVICES_<NAME>_URL} on the module named,
 to the address at which it reaches the service (Section~\ref{sec:site-services}), and restart
 it. A post-survey action waiting for it is delivered on Survey's next retry. \\
 \addlinespace
-A module's log warns at every start that \opt{ELICIT_SERVICE_TOKEN} is the well-known
+A module's log warns at every start that \opt{SURVEY_SERVICE_TOKEN} is the well-known
 development value. & The module runs with the token the compose file ships. & Expected on an
 evaluation stack. On a site, generate a token of its own
 (Chapter~\ref{sec:service-token}). \\
@@ -3078,55 +3078,55 @@ it, so your site is overriding a value rather than a blank when it changes one.
 characters rather than only one the console issued, creating a respondent with no subject
 (Section~\ref{sec:security-access-codes}). Set \val{true} for a survey anyone may take; the
 compose file sets it for evaluation. \\
-\opt{elicit.etl.enabled} & \val{true} & \chgmay & Whether this instance builds the reporting
+\opt{survey.etl.enabled} & \val{true} & \chgmay & Whether this instance builds the reporting
 star schema of every installed survey at startup and updates it when a respondent finalizes.
 Set \val{false} only on an instance that merely renders surveys and that nothing reports
 on. \\
-\opt{elicit.etl.drop.enabled} & \val{false} & \chgmay & Whether \val{DELETE
+\opt{survey.etl.drop.enabled} & \val{false} & \chgmay & Whether \val{DELETE
 /api/etl/schema/<key>} may drop a survey's reporting schema. Leave it \val{false} at a site:
 the next build would regenerate the schema with new surrogate ids, which breaks any extract
 keyed on them. Only a database that holds no reporting anyone depends on turns it on. \\
-\opt{elicit.content.translations-ttl} & \val{PT5M} & \chgmay & How long a survey's content
+\opt{survey.content.translations-ttl} & \val{PT5M} & \chgmay & How long a survey's content
 translations are held in memory before being reloaded, as an ISO-8601 duration. A translation
 published through \emph{Apply Survey Definition} reaches respondents within this window without
 a restart. See Chapter~\ref{sec:i18n}. \\
-\opt{elicit.content.serve-stale-translations} & \val{false} & \chgmay & Whether to show a
+\opt{survey.content.serve-stale-translations} & \val{false} & \chgmay & Whether to show a
 translation whose base text has been edited since it was made. Left \val{false}, such a string
 falls back to the survey's base language, so every language asks the same question; set
 \val{true} only where continuity matters more than that. \\
-\opt{elicit.post-survey-action.retry.enabled} & \val{true} & \chgmay & Whether a post-survey
+\opt{survey.post-survey-action.retry.enabled} & \val{true} & \chgmay & Whether a post-survey
 action whose call failed is called again on a schedule. See Section~\ref{sec:psa}. \\
-\opt{elicit.post-survey-action.retry.interval} & \val{15m} & \chgmay & How often the retry
+\opt{survey.post-survey-action.retry.interval} & \val{15m} & \chgmay & How often the retry
 runs, as a duration (\val{15m}, \val{1h}). \\
-\opt{elicit.post-survey-action.retry.max-attempts} & \val{24} & \chgmay & How many attempts a
+\opt{survey.post-survey-action.retry.max-attempts} & \val{24} & \chgmay & How many attempts a
 delivery gets, the first call included, before Survey stops retrying it. \\
-\opt{elicit.diagnostics.startup.enabled} & \val{true} & \chgmay & Whether the startup
+\opt{survey.diagnostics.startup.enabled} & \val{true} & \chgmay & Whether the startup
 diagnostics report is written to the log. \\
-\opt{elicit.diagnostics.startup.delay} & \val{10s} & \chgmay & How long after startup that
+\opt{survey.diagnostics.startup.delay} & \val{10s} & \chgmay & How long after startup that
 report is written. \\
 \opt{build.timestamp} & build & \chgkeep & Stamped into the image by the build. \\
 \end{settings}
 
 A post-survey action's credential is set per action, under a name that holds the action's key:
-\optlit{elicit.post-survey-action."<key>".bearer-token} (Section~\ref{sec:psa}). It is a
+\optlit{survey.post-survey-action."<key>".bearer-token} (Section~\ref{sec:psa}). It is a
 secret and has no default.
 
-A site service a definition names is mapped per name, \optlit{elicit.services.<name>.url}
-(environment \val{ELICIT_SERVICES_<NAME>_URL}; Section~\ref{sec:site-services}), on Survey for
+A site service a definition names is mapped per name, \optlit{survey.services.<name>.url}
+(environment \val{SURVEY_SERVICES_<NAME>_URL}; Section~\ref{sec:site-services}), on Survey for
 its reports and post-survey actions and on Admin for its reports. It has no default; the
 compose file maps \val{fhhs} to \val{http://fhhs:8080}.
 
 \begin{settings}{tab:survey-token}{Survey: the service token}
-\opt{elicit.service.token} & --- & \chgset & The site's service token: the secret every module
+\opt{survey.service.token} & --- & \chgset & The site's service token: the secret every module
 presents when it calls another, and that Survey requires on \opt{/api}
 (Chapter~\ref{sec:service-token}). At least 32 characters; no value is shipped. A secret.
-Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report and
+Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
+\opt{survey.service.trusted-origins} & --- & \chgmay & The origins of full report and
 post-survey action addresses Survey may send the service token to: a comma-separated list such
 as \val{http://reports.internal:8080}. A site service the site maps needs no entry
 (Section~\ref{sec:site-services}). Unset, Survey sends the token to mapped site services only
 (Section~\ref{sec:service-token-origins}). Environment:
-\opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
+\opt{SURVEY_SERVICE_TRUSTED_ORIGINS}. \\
 \end{settings}
 
 \begin{settings}{tab:survey-db}{Survey: database}
@@ -3137,18 +3137,18 @@ migrations are written against. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} plus the
 parameters below & \chgset & The application connection. The host names the compose
 service. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgset & The role Survey connects
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgset & The role Survey connects
 as. FHHS connects as the same role. \\
 \opt{quarkus.datasource.password} & none & \chgset & No value is shipped. Environment:
-\opt{ELICIT_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
+\opt{SURVEY_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
 \opt{quarkus.datasource.jdbc.min-size} & \val{5} & \chgmay & \\
 \opt{quarkus.datasource.jdbc.max-size} & \val{20} & \chgmay & \\
 \opt{quarkus.datasource.jdbc.leak-detection-interval} & \val{10m} & \chgmay & \\
 \opt{quarkus.datasource.owner.jdbc.url} & as above & \chgset & The migrating connection, as
 which Survey's Flyway migrations run. \\
-\opt{quarkus.datasource.owner.username} & \val{elicit_owner} & \chgkeep & The schema owner. \\
+\opt{quarkus.datasource.owner.username} & \val{survey_db_owner} & \chgkeep & The schema owner. \\
 \opt{quarkus.datasource.owner.password} & none & \chgset & No value is shipped.
-Environment: \opt{ELICIT_OWNER_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
+Environment: \opt{SURVEY_OWNER_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
 \end{settings}
 
 The shipped connection URLs carry four parameters that the host and database name above
@@ -3181,7 +3181,7 @@ sent. \\
 addresses whose forwarding headers Survey honors; from any other address they are
 ignored. The default is \val{127.0.0.1}, \val{::1}, \val{10.0.0.0/8}, \val{172.16.0.0/12},
 \val{192.168.0.0/16} and \val{fc00::/7}. Narrow it to your reverse proxy's address or
-network, comma-separated. Environment: \opt{ELICIT_TRUSTED_PROXIES}. \\
+network, comma-separated. Environment: \opt{SURVEY_TRUSTED_PROXIES}. \\
 \opt{quarkus.http.cors.origins} & \val{http://localhost:8080} & \chgmay & Survey is served
 same-origin to its own interface, so a site normally needs nothing here. Environment:
 \opt{CORS_ORIGINS}. \\
@@ -3250,7 +3250,7 @@ description recorded alongside it. \\
 \end{settings}
 
 \begin{settings}{tab:survey-obs}{Survey: health, metrics, traces and logs}
-\opt{quarkus.application.name} & \val{elicit-survey} & \chgkeep & The name this instance
+\opt{quarkus.application.name} & \val{survey} & \chgkeep & The name this instance
 reports in metrics and traces. \\
 \opt{quarkus.smallrye-health.root-path} & \val{/q/health} & \chgkeep & Gives
 \opt{/q/health/ready} and \opt{/q/health/live}, for your container platform's probes: have the
@@ -3276,28 +3276,28 @@ invitation links and query strings, so it holds no access codes
 \subsection{Admin}
 
 \begin{settings}{tab:admin}{Admin: the console}
-\opt{elicit.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
+\opt{survey.authorization.mode} & \val{OIDC} & \chgmay & \val{DATABASE} also consults
 \val{survey.user_roles} and shows the role-assignment section of the user editor. It does not
-disable OIDC. Environment: \opt{ELICIT_AUTHORIZATION}. \\
-\opt{elicit.auth.header} & --- & \chgmay & For a console behind a gatekeeper of the site's own (an
+disable OIDC. Environment: \opt{SURVEY_AUTHORIZATION}. \\
+\opt{survey.auth.header} & --- & \chgmay & For a console behind a gatekeeper of the site's own (an
 identity-aware proxy, htaccess, LDAP, an OIDC proxy): the header it sets to the signed-in
 username, such as \val{X-Forwarded-User}. Set, OIDC is not used, the header is believed only from
-\opt{ELICIT_TRUSTED_PROXIES}, which must then name the gatekeeper alone, and roles come from
-\val{survey.user_roles} with \opt{ELICIT_AUTHORIZATION} at \val{DATABASE}. Import clients cannot
-authenticate while it is set. Environment: \opt{ELICIT_AUTH_HEADER}. \\
-\opt{elicit.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address
+\opt{SURVEY_TRUSTED_PROXIES}, which must then name the gatekeeper alone, and roles come from
+\val{survey.user_roles} with \opt{SURVEY_AUTHORIZATION} at \val{DATABASE}. Import clients cannot
+authenticate while it is set. Environment: \opt{SURVEY_AUTH_HEADER}. \\
+\opt{survey.auth.logout-url} & --- & \chgmay & Behind that gatekeeper, its own sign-out address
 (\val{/oauth2/sign_out} for oauth2-proxy), which \ui{Logout} sends the browser to. Unset, \ui{Logout}
 marks the browser signed out and the console ignores the header there until the person chooses
 \ui{Sign in again}; a basic-authentication gatekeeper's own sign-in is not ended either way.
-Environment: \opt{ELICIT_AUTH_LOGOUT_URL}. \\
-\opt{elicit.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
+Environment: \opt{SURVEY_AUTH_LOGOUT_URL}. \\
+\opt{survey.participation.small-cell} & \val{5} & \chgmay & On the Participation page and in its
 CSV and PDF, a count from 1 to one below this value is shown as ``< \textit{k}'' (\textit{k} being this value) and the rates built on it
 are withheld, so that a narrow filter cannot single out a respondent. \val{1} turns suppression
-off. Environment: \opt{ELICIT_PARTICIPATION_SMALL_CELL}. \\
-\opt{elicit.participation.stalled-days} & \val{14} & \chgmay & On the Participation page and in its
+off. Environment: \opt{SURVEY_PARTICIPATION_SMALL_CELL}. \\
+\opt{survey.participation.stalled-days} & \val{14} & \chgmay & On the Participation page and in its
 exports, a respondent in progress who has not opened a page or saved an answer for this many days
-is counted as stalled. Environment: \opt{ELICIT_PARTICIPATION_STALLED_DAYS}. \\
-\opt{elicit.debug.reveal-tokens} & \val{false} & \chgkeep & Shows OIDC and bearer tokens
+is counted as stalled. Environment: \opt{SURVEY_PARTICIPATION_STALLED_DAYS}. \\
+\opt{survey.debug.reveal-tokens} & \val{false} & \chgkeep & Shows OIDC and bearer tokens
 unmasked on the diagnostics screen, in development mode only: a released image ignores it, and
 \ui{System} says so when it is set. This concerns identity tokens, not respondent access
 codes. \\
@@ -3309,21 +3309,21 @@ offer it. \\
 \end{settings}
 
 \begin{settings}{tab:admin-token}{Admin: Survey and the service token}
-\opt{elicit.survey.url} & \val{http://survey:8080} & \chgset & Where Survey is, for the
+\opt{survey.url} & \val{http://survey:8080} & \chgset & Where Survey is, for the
 reporting-schema rebuild after a definition is applied and for the respondent reports Admin
 prints. The default is the compose service
-name. Admin sends the service token to this address. Environment: \opt{ELICIT_SURVEY_URL}. \\
-\opt{elicit.survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
-rebuild at all. Environment: \opt{ELICIT_SURVEY_ETL_BUILD_ENABLED}. \\
-\opt{elicit.service.token} & --- & \chgset & The site's service token, which Admin presents to
+name. Admin sends the service token to this address. Environment: \opt{SURVEY_URL}. \\
+\opt{survey.etl-build.enabled} & \val{true} & \chgmay & Whether to ask Survey for that
+rebuild at all. Environment: \opt{SURVEY_ETL_BUILD_ENABLED}. \\
+\opt{survey.service.token} & --- & \chgset & The site's service token, which Admin presents to
 Survey and to report services it maps or trusts (Chapter~\ref{sec:service-token}). At least
-32 characters; no value is shipped. A secret. Environment: \opt{ELICIT_SERVICE_TOKEN}. \\
-\opt{elicit.service.trusted-origins} & --- & \chgmay & The origins of full report addresses
+32 characters; no value is shipped. A secret. Environment: \opt{SURVEY_SERVICE_TOKEN}. \\
+\opt{survey.service.trusted-origins} & --- & \chgmay & The origins of full report addresses
 Admin may send the service token to, besides Survey's: a comma-separated list such as
 \val{http://reports.internal:8080}. A site service the site maps needs no entry
 (Section~\ref{sec:site-services}). Unset, Admin sends the token to Survey and to mapped site
 services only (Section~\ref{sec:service-token-origins}). Environment:
-\opt{ELICIT_SERVICE_TRUSTED_ORIGINS}. \\
+\opt{SURVEY_SERVICE_TRUSTED_ORIGINS}. \\
 \end{settings}
 
 \begin{settings}{tab:admin-db}{Admin: database}
@@ -3334,18 +3334,18 @@ migrations are written against. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} plus the
 parameters given under Table~\ref{tab:survey-db} & \chgset & The application connection. The
 host names the compose service. \\
-\opt{quarkus.datasource.username} & \val{surveyadmin_user} & \chgset & The role Admin
+\opt{quarkus.datasource.username} & \val{survey_db_admin} & \chgset & The role Admin
 connects as. \\
 \opt{quarkus.datasource.password} & none & \chgset & No value is shipped. Environment:
-\opt{ELICIT_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
+\opt{SURVEY_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
 \opt{quarkus.datasource.jdbc.min-size} & \val{5} & \chgmay & \\
 \opt{quarkus.datasource.jdbc.max-size} & \val{20} & \chgmay & \\
 \opt{quarkus.datasource.jdbc.leak-detection-interval} & \val{10m} & \chgmay & \\
 \opt{quarkus.datasource.owner.jdbc.url} & as above & \chgset & The migrating connection, as
 which Admin's Flyway migrations run. \\
-\opt{quarkus.datasource.owner.username} & \val{elicit_owner} & \chgkeep & The schema owner. \\
+\opt{quarkus.datasource.owner.username} & \val{survey_db_owner} & \chgkeep & The schema owner. \\
 \opt{quarkus.datasource.owner.password} & none & \chgset & No value is shipped.
-Environment: \opt{ELICIT_OWNER_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
+Environment: \opt{SURVEY_OWNER_DB_PASSWORD}. See Chapter~\ref{sec:secrets}. \\
 \end{settings}
 
 Keep the connection parameters on both of Admin's URLs too; they are described under
@@ -3356,7 +3356,7 @@ Table~\ref{tab:survey-db}.
 \chgset & Your provider's issuer address: \val{https} on a real site
 (Section~\ref{sec:security-transport}). It must resolve to the same provider from the
 browser and from inside the container. \\
-\opt{quarkus.oidc.client-id} & \val{elicit-admin} & \chgmay & \\
+\opt{quarkus.oidc.client-id} & \val{survey-admin} & \chgmay & \\
 \opt{quarkus.oidc.credentials.secret} & \opt{OIDC_CLIENT_SECRET} & \chgset & The
 client secret. \\
 \opt{quarkus.oidc.application-type} & \val{hybrid} & \chgkeep & Accepts browser sign-ins and
@@ -3374,7 +3374,7 @@ network the site does not control; invitations carry access codes
 (Section~\ref{sec:security-transport}). \val{false} suits the bundled mail catcher. \\
 \opt{quarkus.mailer.username} & --- & \chgmay & With
 \opt{quarkus.mailer.password} if your relay authenticates. \\
-\opt{elicit.mailer.send-timeout-seconds} & \val{30} & \chgmay & How long a single message
+\opt{survey.mailer.send-timeout-seconds} & \val{30} & \chgmay & How long a single message
 send may take before it is abandoned. \\
 \opt{quarkus.mailer.mock} & --- & \chgkeep & When true, messages are logged instead of sent.
 Set by Quarkus itself in the development and test profiles; never set it on a site. \\
@@ -3394,7 +3394,7 @@ sent. \\
 addresses whose forwarding headers Admin honors; from any other address they are
 ignored. The default is \val{127.0.0.1}, \val{::1}, \val{10.0.0.0/8}, \val{172.16.0.0/12},
 \val{192.168.0.0/16} and \val{fc00::/7}. Narrow it to your reverse proxy's address or
-network, comma-separated. Environment: \opt{ELICIT_TRUSTED_PROXIES}. \\
+network, comma-separated. Environment: \opt{SURVEY_TRUSTED_PROXIES}. \\
 \opt{quarkus.http.cors.origins} & empty & \chgmay & Admin lists allowed origins explicitly. It
 is served same-origin to its own interface, so a site normally needs nothing here. Environment:
 \opt{CORS_ALLOWED_ORIGINS}. \\
@@ -3458,7 +3458,7 @@ start without a manual repair. \\
 \end{settings}
 
 \begin{settings}{tab:admin-obs}{Admin: health, metrics, traces and logs}
-\opt{quarkus.application.name} & \val{elicit-admin} & \chgkeep & The name this instance
+\opt{quarkus.application.name} & \val{survey-admin} & \chgkeep & The name this instance
 reports in metrics and traces. \\
 \opt{quarkus.smallrye-health.root-path} & \val{/q/health} & \chgkeep & Gives
 \opt{/q/health/ready} and \opt{/q/health/live}. They answer without a sign-in, for
@@ -3474,7 +3474,7 @@ trace. On a busy site, \val{parentbased_traceidratio} with a ratio keeps a share
 carry request addresses, so send them only to a collector the site protects
 (Section~\ref{sec:security-observability}). \\
 \opt{quarkus.log.level} & \val{WARN} & \chgmay & Environment: \opt{LOG_LEVEL}. \\
-\opt{quarkus.log.category."com.elicitsoftware".level} & \val{INFO} & \chgmay & Environment: \opt{ELICIT_LOG_LEVEL}. \\
+\opt{quarkus.log.category."com.elicitsoftware".level} & \val{INFO} & \chgmay & Environment: \opt{SURVEY_LOG_LEVEL}. \\
 \opt{quarkus.http.access-log.enabled} & \val{true} & \chgmay & Whether each request is
 written to the access log (Section~\ref{sec:security-observability}). \\
 \opt{quarkus.hibernate-orm.statistics} & \val{true} & \chgmay & Useful, and not free. \\

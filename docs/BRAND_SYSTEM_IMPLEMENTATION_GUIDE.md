@@ -609,7 +609,7 @@ services:
       # - ./test-partial-brand/:/brand:ro
     environment:
       TZ: America/Detroit
-      quarkus.mailer.from: elicit@localhost
+      quarkus.mailer.from: survey@localhost
       quarkus.mailer.host: mailpit
       quarkus.mailer.port: 1025
       quarkus.mailer.tls: false

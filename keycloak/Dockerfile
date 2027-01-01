@@ -6,7 +6,7 @@
 # Published by .github/workflows/release.yml on each release tag, under the platform's version
 # (the same number as every other ElicitSurvey image), after keycloak/smoke.sh passes. Locally,
 # ../buildDockerImages.sh Keycloak (or ./buildDockerImage.sh here) builds and smoke-tests it as
-# `latest`, which the stack runs with ELICIT_TAG=latest.
+# `latest`, which the stack runs with RELEASE_TAG=latest.
 #
 # The realm is imported on first start; a realm that already exists is left alone.
 FROM quay.io/keycloak/keycloak:26.8.3

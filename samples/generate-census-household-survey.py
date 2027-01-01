@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Census Household Survey .elicit definition.
+"""Generate the Census Household Survey .esurvey definition.
 
 Emits ELICIT_SURVEY_EXPORT_V1 (pipe-delimited, see Admin SurveyDefinitionExportService).
 Element keys are uuid5 so regenerating produces a byte-identical file.

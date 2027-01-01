@@ -27,7 +27,7 @@ paths:
   publishes `elicitsoftware/elicit_keycloak` (the `keycloak/` Dockerfile, the realm built in, which
   `docker-compose.yml` runs) on a `v*` tag, or by hand for an existing tag, and attaches to the
   GitHub release the files an evaluation needs (UC-007 BR-007): `docker-compose.yml` (refused
-  unless its `ELICIT_TAG` default is the release), FHHS's `family-history-survey.elicit` at the
+  unless its `RELEASE_TAG` default is the release), FHHS's `family-history-survey.esurvey` at the
   tag, the census template and the installation manual built at the tag. A release that does not
   exist yet is created from `docs/release-notes/<version>.md`. The README links to those assets
   (`releases/download/v<version>/` while the default is a pre-release, `releases/latest/download/`

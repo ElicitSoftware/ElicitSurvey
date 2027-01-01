@@ -38,7 +38,7 @@ token=$(curl -fsS "$base/realms/master/protocol/openid-connect/token" \
   python3 -I -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
 
 status=0
-for client in elicit-admin elicit-author; do
+for client in survey-admin survey-author; do
   found=$(curl -fsS -H "Authorization: Bearer $token" \
     "$base/admin/realms/esurvey/clients?clientId=$client" |
     python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)))')

@@ -95,7 +95,7 @@ suite exercises both halves separately:
 
 1. **The survey must publish the language.** The author declares the published set in Author
    (UC-044) and translates the content (UC-043, UC-045, UC-046); both the set and every translation
-   travel inside the one `.elicit` file. There is no per-site export — one revision is one file
+   travel inside the one `.esurvey` file. There is no per-site export — one revision is one file
    (UC-044 BR-003).
 2. **The site must offer the language for its own screens.** The images carry English only; every
    other language is a `translations_<tag>.properties` file read from the translations mount at
@@ -123,7 +123,7 @@ the rest skipped so the report shows where the theory broke. Every persona visit
 site's administrator, every respondent login) runs in a fresh browser context — which matters more
 here than in `../e2e_multisite`, because the chosen language lives in the browser session.
 
-1. USA's author **imports** this directory's `census-household-survey.elicit` into Author (UC-005)
+1. USA's author **imports** this directory's `census-household-survey.esurvey` into Author (UC-005)
    and **fixes it**. That file is the sample of the same name with one deliberate fault (see "The
    definition the master imports" below): the `SHOW` rule that reveals the Rent details section
    points at a section the respondent has already passed. The import succeeds — an import is a load,
@@ -173,7 +173,7 @@ here than in `../e2e_multisite`, because the chosen language lives in the browse
     dependent lines byte for byte.
 17. **Mexico applies a second survey.** FHHS has been running at Mexico since the stack came up,
     not-ready because the Family History Survey is not there (FHHS UC-005; the probe names the
-    import to perform). Mexico's console applies `../FHHS/family-history-survey.elicit`; FHHS
+    import to perform). Mexico's console applies `../FHHS/family-history-survey.esurvey`; FHHS
     goes ready by itself on its next probe, and Export Survey Definition at Mexico lists both
     surveys with distinct reporting schemas (`report_census_household_survey`,
     `report_family_history_survey` — Survey UC-008, Admin UC-030), while USA and Arabia still list
@@ -189,7 +189,7 @@ here than in `../e2e_multisite`, because the chosen language lives in the browse
 
 ## The definition the master imports
 
-`census-household-survey.elicit` here is a copy of the census sample as
+`census-household-survey.esurvey` here is a copy of the census sample as
 `../samples/generate-census-household-survey.py` writes it, keys and all (`../samples` keeps only
 its keyless template) — the
 demonstration survey that exercises every question type and every rule the engine supports — with
@@ -208,7 +208,7 @@ re-apply the fault to the
 `relationships` record with id 3 (the recipe is in the file's own header comment). Then
 
 ```bash
-../samples/validate-elicit.py census-household-survey.elicit
+../samples/validate-elicit.py census-household-survey.esurvey
 ```
 
 which replays Author's own checks and must report **exactly one** error, the backwards rule.
@@ -230,8 +230,8 @@ fixture has not kept up with.
 Two tools regenerate and check it:
 
 ```sh
-../samples/generate-census-household-survey.py /tmp/census.elicit
-src/test/resources/fixtures/list-translatable-strings.py /tmp/census.elicit
+../samples/generate-census-household-survey.py /tmp/census.esurvey
+src/test/resources/fixtures/list-translatable-strings.py /tmp/census.esurvey
 src/test/resources/fixtures/make-translations.py <keys.json> <out.json>
 ```
 
@@ -248,10 +248,10 @@ navigation captions a respondent's `SectionPage` needs come from.
 
 - Docker Desktop, and the `survey`, `admin`, `fhhs`, `pedigree`, `author` and `elicit_db` images
   built from the umbrella root (`../buildDockerImages.sh Survey Admin FHHS Pedigree Author
-  elicit_db`). The stacks run every ElicitSurvey image at `ELICIT_TAG`, which defaults to `latest`,
+  elicit_db`). The stacks run every ElicitSurvey image at `RELEASE_TAG`, which defaults to `latest`,
   the local builds. FHHS and
   Pedigree run at Mexico only, for phases 17-19.
-- `../FHHS/family-history-survey.elicit`: the second survey phase 17 applies
+- `../FHHS/family-history-survey.esurvey`: the second survey phase 17 applies
   (`-Dfhhs.definition=` names another file).
 - The umbrella's `../elicit-brand`, realm (`../keycloak`) and authoring database script
   (`../db-init`).
@@ -288,7 +288,7 @@ A whole run takes about fifteen minutes: five to initialize three databases from
 nine for the journey itself (16 phases, three full walks of a twenty-six-question survey plus six
 partial ones, in three languages).
 
-Exported `.elicit` files, the hand-off documents and their filled copies land in
+Exported `.esurvey` files, the hand-off documents and their filled copies land in
 `target/exports/<timestamp>/`; a failing phase writes `target/failure-<time>.png`.
 
 Base URLs can be overridden with `-Dusa.survey.baseUrl=…`, `-Dusa.admin.baseUrl`,
@@ -477,7 +477,7 @@ and application badge from, and a `file://` page would have proved nothing about
 - `mexico/mexico_brand/`, `arabia/arabia_brand/` — each site's brand mount, beside the compose
   file that mounts it. Source artwork is `images/flag.svg`; the PNGs and the `.ico` beside it are
   generated by `./make-brand-images.py`. USA mounts `../elicit-brand` unchanged.
-- `census-household-survey.elicit` — the definition phase 1 imports: the census sample
+- `census-household-survey.esurvey` — the definition phase 1 imports: the census sample
   with one deliberately broken rule (see "The definition the master imports").
 - `pom.xml` — borrows the page objects of `../e2e-tests` by source (build-helper) and runs only
   `**/multilingual/*E2ETest.java`; the PostgreSQL driver is there for phase 19's look at the two
@@ -559,9 +559,9 @@ mounts a set without one, for a language that is not, would be.
 - `dim_step.value` and `dim_section.value` are unique within one survey's reporting schema, so
   two surveys may share a step or section dimension name. Revisions of one survey are fine,
   since dimension rows are keyed by the durable step/section id.
-- All three sites must share the same `.elicit` lineage: element keys and versions are what the
+- All three sites must share the same `.esurvey` lineage: element keys and versions are what the
   respondent import resolves.
-- The three Survey containers run with `elicit.content.translations-ttl: PT5S`. A site holds a
+- The three Survey containers run with `survey.content.translations-ttl: PT5S`. A site holds a
   survey's translations for five minutes by default before reloading them, so an Admin apply
   "surfaces within this window without a restart" — which also means a respondent who logs in
   seconds after an apply reads the **base language** for every string whose translation changed in

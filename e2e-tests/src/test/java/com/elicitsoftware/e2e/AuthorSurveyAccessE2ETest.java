@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Per-survey access in Author, across two accounts (Author #96, #201): a survey one author creates
  * is hidden from a second until an author administrator grants it, and then opens for them.
  *
- * <p>The realm's {@code author} holds {@code elicit_author}; its {@code admin} holds both
- * {@code elicit_author} and {@code elicit_author_admin}, so it plays the second author and the
+ * <p>The realm's {@code author} holds {@code survey_author}; its {@code admin} holds both
+ * {@code survey_author} and {@code survey_author_admin}, so it plays the second author and the
  * author administrator. Both are added to Author's users when they sign in (UC-055 A1). Every run
  * creates a survey with a unique name and leaves it behind, as {@link AuthorToRespondentE2ETest}
  * does.</p>

@@ -16,15 +16,15 @@ GRANT CONNECT ON DATABASE author TO dbuser;
 GRANT USAGE, CREATE ON SCHEMA public TO dbowner;
 GRANT USAGE ON SCHEMA public TO dbuser;
 
-CREATE SCHEMA survey AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA survey TO survey_user;
-GRANT USAGE ON SCHEMA survey TO surveyadmin_user;
-GRANT USAGE ON SCHEMA survey TO surveyreport_user;
+CREATE SCHEMA survey AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA survey TO survey_db_user;
+GRANT USAGE ON SCHEMA survey TO survey_db_admin;
+GRANT USAGE ON SCHEMA survey TO survey_db_report;
 
-CREATE SCHEMA surveyreport AUTHORIZATION elicit_owner;
-GRANT USAGE ON SCHEMA surveyreport TO surveyreport_user;
-GRANT USAGE ON SCHEMA surveyreport TO surveyadmin_user;
-GRANT USAGE ON SCHEMA surveyreport TO survey_user;
+CREATE SCHEMA surveyreport AUTHORIZATION survey_db_owner;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_report;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_admin;
+GRANT USAGE ON SCHEMA surveyreport TO survey_db_user;
 
 GRANT USAGE, CREATE ON SCHEMA surveyreport TO dbowner;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA surveyreport TO dbowner;

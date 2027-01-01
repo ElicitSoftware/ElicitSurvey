@@ -55,7 +55,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 /**
  * The multilingual multi-site theory, end to end.
  *
- * <p>An English master (USA) imports this directory's {@code census-household-survey.elicit} -- the
+ * <p>An English master (USA) imports this directory's {@code census-household-survey.esurvey} -- the
  * sample of the same name with one deliberately broken rule -- into Author, fixes that rule in the
  * designer, declares Latin American Spanish and Arabic as the languages the survey is published in,
  * translates it through the hand-off file, and exports one definition. That one file is applied at
@@ -98,7 +98,7 @@ class CensusMultilingualE2ETest extends MultilingualTestBase {
      * Spanish chrome (Survey UC-009 content fallback).
      */
     private static final Path FHHS_DEFINITION = Path.of(System.getProperty("fhhs.definition",
-            "../FHHS/family-history-survey.elicit"));
+            "../FHHS/family-history-survey.esurvey"));
     private static final String FHHS_NAME = "Family History Survey";
     /** The Family History Survey's welcome heading, English at every site: it publishes no translation. */
     private static final String FHHS_WELCOME = "Welcome to the Family Cancer History Survey!";
@@ -106,7 +106,7 @@ class CensusMultilingualE2ETest extends MultilingualTestBase {
     private static final String FHHS_SCHEMA = "report_family_history_survey";
 
     private static final Path DEFINITION = Path.of(System.getProperty("census.definition",
-            "census-household-survey.elicit"));
+            "census-household-survey.esurvey"));
 
     private static final String SPANISH = "es-419";
     private static final String ARABIC = "ar";
@@ -202,7 +202,7 @@ class CensusMultilingualE2ETest extends MultilingualTestBase {
      * Author, and Author will not call it ready.
      *
      * <p>The copy in this directory carries one deliberate fault (see the note at the top of
-     * {@code census-household-survey.elicit}): the SHOW rule that should reveal the Rent details
+     * {@code census-household-survey.esurvey}): the SHOW rule that should reveal the Rent details
      * section points at the About you section of step 2 instead, one the respondent has already
      * passed. An import is a load, not a review -- it succeeds -- and the editor is where the survey
      * is judged: validation reports the rule as pointing backwards (UC-033 A3), the designer draws

@@ -44,7 +44,7 @@
 **Trigger:** An application's readiness endpoint reports a failing check named `service-token` (step 3)  
 **Flow:**
 
-1. The manual states that an application started without the service token starts, reports not ready with the reason "ELICIT_SERVICE_TOKEN is not set", and answers `503` on the paths it serves for other modules.
+1. The manual states that an application started without the service token starts, reports not ready with the reason "SURVEY_SERVICE_TOKEN is not set", and answers `503` on the paths it serves for other modules.
 2. The operator supplies the token and restarts the application (UC-023 A1).
 3. Use case continues at step 3.
 

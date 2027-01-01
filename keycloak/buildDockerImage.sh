@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds elicitsoftware/elicit_keycloak:latest, the development and evaluation Keycloak with
 # esurvey-realm.json built in, and smoke-tests it. docker-compose.yml runs this image at
-# ELICIT_TAG, so with ELICIT_TAG=latest the local stack signs in against this build. Run by
+# RELEASE_TAG, so with RELEASE_TAG=latest the local stack signs in against this build. Run by
 # ../buildDockerImages.sh (target Keycloak); the published image comes from
 # .github/workflows/release.yml.
 set -euo pipefail

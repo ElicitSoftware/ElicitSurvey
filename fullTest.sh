@@ -7,14 +7,14 @@
 #   SKIP_BUILD=1 ./fullTest.sh reuse the images already built
 #
 # Greenfield: resetDatabase.sh V3, then e2e-tests, which creates a department and
-# imports FHHS/family-history-survey.elicit. Brownfield: resetDatabase.sh V2, Survey
+# imports FHHS/family-history-survey.esurvey. Brownfield: resetDatabase.sh V2, Survey
 # restarted as deploy.sh does, then e2e-tests against the upgraded V2 database. Each
 # prints the surveys, their report schemas and the Family History Survey's dim_step
 # count to test-logs/db-*.log, and fails if the schema owner or its group is a superuser. The multi-site suites bring up and take down stacks of
 # their own on the same ports, so this script stops the umbrella stack first.
 set -uo pipefail
 # The compose file defaults to the published release; this run tests the images just built.
-export ELICIT_TAG="${ELICIT_TAG:-latest}"
+export RELEASE_TAG="${RELEASE_TAG:-latest}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 LOGS="$ROOT/test-logs"
@@ -44,8 +44,8 @@ db_report() {
 owner_not_superuser() {
     local supers
     supers=$(docker compose exec -T db psql -U survey -d survey -At \
-        -c "select rolname from pg_roles where rolsuper and rolname in ('elicit_owner', 'dbowner');" 2>&1)
-    echo "superusers among elicit_owner, dbowner: [${supers}]" >> "$LOGS/db-$1.log"
+        -c "select rolname from pg_roles where rolsuper and rolname in ('survey_db_owner', 'dbowner');" 2>&1)
+    echo "superusers among survey_db_owner, dbowner: [${supers}]" >> "$LOGS/db-$1.log"
     [ -z "$supers" ]
 }
 

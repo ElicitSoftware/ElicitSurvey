@@ -20,35 +20,35 @@ Refer to the Quarkus.io documentation for explanations of properties (https://qu
 
 Four settings have no usable default from 3.0.0 and must be set by every deployment:
 
-- **Database passwords.** Survey and FHHS ship without them. Set `ELICIT_DB_PASSWORD` and
-  `ELICIT_OWNER_DB_PASSWORD` (or `quarkus.datasource.password` and
+- **Database passwords.** Survey and FHHS ship without them. Set `SURVEY_DB_PASSWORD` and
+  `SURVEY_OWNER_DB_PASSWORD` (or `quarkus.datasource.password` and
   `quarkus.datasource.owner.password`). A module started without them logs
   `no password was provided`, retries for about eight minutes and exits.
 - **Survey's address for Admin.** Admin calls Survey to build reporting schemas and print the
-  built-in respondent summary. Set `elicit.survey.url` to an address Admin can reach; the default,
+  built-in respondent summary. Set `survey.url` to an address Admin can reach; the default,
   `http://survey:8080`, resolves only inside docker compose. Those `/api` paths on Survey are for
   Admin only, so do not publish them: a public Survey host should refuse every `/api` path except
   `/api/pdf/download`.
 - **The service token.** Survey, Admin, FHHS and Pedigree authenticate their calls to each other
   with one secret, the same value on every module of a deployment. Generate it once
-  (`openssl rand -hex 32`) and set `ELICIT_SERVICE_TOKEN` on all four (`elicit.service.token` in
+  (`openssl rand -hex 32`) and set `SURVEY_SERVICE_TOKEN` on all four (`survey.service.token` in
   the Java modules; Pedigree reads the environment variable only). Author and its preview Survey
   need a token too, the same value on the two of them; an Author installed apart from a site has
   a token of its own, not the site's. It must be at least 32
   characters, and a module refuses to start with a shorter one. A module started without it
   starts, reports not ready on `/q/health/ready` (check `service-token`, reason
-  "ELICIT_SERVICE_TOKEN is not set") and answers 503 on the paths it serves for other modules:
+  "SURVEY_SERVICE_TOKEN is not set") and answers 503 on the paths it serves for other modules:
   Survey's `/api` paths other than `/api/pdf/download`, everything outside `/q` on FHHS, and
   everything but `/healthz` on Pedigree. A call without the token, or with a wrong one, is
   answered 401.
   A site that runs FHHS also maps the site service `fhhs` on Survey, Admin and FHHS:
-  `ELICIT_SERVICES_FHHS_URL`, the address at which each reaches FHHS, for example
+  `SURVEY_SERVICES_FHHS_URL`, the address at which each reaches FHHS, for example
   `http://fhhs.internal:8080`. The 3.0.0 Family History definition names its reports and its
   post-survey action as `{service:fhhs}/...`, and a call to a mapped service carries the token
   (umbrella UC-020 BR-010). A full address in a definition is sent the token only when its origin
-  is listed in `ELICIT_SERVICE_TRUSTED_ORIGINS`; steps 4 and 5 below replace the V2 survey's full
+  is listed in `SURVEY_SERVICE_TRUSTED_ORIGINS`; steps 4 and 5 below replace the V2 survey's full
   addresses with the site service, so a site running only FHHS lists none. The value in `docker-compose.yml`,
-  `elicit-dev-service-token-not-for-a-real-site`, is published and is for development and
+  `survey-dev-service-token-not-for-a-real-site`, is published and is for development and
   evaluation only. The installation manual's chapter "The service token" has the detail,
   including rotation.
 - **Trusted certificates.** Outbound HTTPS is verified (`quarkus.tls.trust-all` is no longer set).
@@ -69,7 +69,7 @@ Wait for each module to report ready on `/q/health/ready` before starting the ne
 4) Start Pedigree
    This is the module for generating a visual pedigree.
 5) Import the Family History Survey
-   Sign in to Admin as an administrator, create a department if asked, then open Apply Survey Definition and upload `FHHS/family-history-survey.elicit`. The apply rebuilds Survey's reporting schema, and FHHS becomes ready on its next health probe; nothing needs restarting. Do the same on every site that runs the Family History Survey.
+   Sign in to Admin as an administrator, create a department if asked, then open Apply Survey Definition and upload `FHHS/family-history-survey.esurvey`. The apply rebuilds Survey's reporting schema, and FHHS becomes ready on its next health probe; nothing needs restarting. Do the same on every site that runs the Family History Survey.
 
 ### Choosing which languages a site offers
 
@@ -192,11 +192,59 @@ start after an upgrade; the first start is already healthy, and nothing needs do
   the exact file list. Track this as a real follow-up once the rollout is confirmed
   complete — don't let it get pulled into builds forever out of inertia.
 
+### Upgrading to the survey_db_ account names (3.0.0-rc.6)
+
+From 3.0.0-rc.6 the PostgreSQL login accounts are named `survey_db_…`, so that none shares its
+name with an application role (see "Upgrading to the survey_ application roles"). The group roles `dbowner`
+and `dbuser` keep their names.
+
+| Was | Is | Who connects with it |
+| --- | --- | --- |
+| `elicit_owner` | `survey_db_owner` | every module's migrating connection (`quarkus.datasource.owner.username`) |
+| `survey_user` | `survey_db_user` | Survey, FHHS and Author (`quarkus.datasource.username`) |
+| `surveyadmin_user` | `survey_db_admin` | Admin (`quarkus.datasource.username`) |
+| `surveyreport_user` | `survey_db_report` | report readers (BI tools, extracts) |
+
+Roles are created once, when a cluster is prepared, so an existing cluster keeps the old names
+until they are renamed. Do it once, with the modules stopped, as a superuser of the cluster, and
+before the next section's statements, which use the new names:
+
+1. Note which accounts have a password stored as MD5. PostgreSQL clears such a password when
+   it renames the role (a SCRAM password survives):
+
+   ```sql
+   select rolname from pg_authid
+    where rolname in ('elicit_owner', 'survey_user', 'surveyadmin_user', 'surveyreport_user')
+      and rolpassword like 'md5%';
+   ```
+
+2. Rename them. Every grant, default privilege and object the account owns follows it:
+
+   ```sql
+   ALTER ROLE elicit_owner RENAME TO survey_db_owner;
+   ALTER ROLE survey_user RENAME TO survey_db_user;
+   ALTER ROLE surveyadmin_user RENAME TO survey_db_admin;
+   ALTER ROLE surveyreport_user RENAME TO survey_db_report;
+   ```
+
+3. Set the password again (`ALTER ROLE survey_db_user PASSWORD '…'`) for each account step 1
+   listed, and update `pg_hba.conf` where it names an account.
+
+4. Change the user names the modules connect with: `quarkus.datasource.username` and
+   `quarkus.datasource.owner.username` on Survey, Admin, FHHS and Author, and the connections of
+   any report tool. A module that still names an old account fails at start with
+   `password authentication failed`.
+
+Flyway's placeholder keys keep their names (`${survey_user}`, `${surveyadmin_user}`,
+`${surveyreport_user}`), so the applied migrations are unchanged; a site that sets
+`quarkus.flyway.owner.placeholders.survey_user` and the others itself sets them to the new
+account names. `resetDatabase.sh V2` applies steps 2 and 3 to the `PGDATA_v2` test copy.
+
 ### Upgrading to a schema owner that is not a superuser
 
 From 3.0.0 no database role ElicitSurvey prescribes is a superuser. The role script in the installation
-manual and `elicitsoftware/elicit_db:3.0.0-rc.5` create the schema owner
-(`elicit_owner`) and the owner group (`dbowner`) without the attribute, and make `elicit_owner` a
+manual and `elicitsoftware/elicit_db:3.0.0-rc.6` create the schema owner
+(`survey_db_owner`) and the owner group (`dbowner`) without the attribute, and make `survey_db_owner` a
 member of `dbowner`, which holds `CREATE` on the database for the per-survey reporting schemas.
 
 Roles are created once, when a cluster is prepared, so a cluster that an earlier script or version 1.0.0
@@ -204,14 +252,14 @@ of the image prepared still has both as superusers. A newer image does not chang
 script runs only against an empty data directory. Narrow them once, with the modules stopped, as a
 superuser of the cluster:
 
-1. See where the cluster stands. `elicit_owner` and `dbowner` are listed if they are superusers:
+1. See where the cluster stands. `survey_db_owner` and `dbowner` are listed if they are superusers:
 
    ```sql
-   select rolname from pg_roles where rolsuper and rolname in ('elicit_owner', 'dbowner');
+   select rolname from pg_roles where rolsuper and rolname in ('survey_db_owner', 'dbowner');
    ```
 
-2. Confirm that `elicit_owner` owns everything in the ElicitSurvey schemas. Run this in the `survey`
-   database (and in `author`, where Author is installed); every row should name `elicit_owner`:
+2. Confirm that `survey_db_owner` owns everything in the ElicitSurvey schemas. Run this in the `survey`
+   database (and in `author`, where Author is installed); every row should name `survey_db_owner`:
 
    ```sql
    select n.nspname, pg_get_userbyid(c.relowner) as owner, count(*)
@@ -221,15 +269,15 @@ superuser of the cluster:
    ```
 
    A row with another owner is an object created by hand or by another account. Give it to the
-   schema owner before going on (`ALTER TABLE ... OWNER TO elicit_owner`, and the same for a
+   schema owner before going on (`ALTER TABLE ... OWNER TO survey_db_owner`, and the same for a
    sequence, view or function), or the next migration that alters it fails with `must be owner`.
 
 3. Narrow the roles. The grant comes first: without it the schema owner loses the right to create
    a reporting schema together with the attribute.
 
    ```sql
-   GRANT dbowner TO elicit_owner;
-   ALTER ROLE elicit_owner NOSUPERUSER;
+   GRANT dbowner TO survey_db_owner;
+   ALTER ROLE survey_db_owner NOSUPERUSER;
    ALTER ROLE dbowner NOSUPERUSER;
    ```
 
@@ -238,8 +286,8 @@ superuser of the cluster:
 
 The statements can be run before the modules of 3.0.0 first start or at any time after. A
 database upgraded from V2 was checked with the roles narrowed first: everything in its schemas is
-owned by `elicit_owner`, and its migrations to 3.0.0 run as the narrowed role. `resetDatabase.sh V2` applies step 3 to the
-`PGDATA_v2` test copy.
+owned by `survey_db_owner`, and its migrations to 3.0.0 run as the narrowed role. `resetDatabase.sh V2` renames the accounts
+and then applies step 3 to the `PGDATA_v2` test copy.
 
 ### Upgrading to one reporting schema per survey (Survey V021)
 
@@ -283,7 +331,7 @@ What to expect and to tell the people who use the reporting schema:
 - **Order.** As for the Kimball upgrade above, Survey must finish starting before FHHS and
   Admin on the shared database. FHHS's greenfield `V0.0.6` no longer creates indexes on
   `surveyreport.fact_sections`; the fact-table indexes are created per survey schema by Survey.
-- **Preview instances.** An instance running with `elicit.etl.enabled=false` (Author's
+- **Preview instances.** An instance running with `survey.etl.enabled=false` (Author's
   preview) builds nothing and holds no schema; leave it so.
 - **Rollback**: none. Recovery is the pre-upgrade backup.
 
@@ -409,6 +457,114 @@ external ID that V2 had last. A row with no phone may end at the email.
 A V2 file uploaded to V3 registers no one. Its department ID is read as the survey and its first
 name as the department, so the upload refuses every row with "Invalid department ID format".
 
+### Upgrading to the SURVEY_ environment variables (3.0.0-rc.6)
+
+From 3.0.0-rc.6 the modules read their settings from environment variables named `SURVEY_…`,
+where earlier releases read `ELICIT_…`. Rename each one wherever it is set (the compose or
+orchestration file, an env file, a secrets store) before starting the new images. A variable
+left under its old name is not read, so the module starts with the built-in default, or, for a
+password or the service token, without it.
+
+| Earlier name | From 3.0.0-rc.6 | Read by |
+| --- | --- | --- |
+| `ELICIT_DB_PASSWORD` | `SURVEY_DB_PASSWORD` | Survey, Admin, FHHS, Author |
+| `ELICIT_OWNER_DB_PASSWORD` | `SURVEY_OWNER_DB_PASSWORD` | Survey, Admin, FHHS, Author |
+| `ELICIT_SERVICE_TOKEN` | `SURVEY_SERVICE_TOKEN` | Survey, Admin, FHHS, Author, Pedigree |
+| `ELICIT_SERVICE_TRUSTED_ORIGINS` | `SURVEY_SERVICE_TRUSTED_ORIGINS` | Survey, Admin, FHHS |
+| `ELICIT_SERVICES_<NAME>_URL` | `SURVEY_SERVICES_<NAME>_URL` | Survey, Admin, FHHS |
+| `ELICIT_TRUSTED_PROXIES` | `SURVEY_TRUSTED_PROXIES` | Survey, Admin, Author |
+| `ELICIT_AUTHORIZATION` | `SURVEY_AUTHORIZATION` | Admin, Author |
+| `ELICIT_AUTH_HEADER` | `SURVEY_AUTH_HEADER` | Admin, Author |
+| `ELICIT_AUTH_LOGOUT_URL` | `SURVEY_AUTH_LOGOUT_URL` | Admin, Author |
+| `ELICIT_LOG_LEVEL` | `SURVEY_LOG_LEVEL` | Admin, Author, FHHS |
+| `ELICIT_AUTHOR_BOOTSTRAP_ADMIN` | `SURVEY_AUTHOR_BOOTSTRAP_ADMIN` | Author |
+| `ELICIT_SURVEY_URL` | `SURVEY_URL` | Admin |
+| `ELICIT_SURVEY_ETL_BUILD_ENABLED` | `SURVEY_ETL_BUILD_ENABLED` | Admin |
+| `ELICIT_PARTICIPATION_SMALL_CELL` | `SURVEY_PARTICIPATION_SMALL_CELL` | Admin |
+| `ELICIT_PARTICIPATION_STALLED_DAYS` | `SURVEY_PARTICIPATION_STALLED_DAYS` | Admin |
+
+Every ElicitSurvey configuration property is renamed as well, from `elicit.…` to `survey.…`
+(`elicit.survey.…` to `survey.…`). A site that sets one as a property (in an
+`application.properties` it mounts, or with `-D`) rather than through its variable renames it
+too; one left under its old name is not read:
+
+| Earlier property | From 3.0.0-rc.6 | Read by |
+| --- | --- | --- |
+| `elicit.service.token` | `survey.service.token` | Survey, Admin, FHHS, Author |
+| `elicit.service.trusted-origins` | `survey.service.trusted-origins` | Survey, Admin, FHHS |
+| `elicit.services.<name>.url` | `survey.services.<name>.url` | Survey, Admin, FHHS |
+| `elicit.post-survey-action."<key>".bearer-token` | `survey.post-survey-action."<key>".bearer-token` | Survey |
+| `elicit.post-survey-action.retry.enabled` | `survey.post-survey-action.retry.enabled` | Survey |
+| `elicit.post-survey-action.retry.interval` | `survey.post-survey-action.retry.interval` | Survey |
+| `elicit.post-survey-action.retry.max-attempts` | `survey.post-survey-action.retry.max-attempts` | Survey |
+| `elicit.content.serve-stale-translations` | `survey.content.serve-stale-translations` | Survey |
+| `elicit.content.translations-ttl` | `survey.content.translations-ttl` | Survey |
+| `elicit.diagnostics.startup.enabled` | `survey.diagnostics.startup.enabled` | Survey |
+| `elicit.diagnostics.startup.delay` | `survey.diagnostics.startup.delay` | Survey |
+| `elicit.etl.enabled` | `survey.etl.enabled` | Survey, Admin |
+| `elicit.etl.drop.enabled` | `survey.etl.drop.enabled` | Survey |
+| `elicit.authorization.mode` | `survey.authorization.mode` | Admin, Author |
+| `elicit.auth.header` | `survey.auth.header` | Admin, Author |
+| `elicit.auth.logout-url` | `survey.auth.logout-url` | Admin, Author |
+| `elicit.debug.reveal-tokens` | `survey.debug.reveal-tokens` | Admin, Author |
+| `elicit.author.bootstrap-admin` | `survey.author.bootstrap-admin` | Author |
+| `elicit.survey.url` | `survey.url` | Admin |
+| `elicit.survey.etl-build.enabled` | `survey.etl-build.enabled` | Admin |
+| `elicit.mailer.send-timeout-seconds` | `survey.mailer.send-timeout-seconds` | Admin |
+| `elicit.participation.small-cell` | `survey.participation.small-cell` | Admin |
+| `elicit.participation.stalled-days` | `survey.participation.stalled-days` | Admin |
+
+The compose file's image tag variable is `RELEASE_TAG` (was
+`ELICIT_TAG`).
+
+### Upgrading to the survey_ application roles (3.0.0-rc.6)
+
+From 3.0.0-rc.6 Admin and Author check roles named `survey_…`. A token that carries only an old
+name is treated as carrying no role: the person is refused, and an import client's calls are
+answered 403.
+
+| Was | Is | Checked by |
+| --- | --- | --- |
+| `elicit_admin` | `survey_admin` | Admin |
+| `elicit_user` | `survey_user` | Admin |
+| `elicit_importer` | `survey_importer` | Admin (import clients only) |
+| `elicit_author` | `survey_author` | Author |
+| `elicit_author_admin` | `survey_author_admin` | Author |
+
+1. In the identity provider, rename each role (in Keycloak: Realm roles, or the client's roles,
+   then the role's name), keeping its assignments. Where the provider cannot rename, create the
+   new role, assign it to everyone who holds the old one, import clients' service accounts
+   included, and delete the old one after the upgrade.
+2. Where a site maps roles from groups or claims (an LDAP group mapper, a claim rule), change the
+   role name the mapping produces.
+3. Start the new images. Admin's `V0.0.29` and Author's `V0.0.2` rename the roles stored for the
+   database role fallback (`survey.user_roles`, `author.user_roles`); nothing is needed there.
+
+Sign in to Admin and Author afterwards as an administrator and as a standard user; the OIDC page
+under System lists the roles the provider sent.
+
+### Upgrading to the survey- client names (3.0.0-rc.6)
+
+From 3.0.0-rc.6 Admin's and Author's built-in `quarkus.oidc.client-id` are `survey-admin` and
+`survey-author` (were `elicit-admin` and `elicit-author`). `import-service` keeps its name.
+
+1. In the identity provider, rename each client (in Keycloak: Clients, the client, Settings,
+   Client ID). Its secret, redirect and post-logout addresses, client roles and role mappings
+   stay with it, and the roles arrive under the new name in the token's `resource_access`.
+2. Or keep the old names and set `QUARKUS_OIDC_CLIENT_ID=elicit-admin` on Admin and
+   `QUARKUS_OIDC_CLIENT_ID=elicit-author` on Author.
+
+Dashboards and alerts that select a service by name change too: the modules report themselves as
+`survey`, `survey-admin`, `survey-fhhs` and `survey-author` (`quarkus.application.name`, were
+`elicit-…`), and the Prometheus rules record `survey:…` series (were `elicit:…`).
+
+### Upgrading to the .esurvey file extension (3.0.0-rc.6)
+
+From 3.0.0-rc.6 survey definitions and respondent exports are `.esurvey` files (were `.elicit`).
+Admin and Author write the new extension and accept no other. The contents did not change: rename
+any `.elicit` file a site keeps (a definition from Author, a respondent moved between sites)
+to `.esurvey` before uploading it, for example `for f in *.elicit; do mv "$f" "${f%.elicit}.esurvey"; done`.
+
 ### Check the deployment from the Admin console
 Once Admin is up, sign in as an administrator and open **System** in the navigation. Its
 pages show what the service is running, whether both database connections and each module's
@@ -424,7 +580,7 @@ After starting a new ElicitSurvey system you will need to alter some of the temp
 1) Update test users to real users. 
    The migrations seed two accounts, `admin` and `user`. Admin logs a warning at every start
    and shows a banner on every console screen until both are renamed; under
-   `elicit.authorization.mode=DATABASE` rename the matching identity-provider accounts to the
+   `survey.authorization.mode=DATABASE` rename the matching identity-provider accounts to the
    same usernames. Rename them under Admin | Users or with this SQL:
    UPDATE survey.users set username = '< username >', first_name = '< first_name >', last_name = '< last_name >' where id = 1; 
    UPDATE survey.users set username = '< username >', first_name = '< first_name >', last_name = '< last_name >' where id = 2; 
@@ -469,7 +625,7 @@ After starting a new ElicitSurvey system you will need to alter some of the temp
     If you wish to disable this remove the line in the post_survey_actions table. 
     DELETE FROM survey.post_survey_actions WHERE id = 1;
     Or if you would like to use it then the action's address names the site service `fhhs`, which
-    Survey maps to FHHS on your own network with `ELICIT_SERVICES_FHHS_URL` (see "The service token"
+    Survey maps to FHHS on your own network with `SURVEY_SERVICES_FHHS_URL` (see "The service token"
     above).
     - On a site installed with 3.0.0, the shipped definition already names `{service:fhhs}`: map it and
       change nothing else. The address carries no host, so the next apply leaves it as it is.
@@ -496,7 +652,7 @@ After starting a new ElicitSurvey system you will need to alter some of the temp
 5) Update Report URLs
    The reporting system also uses URLs to communicate, and the three report addresses follow the
    same rule as the action's address in step 4: they name the site service `fhhs`, which Survey,
-   Admin and FHHS map with `ELICIT_SERVICES_FHHS_URL`, never `host.docker.internal`.
+   Admin and FHHS map with `SURVEY_SERVICES_FHHS_URL`, never `host.docker.internal`.
    On a site installed with 3.0.0 the shipped definition already names it. On a database upgraded
    from V2, set them in the reports table:
 

@@ -1,6 +1,6 @@
 # Sample Survey Definitions
 
-## `census-household-survey.template.elicit`
+## `census-household-survey.template.esurvey`
 
 A demonstration survey about census household data, built to exercise **every
 question type and every rule the ElicitSurvey engine supports**. It is small enough to
@@ -99,8 +99,8 @@ offers no formatting hook for either.
 
 ## Keyless templates
 
-`family-history-survey.template.elicit` and `census-household-survey.template.elicit` are the
-Family History Survey (`FHHS/family-history-survey.elicit`) and the census sample with every
+`family-history-survey.template.esurvey` and `census-household-survey.template.esurvey` are the
+Family History Survey (`FHHS/family-history-survey.esurvey`) and the census sample with every
 `survey_key` and element key cleared. Use one as the **starting point for a survey of your own**:
 open it with Author's **Import definition**, which mints new keys, and build on it. The census
 sample is kept here only as a template; its keyed form is what the generator writes.
@@ -122,8 +122,8 @@ Regenerate a template whenever its source changes; never edit one by hand. For t
 sample, whose keyed form is not kept:
 
 ```sh
-samples/generate-census-household-survey.py /tmp/census.elicit
-samples/make-template.py /tmp/census.elicit samples/census-household-survey.template.elicit
+samples/generate-census-household-survey.py /tmp/census.esurvey
+samples/make-template.py /tmp/census.esurvey samples/census-household-survey.template.esurvey
 ```
 
 ## Tooling
@@ -136,5 +136,5 @@ samples/make-template.py /tmp/census.elicit samples/census-household-survey.temp
 - `validate-elicit.py <file>` — replays the import and export validations
   (header, table order, field counts, FK resolution, choice types needing a
   select group, `initial_display_key`, rule direction, unfilled tokens) without
-  needing a database. Works on any `.elicit` file but a template, which has neither
+  needing a database. Works on any `.esurvey` file but a template, which has neither
   the export marker nor a survey key.

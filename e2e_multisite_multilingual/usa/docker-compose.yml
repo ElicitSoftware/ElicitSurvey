@@ -22,41 +22,41 @@
 # site offers en of it (i18n.offered.locales).
 # English only, so the language selector never appears -- which is what the journey asserts.
 #
-# Every ElicitSurvey image runs at one tag, ELICIT_TAG, as in ../../docker-compose.yml. Here it defaults
+# Every ElicitSurvey image runs at one tag, RELEASE_TAG, as in ../../docker-compose.yml. Here it defaults
 # to `latest`, the local builds (../../buildDockerImages.sh, elicit_db included): the suite tests
-# what was just built. ELICIT_TAG=<release> runs it against a published release instead.
-name: elicit-ml-usa
+# what was just built. RELEASE_TAG=<release> runs it against a published release instead.
+name: esurvey-ml-usa
 
 services:
   survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-latest}
+    image: elicitsoftware/survey:${RELEASE_TAG:-latest}
     ports:
       - 8080:8080
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       TZ: America/Detroit
       accessCode.autoRegister: true
       # INFO so a test run's rule evaluation and save errors show in `docker compose logs survey`.
       LOG_LEVEL: INFO
       brand.file.system.path: /opt/brand
-      # Survey's connection is survey_user and its migrating connection elicit_owner; both
+      # Survey's connection is survey_db_user and its migrating connection survey_db_owner; both
       # passwords are SURVEYPW in the database image's role script.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # The image carries English only; the other languages are read from <this path>/<app>/,
       # the curated set every site here mounts. Of those, this site offers only these
       # (English is always offered).
       i18n.file.system.path: /opt/i18n
       i18n.offered.locales: en
-      # A site holds a survey's translations for elicit.content.translations-ttl (5 minutes by
+      # A site holds a survey's translations for survey.content.translations-ttl (5 minutes by
       # default) before reloading them, so an Admin apply surfaces "within this window without
       # a restart" -- which means a respondent who logs in just after an apply reads the base
       # language for every string whose translation changed in it. The journey applies a
       # revision and sends a respondent in seconds later, so it turns the window down rather
       # than sleeping through it. A real deployment keeps the default.
-      elicit.content.translations-ttl: PT5S
+      survey.content.translations-ttl: PT5S
       quarkus.application.name: survey
       # quarkus.otel.enabled is a build-time property: the runtime switch is this one.
       quarkus.otel.sdk.disabled: "true"
@@ -73,7 +73,7 @@ services:
       db:
         condition: service_healthy
   admin:
-    image: elicitsoftware/admin:${ELICIT_TAG:-latest}
+    image: elicitsoftware/admin:${RELEASE_TAG:-latest}
     ports:
       - 8081:8080
     healthcheck:
@@ -85,7 +85,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       TZ: America/Detroit
       quarkus.mailer.from: elicit-usa@localhost
       quarkus.mailer.host: mailpit
@@ -97,8 +97,8 @@ services:
       # (English is always offered).
       i18n.file.system.path: /opt/i18n
       i18n.offered.locales: en
-      ELICIT_DB_PASSWORD: SAOWNERPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SAOWNERPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak
@@ -118,22 +118,22 @@ services:
   # Author's preview instance: a second Survey pointed at the `author` database, with the reporting
   # ETL off (Author's database holds many surveys whose step names would collide in dim_step).
   author-survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-latest}
+    image: elicitsoftware/survey:${RELEASE_TAG:-latest}
     ports:
       - 8085:8080
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       TZ: America/Detroit
       # No accessCode.autoRegister: Author issues each preview (Author UC-028).
-      elicit.etl.enabled: "false"
-      elicit.etl.drop.enabled: "true"
+      survey.etl.enabled: "false"
+      survey.etl.drop.enabled: "true"
       brand.file.system.path: /opt/brand
-      # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
+      # The preview connects as survey_db_user and migrates as survey_db_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # The image carries English only; the other languages are read from <this path>/<app>/,
       # the curated set every site here mounts. Of those, this site offers only these
       # (English is always offered).
@@ -141,13 +141,13 @@ services:
       i18n.offered.locales: en
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
       quarkus.datasource.owner.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
-      # A site holds a survey's translations for elicit.content.translations-ttl (5 minutes by
+      # A site holds a survey's translations for survey.content.translations-ttl (5 minutes by
       # default) before reloading them, so an Admin apply surfaces "within this window without
       # a restart" -- which means a respondent who logs in just after an apply reads the base
       # language for every string whose translation changed in it. The journey applies a
       # revision and sends a respondent in seconds later, so it turns the window down rather
       # than sleeping through it. A real deployment keeps the default.
-      elicit.content.translations-ttl: PT5S
+      survey.content.translations-ttl: PT5S
       quarkus.application.name: author-survey
       # quarkus.otel.enabled is a build-time property: the runtime switch is this one.
       quarkus.otel.sdk.disabled: "true"
@@ -164,7 +164,7 @@ services:
       db:
         condition: service_healthy
   author:
-    image: elicitsoftware/author:${ELICIT_TAG:-latest}
+    image: elicitsoftware/author:${RELEASE_TAG:-latest}
     ports:
       - 8084:8080
     healthcheck:
@@ -176,7 +176,7 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: elicit-e2e-service-token-multilingual-usa
+      SURVEY_SERVICE_TOKEN: survey-e2e-service-token-multilingual-usa
       # The preview Survey, which drops a survey's reporting schema before Author deletes it (UC-047).
       author.preview.survey.url: http://author-survey:8080
       # The preview as an author's browser opens it, for Reports > Preview in Survey… (Author UC-048 BR-007).
@@ -189,10 +189,10 @@ services:
       i18n.file.system.path: /opt/i18n
       i18n.offered.locales: en
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
-      ELICIT_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
       # The schema owner, for Author's own migrations: they create the `author` schema (its
       # users and locally assigned roles) in this database and touch nothing in `survey`.
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak
@@ -210,7 +210,7 @@ services:
       author-survey:
         condition: service_healthy
   db:
-    image: elicitsoftware/elicit_db:${ELICIT_TAG:-latest}
+    image: elicitsoftware/elicit_db:${RELEASE_TAG:-latest}
     volumes:
       - ../data/usa/PGDATA:/var/lib/postgresql/data
       - ../../db-init/V0.0.4__CREATE_AUTHOR_DATABASE.sql:/docker-entrypoint-initdb.d/V0.0.4__CREATE_AUTHOR_DATABASE.sql:ro

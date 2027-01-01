@@ -13,9 +13,9 @@
 #
 # One pass, no restarts: Survey creates the schema, Admin migrates on top of it, and FHHS starts
 # after Admin is healthy. No survey is seeded. Sign in to Admin, create a department, then apply
-# a survey definition under Apply Survey Definition: family-history-survey.elicit from the FHHS
+# a survey definition under Apply Survey Definition: family-history-survey.esurvey from the FHHS
 # repository, or a file exported from Author, where Import definition opens
-# samples/census-household-survey.template.elicit from the ElicitSurvey repository. FHHS reports not
+# samples/census-household-survey.template.esurvey from the ElicitSurvey repository. FHHS reports not
 # ready until the Family History survey is applied. The installation manual's "Evaluating with
 # Docker Compose" chapter (docs/manual) describes every service, port and volume below.
 #
@@ -30,48 +30,48 @@
 #
 # Image tag (release). Every ElicitSurvey image -- survey, admin, fhhs, pedigree, author, the
 # author-survey preview, the database (elicitsoftware/elicit_db) and the identity provider with
-# the realm built in (elicitsoftware/elicit_keycloak) -- is pulled at the one tag in ELICIT_TAG,
+# the realm built in (elicitsoftware/elicit_keycloak) -- is pulled at the one tag in RELEASE_TAG,
 # so a site runs a matched set and never mixes releases. It defaults to the release this file comes with, never
 # `latest`. To run another release, set the tag for one command
 #
-#   ELICIT_TAG=3.0.0-rc.5 docker compose up -d
+#   RELEASE_TAG=3.0.0-rc.6 docker compose up -d
 #
 # or once, in a `.env` file beside this one (ignored by git):
 #
-#   ELICIT_TAG=3.0.0-rc.5
+#   RELEASE_TAG=3.0.0-rc.6
 #
 # Development: the local builds (buildDockerImages.sh) are tagged `latest`, so a developer's
-# `.env` holds ELICIT_TAG=latest; fullTest.sh sets it itself. Build before the first start:
+# `.env` holds RELEASE_TAG=latest; fullTest.sh sets it itself. Build before the first start:
 # Docker pulls an image it does not have, and the `latest` of elicit_db on Docker Hub predates
 # 1.0.0, while elicit_keycloak has no `latest` there at all.
 #
-# The same `.env` file may set ELICIT_SERVICE_TOKEN, the token the modules authenticate each
+# The same `.env` file may set SURVEY_SERVICE_TOKEN, the token the modules authenticate each
 # other with. Unset, every service gets the development value written below, which is
 # published and not for a real site; a value of your own (openssl rand -hex 32, at least 32
 # characters) replaces it for every service at once.
 #
-# A pre-release (3.0.0-rc.5) is published under its exact version only; `latest`
+# A pre-release (3.0.0-rc.6) is published under its exact version only; `latest`
 # and `3.0` move only when a final version ships, so a pre-release is reachable only by naming it.
 # The database and identity provider images are released with every platform version from
-# 3.0.0-rc.2 on; an earlier ELICIT_TAG has neither.
+# 3.0.0-rc.2 on; an earlier RELEASE_TAG has neither.
 
-# The project name, whatever the folder is called: containers are elicit-<service>-1 and the
-# volumes elicit_pgdata, elicit_mailpit-data and elicit_sftp-data (resetDatabase.sh relies on it).
-name: elicit
+# The project name, whatever the folder is called: containers are esurvey-<service>-1 and the
+# volumes esurvey_pgdata, esurvey_mailpit-data and esurvey_sftp-data (resetDatabase.sh relies on it).
+name: esurvey
 
 services:
   survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/survey:${RELEASE_TAG:-3.0.0-rc.6}
     ports:
       - 8080:8080
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
-      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
+      SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       # AutoRegister allows for users to type in any access code for testing.
       # The Admin tool is used to create access codes and manage respondents.
@@ -83,10 +83,10 @@ services:
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       # i18n.file.system.path: /opt/i18n
-      # Survey's connection is survey_user and its migrating connection elicit_owner; both
+      # Survey's connection is survey_db_user and its migrating connection survey_db_owner; both
       # passwords are SURVEYPW in the database image's role script.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # OpenTelemetry configuration
       quarkus.application.name: survey
       quarkus.otel.enabled: true
@@ -99,7 +99,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: survey
-      OTEL_RESOURCE_ATTRIBUTES: service.name=survey,service.version=${ELICIT_TAG:-3.0.0-rc.5},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=survey,service.version=${RELEASE_TAG:-3.0.0-rc.6},deployment.environment=local
     healthcheck:
         test: ["CMD", "curl", "--head", "-fsS", "http://localhost:8080/q/health/ready"]
         interval: 15s
@@ -120,7 +120,7 @@ services:
       db:
         condition: service_healthy
   fhhs:
-    image: elicitsoftware/fhhs:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/fhhs:${RELEASE_TAG:-3.0.0-rc.6}
     # Published for a developer on the host only: Survey, Admin and FHHS itself reach FHHS inside
     # the stack, at the address they map the site service fhhs to. Every path outside /q requires
     # the service token.
@@ -135,16 +135,16 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
-      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
+      SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
       pedigree.url: http://pedigree:8080/svg
-      # FHHS connects as survey_user and migrates as elicit_owner, like Survey.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      # FHHS connects as survey_db_user and migrates as survey_db_owner, like Survey.
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       family.history.sftp.enabled: false
       # family.history.sftp.enabled: true
       # family.history.sftp.host: sftpServer
@@ -195,7 +195,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: fhhs
-      OTEL_RESOURCE_ATTRIBUTES: service.name=fhhs,service.version=${ELICIT_TAG:-3.0.0-rc.5},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=fhhs,service.version=${RELEASE_TAG:-3.0.0-rc.6},deployment.environment=local
     depends_on:
       db:
         condition: service_healthy
@@ -215,7 +215,7 @@ services:
   # NOTE before re-enabling: the healthcheck must probe the container-internal 8080 like every
   # other service here, not the published one. 8084 and 8085 are Author's, so 8086 is free.
   # premm5:
-  #   image: elicitsoftware/premm5:${ELICIT_TAG:-3.0.0-rc.5}
+  #   image: elicitsoftware/premm5:${RELEASE_TAG:-3.0.0-rc.6}
   #   #open this port for local testing. It is not needed for inter container communication.
   #   ports:
   #     - 8086:8080
@@ -238,7 +238,7 @@ services:
   #     quarkus.otel.metrics.enabled: true
   #     quarkus.otel.logs.enabled: true
   #     OTEL_SERVICE_NAME: premm5
-  #     OTEL_RESOURCE_ATTRIBUTES: service.name=premm5,service.version=${ELICIT_TAG:-3.0.0-rc.5},deployment.environment=local
+  #     OTEL_RESOURCE_ATTRIBUTES: service.name=premm5,service.version=${RELEASE_TAG:-3.0.0-rc.6},deployment.environment=local
   #   depends_on:
   #     # db:
   #     #   condition: service_healthy
@@ -247,17 +247,17 @@ services:
   #   volumes:
   #     - ./PREMM5/PREMM5.license:/license/PREMM5.license:ro
   pedigree:
-    image: elicitsoftware/pedigree:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/pedigree:${RELEASE_TAG:-3.0.0-rc.6}
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
     # Open this port for local testing. It is not needed for inter container communication:
     # FHHS reaches Pedigree at pedigree:8080. Every path but /healthz requires the service token.
     ports:
       - 8083:8080
   admin:
-    image: elicitsoftware/admin:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/admin:${RELEASE_TAG:-3.0.0-rc.6}
     ports:
       - 8081:8080
     healthcheck:
@@ -269,28 +269,28 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # Where the console's roles may come from: OIDC (the identity provider only) or DATABASE
       # (survey.user_roles, assigned on Edit User, for a user the provider gave no ElicitSurvey role; a
-      # provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and Author together.
-      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
+      # provider role still wins). Set SURVEY_AUTHORIZATION in .env to switch Admin and Author together.
+      SURVEY_AUTHORIZATION: ${SURVEY_AUTHORIZATION:-OIDC}
       # Behind a gatekeeper that signs people in and passes the username on (Admin UC-033): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
-      ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      SURVEY_AUTH_HEADER: ${SURVEY_AUTH_HEADER:-}
       # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
       # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
       # browser signed out and shows a page with Sign in again.
-      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
+      SURVEY_AUTH_LOGOUT_URL: ${SURVEY_AUTH_LOGOUT_URL:-}
       # Who the forwarding headers and that header are believed from (NFR-026). The default repeats the
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
-      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      SURVEY_TRUSTED_PROXIES: ${SURVEY_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The Family History definition names its reports and its post-survey action as
       # {service:fhhs}/... (umbrella UC-020 BR-010). This maps the name to FHHS inside the stack;
       # a call to a mapped service carries the service token, so no trusted origin is listed.
-      ELICIT_SERVICES_FHHS_URL: http://fhhs:8080
+      SURVEY_SERVICES_FHHS_URL: http://fhhs:8080
       TZ: America/Detroit
-      quarkus.mailer.from: elicit@localhost
+      quarkus.mailer.from: survey@localhost
       quarkus.mailer.host: mailpit
       quarkus.mailer.port: 1025
       quarkus.mailer.tls: false
@@ -300,8 +300,8 @@ services:
       # The image carries English only; the other languages are read from <this path>/<app>/.
       # Narrow what is offered with i18n.offered.locales (e.g. en,es-419).
       # i18n.file.system.path: /opt/i18n
-      ELICIT_DB_PASSWORD: SAOWNERPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SAOWNERPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak; the browser is sent to http://localhost:8180
       # (KC_HOSTNAME on the keycloak service).
@@ -309,7 +309,7 @@ services:
       
       # DATABASE sources roles from survey.user_roles (managed via the Edit User
       # screen) instead of relying solely on OIDC/Keycloak. Default is OIDC.
-      # elicit.authorization.mode: DATABASE
+      # survey.authorization.mode: DATABASE
 
       # quarkus.mailer.auth-methods:
       # quarkus.mailer.username:
@@ -326,7 +326,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: admin
-      OTEL_RESOURCE_ATTRIBUTES: service.name=admin,service.version=${ELICIT_TAG:-3.0.0-rc.5},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=admin,service.version=${RELEASE_TAG:-3.0.0-rc.6},deployment.environment=local
     # A brand and translations are directories beside this file, mounted read-only. The umbrella
     # repository carries the default brand (elicit-brand/) and the curated translations
     # (elicit-i18n/: Latin American Spanish and Arabic); a site mounts its own in their place.
@@ -366,13 +366,13 @@ services:
 # at the top of that file) or start over with `docker compose down -v`.
 # -----------------------------------------------------------------------------
   author-survey:
-    image: elicitsoftware/survey:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/survey:${RELEASE_TAG:-3.0.0-rc.6}
     ports:
       - 8085:8080
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       TZ: America/Detroit
       # The preview registers no access code that is typed into it (accessCode.autoRegister is
       # left at its default, false): Author issues each preview, registering the respondent
@@ -383,12 +383,12 @@ services:
       # reports on preview answers yet. The reporting work turns it on when it needs the
       # preview to model what a site builds. The drop below is what UC-047 calls before
       # deleting a survey, so a schema never outlives its survey once the ETL is on.
-      elicit.etl.enabled: "false"
-      elicit.etl.drop.enabled: "true"
-      # The preview connects as survey_user and migrates as elicit_owner, like Survey; the
+      survey.etl.enabled: "false"
+      survey.etl.drop.enabled: "true"
+      # The preview connects as survey_db_user and migrates as survey_db_owner, like Survey; the
       # roles are cluster-wide, so the author database takes the same passwords.
-      ELICIT_DB_PASSWORD: SURVEYPW
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       # Brand and translations: off, so the application shows its embedded default brand in
       # English. To mount them, uncomment the two settings here and the `volumes` below.
       # brand.file.system.path: /opt/brand
@@ -410,7 +410,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: author-survey
-      OTEL_RESOURCE_ATTRIBUTES: service.name=author-survey,service.version=${ELICIT_TAG:-3.0.0-rc.5},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=author-survey,service.version=${RELEASE_TAG:-3.0.0-rc.6},deployment.environment=local
     healthcheck:
         test: ["CMD", "curl", "--head", "-fsS", "http://localhost:8080/q/health/ready"]
         interval: 15s
@@ -429,7 +429,7 @@ services:
       db:
         condition: service_healthy
   author:
-    image: elicitsoftware/author:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/author:${RELEASE_TAG:-3.0.0-rc.6}
     ports:
       - 8084:8080
     healthcheck:
@@ -441,25 +441,25 @@ services:
     environment:
       # The token the modules authenticate each other with. Every module of one site gets the
       # same value; a real site supplies its own (openssl rand -hex 32).
-      ELICIT_SERVICE_TOKEN: ${ELICIT_SERVICE_TOKEN:-elicit-dev-service-token-not-for-a-real-site}
+      SURVEY_SERVICE_TOKEN: ${SURVEY_SERVICE_TOKEN:-survey-dev-service-token-not-for-a-real-site}
       # Where Author's roles may come from: OIDC (the identity provider only) or DATABASE
       # (author.user_roles, assigned under Access > Users, for a user the provider gave no Author
-      # role; a provider role still wins). Set ELICIT_AUTHORIZATION in .env to switch Admin and
+      # role; a provider role still wins). Set SURVEY_AUTHORIZATION in .env to switch Admin and
       # Author together.
-      ELICIT_AUTHORIZATION: ${ELICIT_AUTHORIZATION:-OIDC}
+      SURVEY_AUTHORIZATION: ${SURVEY_AUTHORIZATION:-OIDC}
       # Behind a gatekeeper that signs people in and passes the username on (Author UC-058): the
       # header it sets. Set, Keycloak is not used. See the auth-proxy service below.
-      ELICIT_AUTH_HEADER: ${ELICIT_AUTH_HEADER:-}
+      SURVEY_AUTH_HEADER: ${SURVEY_AUTH_HEADER:-}
       # The gatekeeper's own sign-out address, which Logout sends the browser to (/oauth2/sign_out
       # for oauth2-proxy). Unset -- right for the auth-proxy, which has none -- Logout marks the
       # browser signed out and shows a page with Sign in again.
-      ELICIT_AUTH_LOGOUT_URL: ${ELICIT_AUTH_LOGOUT_URL:-}
+      SURVEY_AUTH_LOGOUT_URL: ${SURVEY_AUTH_LOGOUT_URL:-}
       # Who the forwarding headers and that header are believed from (NFR-029). The default repeats the
       # image's own (loopback and every private range); an empty value would trust everyone.
       # With the auth-proxy, set it to auth-proxy.
-      ELICIT_TRUSTED_PROXIES: ${ELICIT_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
+      SURVEY_TRUSTED_PROXIES: ${SURVEY_TRUSTED_PROXIES:-127.0.0.1,0:0:0:0:0:0:0:1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}
       # The first author administrator in DATABASE mode (Author UC-056), e.g. admin.
-      ELICIT_AUTHOR_BOOTSTRAP_ADMIN: ${ELICIT_AUTHOR_BOOTSTRAP_ADMIN:-}
+      SURVEY_AUTHOR_BOOTSTRAP_ADMIN: ${SURVEY_AUTHOR_BOOTSTRAP_ADMIN:-}
       TZ: America/Detroit
       # Brand and translations: off, so the application shows its embedded default brand in
       # English. To mount them, uncomment the two settings here and the `volumes` below.
@@ -471,13 +471,13 @@ services:
       author.preview.survey.url: http://author-survey:8080
       # The preview as an author's browser opens it, for Reports > Preview in Survey… (Author UC-048 BR-007).
       author.preview.survey.public-url: http://localhost:8085
-      # Author connects as survey_user (Survey's grants cover every definition table)
+      # Author connects as survey_db_user (Survey's grants cover every definition table)
       # to the `author` database; the schema there is created by author-survey.
       quarkus.datasource.jdbc.url: jdbc:postgresql://db:5432/author?connectTimeout=30&socketTimeout=600&tcpKeepAlive=true&tcpKeepAlivesIdle=60
-      ELICIT_DB_PASSWORD: SURVEYPW
+      SURVEY_DB_PASSWORD: SURVEYPW
       # The schema owner, for Author's own migrations: they create the `author` schema (its
       # users and locally assigned roles) in this database and touch nothing in `survey`.
-      ELICIT_OWNER_DB_PASSWORD: SURVEYPW
+      SURVEY_OWNER_DB_PASSWORD: SURVEYPW
       OIDC_CLIENT_SECRET: secret
       # Where the container reaches Keycloak. The browser never sees this address: Keycloak
       # answers with the public one, http://localhost:8180 (KC_HOSTNAME on the keycloak service),
@@ -495,7 +495,7 @@ services:
       quarkus.datasource.jdbc.telemetry: true
       quarkus.otel.instrument.jdbc: true
       OTEL_SERVICE_NAME: author
-      OTEL_RESOURCE_ATTRIBUTES: service.name=author,service.version=${ELICIT_TAG:-3.0.0-rc.5},deployment.environment=local
+      OTEL_RESOURCE_ATTRIBUTES: service.name=author,service.version=${RELEASE_TAG:-3.0.0-rc.6},deployment.environment=local
     # A brand and translations are directories beside this file, mounted read-only. The umbrella
     # repository carries the default brand (elicit-brand/) and the curated translations
     # (elicit-i18n/: Latin American Spanish and Arabic); a site mounts its own in their place.
@@ -516,9 +516,9 @@ services:
 # They are not needed for production or will be replaced by non containerized applications.
 ## Postgres Database
   db:
-    # With ELICIT_TAG=latest this is the local build (./buildDockerImages.sh elicit_db), never
+    # With RELEASE_TAG=latest this is the local build (./buildDockerImages.sh elicit_db), never
     # the `latest` on Docker Hub, which predates 1.0.0 (see the header).
-    image: elicitsoftware/elicit_db:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/elicit_db:${RELEASE_TAG:-3.0.0-rc.6}
     # The data persists between starts in the named volume `pgdata`. To start over with an empty
     # database, `docker compose down -v` (or ./resetDatabase.sh V3 in the umbrella repository).
     volumes:
@@ -550,7 +550,7 @@ services:
 # every start of a new container and keeps nothing. A change to keycloak/esurvey-realm.json
 # reaches a local stack through `./buildDockerImages.sh Keycloak` (tagged `latest`).
   keycloak:
-    image: elicitsoftware/elicit_keycloak:${ELICIT_TAG:-3.0.0-rc.5}
+    image: elicitsoftware/elicit_keycloak:${RELEASE_TAG:-3.0.0-rc.6}
     ports:
       - "8180:8080"
     environment:
@@ -616,16 +616,16 @@ services:
   #
   #   users.htpasswd   admin:{PLAIN}admin           one line per person, no roles
   #                    author:{PLAIN}author
-  #   .env             ELICIT_AUTH_HEADER=X-Forwarded-User
-  #                    ELICIT_AUTHORIZATION=DATABASE
-  #                    ELICIT_TRUSTED_PROXIES=auth-proxy    believe the header from this proxy only
-  #                    ELICIT_AUTHOR_BOOTSTRAP_ADMIN=admin
+  #   .env             SURVEY_AUTH_HEADER=X-Forwarded-User
+  #                    SURVEY_AUTHORIZATION=DATABASE
+  #                    SURVEY_TRUSTED_PROXIES=auth-proxy    believe the header from this proxy only
+  #                    SURVEY_AUTHOR_BOOTSTRAP_ADMIN=admin
   #   docker compose --profile header-auth up -d
   #
   # Then open Admin at http://localhost:9081 and Author at http://localhost:9084; the roles come
   # from each application's database. Logout shows a signed-out page with Sign in again; the
   # browser keeps the basic-auth password until it is closed. The applications' own ports stay open; without
-  # ELICIT_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
+  # SURVEY_TRUSTED_PROXIES=auth-proxy a request straight to them could name any user, and both warn.
   auth-proxy:
     profiles: ["header-auth"]
     image: nginx:1.30.9-alpine
@@ -712,15 +712,15 @@ configs:
       GRANT USAGE, CREATE ON SCHEMA public TO dbowner;
       GRANT USAGE ON SCHEMA public TO dbuser;
 
-      CREATE SCHEMA survey AUTHORIZATION elicit_owner;
-      GRANT USAGE ON SCHEMA survey TO survey_user;
-      GRANT USAGE ON SCHEMA survey TO surveyadmin_user;
-      GRANT USAGE ON SCHEMA survey TO surveyreport_user;
+      CREATE SCHEMA survey AUTHORIZATION survey_db_owner;
+      GRANT USAGE ON SCHEMA survey TO survey_db_user;
+      GRANT USAGE ON SCHEMA survey TO survey_db_admin;
+      GRANT USAGE ON SCHEMA survey TO survey_db_report;
 
-      CREATE SCHEMA surveyreport AUTHORIZATION elicit_owner;
-      GRANT USAGE ON SCHEMA surveyreport TO surveyreport_user;
-      GRANT USAGE ON SCHEMA surveyreport TO surveyadmin_user;
-      GRANT USAGE ON SCHEMA surveyreport TO survey_user;
+      CREATE SCHEMA surveyreport AUTHORIZATION survey_db_owner;
+      GRANT USAGE ON SCHEMA surveyreport TO survey_db_report;
+      GRANT USAGE ON SCHEMA surveyreport TO survey_db_admin;
+      GRANT USAGE ON SCHEMA surveyreport TO survey_db_user;
 
       GRANT USAGE, CREATE ON SCHEMA surveyreport TO dbowner;
       GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA surveyreport TO dbowner;

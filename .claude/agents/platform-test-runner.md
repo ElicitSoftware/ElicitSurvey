@@ -12,7 +12,7 @@ You change no source file.
      dev-mode Survey on 8080 stalls the Survey test suite);
    - another of the three stacks running (`docker compose ls`): only one runs at a time.
 2. Run `./fullTest.sh` in the background with a long timeout. Pass `SKIP_BUILD=1` only when the
-   request says to reuse the images already built. The script sets `ELICIT_TAG=latest` itself. It
+   request says to reuse the images already built. The script sets `RELEASE_TAG=latest` itself. It
    resets the database volume (`resetDatabase.sh V3`, then `V2`): that is expected, and it is why
    you never start it while someone's stack holds data they want; say so if unsure.
 3. It stops at the first failing stage. Read that stage's log under `test-logs/` (and

@@ -92,7 +92,7 @@ protected paths until it is given one.
 
 \begin{elicitsecurity}
 The compose file gives every application the development token
-\val{elicit-dev-service-token-not-for-a-real-site}. A real site generates its own with
+\val{survey-dev-service-token-not-for-a-real-site}. A real site generates its own with
 \val{openssl rand -hex 32}.
 \end{elicitsecurity}
 
@@ -106,15 +106,15 @@ curl -s http://localhost:8080/q/health/ready | jq '.status'
 \end{elicitcmd}
 
 \begin{elicitsql}
-ALTER ROLE elicit_owner NOSUPERUSER;
-GRANT CREATE ON DATABASE survey TO elicit_owner;
+ALTER ROLE survey_db_owner NOSUPERUSER;
+GRANT CREATE ON DATABASE survey TO survey_db_owner;
 \end{elicitsql}
 
 \begin{elicitfile}[fontsize = \footnotesize]
 survey:
   environment:
-    ELICIT_SERVICE_TOKEN: "elicit-dev-service-token-not-for-a-real-site"
-    ELICIT_SERVICES_FHHS_URL: "http://fhhs:8080"
+    SURVEY_SERVICE_TOKEN: "survey-dev-service-token-not-for-a-real-site"
+    SURVEY_SERVICES_FHHS_URL: "http://fhhs:8080"
 \end{elicitfile}
 
 \section{Installing a survey definition}
@@ -126,7 +126,7 @@ the same discs where the controls are.
 \begin{enumerate}
   \item Sign in to Admin and open \ui{Apply Survey Definition} \elicitstep{1}.
   \item Read the setup banners \elicitstep{2}; each one links to the page that clears it.
-  \item Choose \ui{Upload} \elicitstep{3} and pick the \file{.elicit} file Author exported.
+  \item Choose \ui{Upload} \elicitstep{3} and pick the \file{.esurvey} file Author exported.
 \end{enumerate}
 
 \screenshot[\elicitmark{1}{0.035}{0.45}\elicitmark{2}{0.985}{0.205}\elicitmark{3}{0.205}{0.555}]%
@@ -143,32 +143,32 @@ it, or \chgkeep\ it.
 
 \begin{settings}{tab:survey}{Settings Survey defines}
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \opt{quarkus.datasource.jdbc.url} & \val{jdbc:postgresql://db:5432/survey} & \chgset & The database Survey connects to. A site points it at its own cluster. \\
-\opt{quarkus.datasource.username} & \val{survey_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
-\opt{elicit.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
+\opt{quarkus.datasource.username} & \val{survey_db_user} & \chgmay & The role Survey connects as; it owns nothing and reads and writes the \val{survey} schema. \\
+\opt{survey.service.token} & \val{(none)} & \chgset & The bearer token the modules send each other. At least 32 characters; generate one with \val{openssl rand -hex 32}. \\
 \opt{quarkus.flyway.migrate-at-start} & \val{true} & \chgkeep & Survey creates and upgrades its schema when it starts. \\
 \end{settings}
 

@@ -156,9 +156,9 @@ for module in MODULES:
     if not os.path.exists(props):
         continue
     for line in open(props, encoding="utf-8", errors="replace"):
-        m = re.match(r'^\s*(%(?:prod|docker)\.)?elicit\.service\.token\s*[=:]\s*(.*)$', line)
+        m = re.match(r'^\s*(%(?:prod|docker)\.)?survey\.service\.token\s*[=:]\s*(.*)$', line)
         if m and (resolve(m.group(2)) or ""):
-            shipped_token.append(f"{module}: {(m.group(1) or '')}elicit.service.token carries a value")
+            shipped_token.append(f"{module}: {(m.group(1) or '')}survey.service.token carries a value")
 
 # ---------------------------------------------------------------- what the manual documents
 tex = open(tex_path, encoding="utf-8", errors="replace").read()
@@ -198,7 +198,7 @@ undocumented = sorted(k for k in required if k not in documented)
 
 # A Quarkus key the images leave at Quarkus's own default is still worth documenting, so an
 # unread key is only a problem when it is one of ElicitSurvey's own.
-ELICIT_PREFIXES = ("elicit.", "brand.", "i18n.", "accessCode.", "admin.", "author.", "build.")
+ELICIT_PREFIXES = ("elicit.", "survey.", "brand.", "i18n.", "accessCode.", "admin.", "author.", "build.")
 stale = sorted(
     d for d in documented
     if d not in read

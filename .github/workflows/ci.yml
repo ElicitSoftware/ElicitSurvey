@@ -112,11 +112,11 @@ jobs:
       # releases/latest never points at, and releases/latest/download/ for a final release.
       - name: README downloads the release the compose file defaults to
         run: |
-          version=$(grep -o 'ELICIT_TAG:-[^}]*' docker-compose.yml | cut -d- -f2- | sort -u | paste -sd' ' -)
+          version=$(grep -o 'RELEASE_TAG:-[^}]*' docker-compose.yml | cut -d- -f2- | sort -u | paste -sd' ' -)
           base=https://github.com/ElicitSoftware/ElicitSurvey/releases
           if [[ $version == *-* ]]; then want="$base/download/v$version/"; else want="$base/latest/download/"; fi
           status=0
-          for f in docker-compose.yml family-history-survey.elicit census-household-survey.template.elicit; do
+          for f in docker-compose.yml family-history-survey.esurvey census-household-survey.template.esurvey; do
             grep -qF "$want$f" README.md || { echo "::error file=README.md::no link to $want$f"; status=1; }
           done
           while read -r link; do
